@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Orb",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "İzmir Ekonomi Üniversitesi'nin öğrenci sistemlerini tek sayfada gösterir.",
   "icons": {
     "16": "icon-16.png",
@@ -35,12 +35,12 @@
     "https://panopto.ieu.edu.tr/*",
     "https://ects.ieu.edu.tr/*",
     "https://analytics.ieu.edu.tr/sinav_programi/*",
-    "http://localhost/orb/*"
+    "https://k1tmir.github.io/orb/*"
   ],
   "content_scripts": [
     {
       "matches": [
-        "http://localhost/orb/*"
+        "https://k1tmir.github.io/orb/*"
       ],
       "js": [
         "temel.js",

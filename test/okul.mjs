@@ -152,8 +152,8 @@ try {
   // Araç çubuğundaki düğme: açık Orb sekmesi varsa ona geçer, yoksa açar
   await J("await chrome.runtime.sendMessage({}); 1"); const isci = (await t.yolla("Target.getTargets")).targetInfos.find((x) => x.type === "service_worker" && x.url.endsWith("/arkaplan.js")), { sessionId } = await t.yolla("Target.attachToTarget", { targetId: isci.targetId, flatten: true });
   const arkada = async (expression) => (await t.yolla("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true }, sessionId)).result.value, dugme = async () => { await arkada("chrome.action.onClicked.dispatch({}); 1"); await bekle(300); return arkada("chrome.tabs.query({}).then((l) => l.map((x) => [x.pendingUrl || x.url || '', x.active]))"); };
-  await t.sekmeAc(); const acikken = await dugme(); de("düğme açık Orb sekmesine geçer", acikken.every(([u]) => !u.includes(":8790")) && acikken.find(([, on]) => on)?.[0].startsWith(okul.adres), acikken);
-  for (const s of [ilk, iki]) { await t.sekmeSec(s); await t.cdp("Page.navigate", { url: "about:blank" }); } await bekle(200); const kapaliyken = await dugme(); de("yoksa açar", kapaliyken.filter(([u, on]) => u === "http://localhost:8790/orb/" && on).length === 1, kapaliyken);
+  await t.sekmeAc(); const acikken = await dugme(); de("düğme açık Orb sekmesine geçer", acikken.filter(([u]) => u.startsWith(okul.adres)).length === 2 && acikken.find(([, on]) => on)?.[0].startsWith(okul.adres), acikken);
+  for (const s of [ilk, iki]) { await t.sekmeSec(s); await t.cdp("Page.navigate", { url: "about:blank" }); } await bekle(200); const kapaliyken = await dugme(); de("yoksa açar", kapaliyken.filter(([u, on]) => u === okul.adres && on).length === 1, kapaliyken);
   const hatalar = t.hatalar().filter((x) => !/Failed to load resource/.test(x)); esit("konsolda hata yok", hatalar, []);
 } finally { await t.kapat(); okul.kapat(); rmSync(inen, { recursive: true, force: true }); }
 // Gerçekteki gibi: kullanıcı IEULearn'e başka sekmede girer, çerezi orada alır.

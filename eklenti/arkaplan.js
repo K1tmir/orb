@@ -1,6 +1,6 @@
 // Arka plan: okul sitelerine istek yalnızca buradan gider (OBS hariç, o kendi sekmesinin içinden okunur).
 // Sayfa ham adres veremez: kaynağın adını ve sayısal kimliği verir, adresi burası kurar. Teslim, test ve ayar sayfaları listede yok, o yüzden istenemez.
-const ARAYUZ = "http://localhost:8790/orb/"; // shortcut: yalnızca bu bilgisayar, GitHub Pages adresi belli olunca burada ve manifest.json'da değişecek. manifest.json kapı numarası yazamıyor (Firefox): o güne kadar eklenti localhost'ta /orb/ sunan her kapıda çalışır
+const ARAYUZ = "https://k1tmir.github.io/orb/"; // sayfa/orb, GitHub Pages'te. Değişirse manifest.json'daki iki satır ve test/sahte.mjs de değişir
 const LEARN = "https://learn.ieu.edu.tr/student", WEBMAIL = "https://zcstd.izmirekonomi.edu.tr/home/~/", PANOPTO = "https://panopto.ieu.edu.tr/Panopto";
 const no = (x) => { if (!/^\d{1,15}$/.test(x)) throw new Error("kimlik sayı değil"); return x; };
 const PARCA = { headers: { "X-Requested-With": "XMLHttpRequest" } };
@@ -155,11 +155,12 @@ chrome.runtime.onMessage.addListener((istek, gonderen, cevapla) => {
   (istek?.kaynak === "obs" ? enCok({ tur: 240000, ek: 120000 }[istek.sayfa] ?? 45000, obsGetir(istek)).catch(() => ({ hata: "ag" })) : getir(istek)).then(cevapla); return true;
 });
 
-// Düğme: kapatılmış izinleri yeniden ister (tıklamadan hemen sonra istenmezse tarayıcı reddeder), sonra açık Orb sekmesine gider ya da yenisini açar.
+// Düğme: kapatılmış izinleri yeniden ister (tıklamadan hemen sonra istenmezse tarayıcı reddeder), sonra açık Orb sekmesine gider ya da yenisini açar. İzin yeni verildiyse açık sekme boştur (Firefox güncellemede yeni adresin iznini kendiliğinden vermiyor), yenilenir.
 chrome.action.onClicked.addListener(() => {
-  chrome.permissions.request({ origins: chrome.runtime.getManifest().host_permissions }).catch(() => {}).then(async () => {
-    const [sekme] = await chrome.tabs.query({ url: `${new URL(ARAYUZ).protocol}//${new URL(ARAYUZ).hostname}${new URL(ARAYUZ).pathname}*` });
+  const izin = { origins: chrome.runtime.getManifest().host_permissions }, vardi = chrome.permissions.contains(izin);
+  chrome.permissions.request(izin).catch(() => {}).then(async () => {
+    const [sekme] = await chrome.tabs.query({ url: `${ARAYUZ}*` });
     if (!sekme) return chrome.tabs.create({ url: ARAYUZ });
-    await chrome.tabs.update(sekme.id, { active: true }); await chrome.windows.update(sekme.windowId, { focused: true });
+    await chrome.tabs.update(sekme.id, { active: true }); await chrome.windows.update(sekme.windowId, { focused: true }); if (!(await vardi)) await chrome.tabs.reload(sekme.id);
   });
 });
