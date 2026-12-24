@@ -4,7 +4,7 @@
 // hal: "giris", "ulasilamadi", "okunamadi", "izin", "kapali", "dolu" (OBS'de başka bir sayfa açık), "dil" (site Türkçe açık değil) ya da "eklenti" (eklenti güncellenmiş, bu sayfa eskisinde kalmış)
 class Sorun extends Error { constructor(hal, eksik = "") { super(hal); this.hal = hal; this.eksik = eksik; } }
 // Waterfox arka planı 30 sn olaysız kalınca uyutuyor, beklenen cevap da kayboluyor. OBS'nin bazı cevapları daha uzun sürüyor, cevap gelene kadar arada seslenilir.
-async function sor(istek) { const uyanik = setInterval(() => chrome.runtime.sendMessage({ kaynak: "ses" }).catch(() => {}), 10000); try { return await chrome.runtime.sendMessage(istek); } finally { clearInterval(uyanik); } }
+async function sor(istek) { if (ornek) return { hata: "ag" }; const uyanik = setInterval(() => chrome.runtime.sendMessage({ kaynak: "ses" }).catch(() => {}), 10000); try { return await chrome.runtime.sendMessage(istek); } finally { clearInterval(uyanik); } }
 async function iste(kaynak, ek = {}) {
   let r; try { r = await sor({ kaynak, ...ek }); } catch { throw new Sorun("eklenti"); }
   if (!r) throw new Sorun("eklenti");

@@ -40,7 +40,7 @@ async function sistemiOku(id, zorla) {
 // Bir seferde tek sekme okur: iki sekme aynı anda numara değiştirmesin. Kilit depoda durur, çünkü navigator.locks Waterfox'ta eklentinin işinin bitmesini beklemiyor. Sekme çökerse kalan kilit 30 saniyede düşer.
 const KILIT = 3e4; let kilitBende = false;
 async function kilitle(is, istendi) {
-  if (yenileniyor || eklentiEski) return;
+  if (yenileniyor || eklentiEski || ornek) return;
   yenileniyor = true; let nabiz;
   try {
     const kimin = async () => { const { kilit: k } = await chrome.storage.local.get("kilit"); return k && Date.now() - k.an < KILIT ? k.yazan : null; }, al = () => chrome.storage.local.set({ kilit: { yazan: SEKME, an: Date.now() } });
@@ -68,7 +68,7 @@ function sistemleriYaz() {
   okuma.icerik = kurulu ? "dolu" : "ilk";
   for (const id of Object.keys(SISTEMLER)) { okuma.sistem[id] = sistem[id]?.hal ?? "hic"; okuma.son[id] = sistem[id]?.son && isoAn(okulSaati(sistem[id].son)); okuma.eksik[id] = sistem[id]?.eksik; }
 }
-function listeleriKur() { sistemleriYaz(); const { cap, obsNotu, eskiKayit, ...v } = veriyiKur(okul, gorulme, saatKaynagi()); Object.assign(okuma, { cap, obsNotu, obsKaldi: !!okul.obs?.kaldi, eskiKayit }); veriKur(v); }
+function listeleriKur() { if (ornek) return; sistemleriYaz(); const { cap, obsNotu, eskiKayit, ...v } = veriyiKur(okul, gorulme, saatKaynagi()); Object.assign(okuma, { cap, obsNotu, obsKaldi: !!okul.obs?.kaldi, eskiKayit }); veriKur(v); }
 function veriyiYenile() { listeleriKur(); sessizCiz(); }
 // Kendiliğinden gelen çizim okuyanı bölmez: yazarken, seçerken ve basılıyken bekler.
 let bekleyenCizim = false, basili = false;
@@ -79,7 +79,7 @@ addEventListener("pointerdown", () => { basili = true; }, true); for (const o of
 // Önceki bakış: sayfa yarım saatten uzun kapalı ya da arkada kaldıysa yeni bir bakış başlar.
 let bakis = { son: "", canli: "" };
 function bakisGuncelle() {
-  if (!kurulu || document.hidden) return;
+  if (ornek || !kurulu || document.hidden) return;
   const simdi = new Date().toISOString(); if (bakis.canli && Date.now() - Date.parse(bakis.canli) > 30 * 6e4) bakis.son = bakis.canli;
   bakis.canli = simdi; sonBakis = bakis.son; sakla({ bakis });
 }
@@ -127,8 +127,8 @@ const sayfaIlkAcilis = () => h`<main id="icerik" class="ilk"><h1 id="baslik" tab
   <ul class="bilgi"><li><strong>IEULearn’deki bütün duyurular okunmuş görünecek.</strong> Duyurunun tam metnini almak onu orada okundu yapıyor. Neyi okumadığını bundan sonra Orb takip eder.</li>
   <li><strong>Yapay zekaya okutursan veri dışarı çıkar.</strong> Bu sayfayı bir yapay zekaya açarsan mailler ve notlar dahil okuduğu her şey onun şirketine gider.</li>
   <li><strong>İki numaran varsa:</strong> Orb öteki programını okumak için OBS’de numaranı kısa süreliğine değiştirip geri alır.</li></ul>
-  <p><button type="button" class="dugme" data-eylem="ilk-okuma" id="ilk-okuma" ${kuruluyor && h`disabled`}>${kuruluyor ? "Getiriliyor…" : "Verileri getir"}</button></p>
-  <p class="soluk">Giriş yapmadığın sistemi sonra ekleyebilirsin.</p></main>`;
+  <p><button type="button" class="dugme" data-eylem="ilk-okuma" id="ilk-okuma" ${kuruluyor && h`disabled`}>${kuruluyor ? "Getiriliyor…" : "Verileri getir"}</button> ${!kuruluyor && h`<button type="button" class="dugme ikincil" data-eylem="ornek" id="ornek">Örnekle gez</button>`}</p>
+  <p class="soluk">Giriş yapmadığın sistemi sonra ekleyebilirsin. “Örnekle gez” giriş istemez, Orb’u uydurma derslerle gösterir.</p></main>`;
 // Kurulumda yalnızca oturumun açık olup olmadığına bakılır, içerik okunmaz: duyurular kullanıcı düğmeye basmadan okundu olmasın.
 const GIRIS = { ieulearn: panelOku, obs: obsNumarasi, panopto: panoptoGirisi, webmail: () => kutuOku("kutu") };
 let sonYoklama = 0;
@@ -137,7 +137,7 @@ const girisYokla = () => (Date.now() - sonYoklama < 3000 ? null : kilitle(async 
   await Promise.all(Object.entries(GIRIS).map(async ([id, f]) => { let hal = "guncel"; try { await f(); } catch (h) { if (h.hal === "eklenti") return eklentiEskidi(); hal = h.hal ?? "okunamadi"; } yoklama[id] = hal; if (!kurulu) sessizCiz(); }));
 }));
 Object.assign(EYLEMLER, {
-  yenile: () => (yenileniyor ? bildir("Zaten yenileniyor.") : yenile(true)),
+  yenile: () => (ornek ? bildir("Örnekte okul sistemleri okunmaz.") : yenileniyor ? bildir("Zaten yenileniyor.") : yenile(true)),
   "ilk-okuma"() {
     kuruluyor = true; ciz();
     const bekle = () => (yenileniyor ? new Promise((r) => setTimeout(r, 100)).then(bekle) : yenile(true)); // giriş yoklaması sürüyorsa bitsin
@@ -154,7 +154,7 @@ async function basla() {
   const d = await chrome.storage.local.get(null), oku = (on) => Object.fromEntries(Object.entries(d).filter(([k]) => k.startsWith(on)).map(([k, x]) => [k.slice(on.length), x.veri]));
   if (d.kendi) durum = { ...yeniDurum(), ...d.kendi };
   okul = oku("okul:"); gorulme = oku("gorulme:"); sistem = d.sistem?.veri ?? {}; kurulu = !!d.kurulu; bakis = d.bakis ?? bakis; bakisGuncelle();
-  chrome.storage.onChanged.addListener((y) => { // başka sekmenin yazdıkları
+  chrome.storage.onChanged.addListener((y) => { if (ornek) return; // başka sekmenin yazdıkları
     const k = y.kendi?.newValue; if (k && k.yazan !== SEKME) { durum = { ...yeniDurum(), ...k }; temaUygula(); sessizCiz(); }
     if (y.kurulu?.newValue) kurulu = true; if (y.bakis?.newValue) bakis = y.bakis.newValue;
     let degisti = !!y.kurulu; for (const [ad, { newValue: x }] of Object.entries(y)) { const [tur, id] = ad.split(":"); if (!x?.veri || x.yazan === SEKME) continue; degisti = true; if (ad === "sistem") sistem = x.veri; else if (tur === "okul") okul[id] = { ...x.veri, ...(okul[id]?.bulunan && { bulunan: okul[id].bulunan }) }; else if (tur === "gorulme") gorulme[id] = x.veri; }

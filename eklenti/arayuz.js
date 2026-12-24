@@ -63,7 +63,7 @@ function iskelet(yer, ders, icerik) {
     <nav class="yan" aria-label="Bölümler" data-kaydir="yan"><p class="marka"><a href="#bugun">${LOGO}<span class="gizli">Orb</span></a></p><ul>${YERLER.map(link)}</ul>
       ${dersler().length > 0 && h`<h2>Derslerim</h2>`}<ul>${dersler().map((d) => h`<li><a href="#ders/${d.id}" ${d.id === ders && h`aria-current="page"`} title="${d.ad}">${rozet(d.id)}<span class="ders-ad">${d.kisa}</span>${yeniSayisi(d.id)}</a></li>`)}</ul>${durumlar()}<ul class="son"><li>${temaDugmesi("yan")}</li>${ayar}</ul></nav>
     <nav class="alt-cubuk" aria-label="Bölümler, dar ekran"><ul>${YERLER.slice(0, 4).map(link)}<li><a href="#dersler" ${["dersler", "ders", "notlar", "ayarlar", "ai"].includes(yer) && h`aria-current="page"`}>${IKON.dersler}<span>Dersler</span>${uyusmazSay("notlar")}</a></li></ul></nav>
-    <main id="icerik" class="${yer}">${icerik}</main>`;
+    <main id="icerik" class="${yer}">${ornek && h`<p class="ornek"><strong>Örnek veri.</strong> Kişiler, dersler ve notlar uydurma, tarih 22 Aralık 2026’da sabit. Değiştirdiklerin saklanmaz. <button type="button" class="yazi" data-eylem="ornekten-cik" id="ornekten-cik">Örnekten çık</button></p>`}${icerik}</main>`;
 }
 const baslik = (ad, alt) => h`<header class="bas"><h1 id="baslik" tabindex="-1">${ad}</h1>${alt && h`<p>${alt}</p>`}</header>`;
 const secici = (etiket, liste, secili) => h`<nav class="secici" aria-label="${etiket}">${liste.map(([id, ad, adres, n]) => h`<a href="${adres}" ${id === secili && h`aria-current="page"`}>${ad}${n > 0 && h` <span>${n}</span>`}</a>`)}</nav>`;

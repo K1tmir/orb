@@ -1,7 +1,8 @@
-// UYDURMA VERİ. Hocalar, dersler, mailler, notlar ve tarihler gerçek değildir.
+// ÖRNEK: Orb'u okul hesabı olmadan gösteren uydurma veri. Hocalar, dersler, mailler, notlar ve tarihler gerçek değildir, yalnızca sondaki akademik takvim okulun herkese açık sayfasındandır.
+// Kurulum sayfasındaki "Örnekle gez" açar, tasarım testleri de bunu kullanır. Örnekte hiçbir şey saklanmaz, okula istek gitmez (ortak.js, baglanti.js ve yenile.js'deki "ornek").
 // Alanlar okul sayfalarında görülenleri izler. Görülmeyen alanların yanında "varsayım" yazar.
-
-// Testler hep aynı andaymış gibi çalışır.
+function ornekVeri() {
+// Örnek hep aynı andaymış gibi çalışır.
 const SIMDI = new Date("2026-12-22T14:20");
 const SON_BAKIS = new Date("2026-12-21T21:40");
 const DERSLERIN_BASI = new Date("2026-09-28T00:00");
@@ -21,7 +22,6 @@ const DERSLER = [
 ];
 
 // OBS: Ders Programı. gun: 1 pazartesi. saat: art arda ders saati. Bir saat 45 dakika, başlangıçlar 55 dakika arayla (08:30, 09:25, 10:20 ...).
-const SAAT_ARASI = 55;
 const HAFTALIK = [
   { ders: "math240", gun: 1, bas: "08:30", bit: "10:10", saat: 2, yer: "C 304" },
   { ders: "ce221", gun: 1, bas: "10:20", bit: "12:55", saat: 3, yer: "M 102" },
@@ -337,13 +337,6 @@ const ILK_YOKLAMA = {
 };
 const ILK_SINIR = { ce221: 14, ce223: 14, math240: 12, phys102: 10, eng310: 12 }; // Mikroekonomi'ninki girilmemiş
 
-const SISTEMLER = {
-  ieulearn: { ad: "IEULearn", i: "IEULearn’ü", e: "IEULearn’e", de: "IEULearn’de", adres: "https://learn.ieu.edu.tr/student", ne: "Duyurular, ödevler, testler, materyaller, IEULearn notları" },
-  obs: { ad: "OBS", i: "OBS’yi", e: "OBS’ye", de: "OBS’de", adres: "https://obs.izmirekonomi.edu.tr/oibs/std/login.aspx", ne: "Ders programı, sınavlar, devamsızlık, OBS notları, transkript, müfredat, akademik takvim" },
-  panopto: { ad: "Panopto", i: "Panopto’yu", e: "Panopto’ya", de: "Panopto’da", adres: "https://learn.ieu.edu.tr/student/panopto", ne: "Ders kayıtları" },
-  webmail: { ad: "Webmail", i: "Webmail’i", e: "Webmail’e", de: "Webmail’de", adres: "https://zcstd.izmirekonomi.edu.tr/", ne: "Mailler" },
-};
-
 // OKULUN GERÇEK AKADEMİK TAKVİMİ, uydurma değil: https://www.ieu.edu.tr/tr/akademik-takvim sayfasının 22.12.2026 tarihli kopyası.
 // Eklenti bu sayfayı doğrudan okuyacak. Satır: ad (büyük harfler küçültüldü), sitedeki tarih yazısı, ilk gün, son gün. Okuma saati taslağın sabit saatine göre.
 const AKADEMIK_OKUMA = "2026-12-22T14:18";
@@ -647,3 +640,37 @@ const AKADEMIK_OKUL = {
     ] },
   ],
 };
+return { SIMDI, SON_BAKIS, DERSLERIN_BASI, DERSLERIN_SONU, TATILLER, PROGRAMLAR, DERSLER, HAFTALIK, ODEVLER, TESTLER, SINAVLAR, SINAVLAR_LEARN, DUYURULAR, ILETILER, MAILLER, MATERYALLER, KONULAR, KAYNAKLAR, ON_HAZIRLIK, ASISTANLAR, KAYITLAR, NOTLAR_LEARN, NOTLAR_OBS, ORTALAMALAR, DONEMLER, SIMDIKI_DONEM, MUFREDAT, ONKOSUL, ONKOSUL_METNI, TRANSKRIPT, ILK_PLANLAR, ILK_AGIRLIK, OBS_DEVAMSIZLIK, ILK_YOKLAMA, ILK_SINIR, AKADEMIK_OKUL, AKADEMIK_OKUMA };
+}
+
+const ORNEK_OKUMA = "2026-12-22T14:18";
+// Okuyucuların verdiği biçime çevirir ve saati örneğin anına sabitler.
+function ornekKur(u) {
+  saatKaynagi = () => new Date(u.SIMDI); SIMDI = saatKaynagi(); sonBakis = new Date(u.SON_BAKIS).toISOString();
+  const baglanti = (sis) => (l) => (l ?? []).map((ad) => ({ ad, adres: SISTEMLER[sis].adres }));
+  const ilk = (t) => { const s = t ? new Date(t).toISOString() : ""; return s > sonBakis ? s : ""; };
+  const ek = (l, sis, tarih) => l.map((x) => ({ ...x, ekler: baglanti(sis)(x.ekler), ilk: ilk(x[tarih]) }));
+  const { SIMDI: _s, SON_BAKIS: _b, ILK_YOKLAMA: yoklama, ILK_SINIR: sinir, ILK_AGIRLIK: agirlik, ILK_PLANLAR: planlar, ORTALAMALAR: _o, ...v } = u;
+  Object.assign(v, {
+    DERSLER: u.DERSLER.map((d) => ({ ...d, egitmenler: [{ ad: d.hoca, mail: d.id === "math240" ? "abdurrahman.uydurmagil@izmirekonomi.example" : null }], izlence: `https://${d.program ? "eco" : "ce"}.ieu.edu.tr/tr/syllabus/type/read/id/${d.kod.replace(" ", "+")}` })),
+    ODEVLER: ek(u.ODEVLER, "ieulearn", "verildi"), TESTLER: u.TESTLER.map((t) => ({ ...t, ilk: ilk(t.verildi) })),
+    DUYURULAR: ek(u.DUYURULAR, "ieulearn", "tarih").map((d) => (d.degisti ? { ...d, ...d.degisti, id: `${d.id}-2`, asilId: d.id, ilk: ilk(d.degisti.tarih), okundu: false, guncel: true, kimden: u.DERSLER.find((x) => x.id === d.ders).hoca } : { ...d, kimden: u.DERSLER.find((x) => x.id === d.ders)?.hoca ?? "IEULearn" })),
+    ILETILER: ek(u.ILETILER, "ieulearn", "tarih"), MAILLER: ek(u.MAILLER, "webmail", "tarih"),
+    MATERYALLER: u.MATERYALLER.map((b) => ({ ...b, dosyalar: b.dosyalar.map((f) => ({ ...f, adres: SISTEMLER.ieulearn.adres, indir: SISTEMLER.ieulearn.adres, ilk: ilk(f.eklendi) })) })),
+    SINAVLAR: u.SINAVLAR.map((x) => ({ ...x, tur: x.tur ?? ["Ara sınav", "Final"].find((t) => x.ad === t) })), // kur.js de yazıyor
+    KAYITLAR: u.KAYITLAR.map((k) => ({ ...k, ilk: ilk(k.eklendi) })),
+    NOTLAR_LEARN: u.NOTLAR_LEARN.map((n) => ({ ...n, id: n.oge, grup: `t:${n.tur}`, ilk: n.puan == null ? "" : ilk(n.tarih) })),
+    NOTLAR_OBS: u.NOTLAR_OBS.map((n) => ({ ...n, sinavlar: (n.sinavlar ?? "").split(", ").filter(Boolean).map((s) => { const [, ad, puan] = s.match(/^(.+) (\d+)$/); return { ad, puan: +puan }; }) })),
+    AKTIF_DONEM: "2026-1",
+  });
+  return { veri: v, kayit: { ...yeniDurum(), yoklama, sinir, agirlik, planlar } };
+}
+EYLEMLER.ornek = () => {
+  const u = ornekVeri(), { tema } = durum;
+  // Veride testler için bilerek uyuşmayan beş değer var. Gezene biri yeter: final sunumunun tarihi.
+  delete u.ILK_AGIRLIK.math240.kendi; delete u.ILK_AGIRLIK.econ203; u.OBS_DEVAMSIZLIK.eng310 = 4; u.NOTLAR_LEARN.find((n) => n.ders === "phys102" && n.oge === "Ara sınav").puan = 58;
+  const { veri, kayit } = ornekKur(u), hepsi = (x) => Object.fromEntries(Object.keys(SISTEMLER).map((id) => [id, x]));
+  ornek = true; durum = { ...kayit, tema }; okuma = { icerik: "dolu", cap: true, sistem: hepsi("guncel"), son: hepsi(ORNEK_OKUMA), eksik: {} };
+  veriKur(veri); location.hash = `#${BASLANGIC}`; ciz();
+};
+EYLEMLER["ornekten-cik"] = () => { history.replaceState(null, "", location.pathname); location.reload(); }; // her şey yalnızca bu sekmenin belleğindeydi

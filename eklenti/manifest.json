@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Orb",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "İzmir Ekonomi Üniversitesi'nin öğrenci sistemlerini tek sayfada gösterir.",
   "icons": {
     "16": "icon-16.png",
@@ -59,6 +59,7 @@
         "baglanti.js",
         "kur.js",
         "yenile.js",
+        "ornek.js",
         "arayuz.js"
       ],
       "css": [
@@ -70,8 +71,15 @@
   "minimum_chrome_version": "123",
   "browser_specific_settings": {
     "gecko": {
-      "id": "oasis-reborn@example.org",
-      "strict_min_version": "128.0"
+      "id": "orb@k1tmir.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "personallyIdentifyingInfo",
+          "searchTerms",
+          "websiteContent"
+        ]
+      }
     }
   }
 }

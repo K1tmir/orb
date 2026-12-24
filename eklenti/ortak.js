@@ -6,7 +6,8 @@ let saatKaynagi = () => okulSaati(Date.now()), SIMDI = saatKaynagi(); // her çi
 const yeniDurum = () => ({ tema: "otomatik", okunan: [], biten: [], yoklama: {}, sinir: {} });
 let durum = yeniDurum();
 const SEKME = crypto.randomUUID(); // kendi yazdığının haberi geri gelince yeni yazılanı ezmesin
-async function sakla(alanlar) { try { await chrome.storage.local.set(alanlar); } catch { bildir("Saklanamadı. Eklenti güncellendiyse sayfayı yenile."); } }
+let ornek = false; // uydurma veriyle geziliyor (ornek.js): saklanmaz, okula istek gitmez
+async function sakla(alanlar) { if (ornek) return; try { await chrome.storage.local.set(alanlar); } catch { bildir("Saklanamadı. Eklenti güncellendiyse sayfayı yenile."); } }
 const temaUygula = () => { document.documentElement.dataset.tema = durum.tema; };
 function degistir(f) { f(durum); temaUygula(); sakla({ kendi: { ...durum, yazan: SEKME } }); }
 
@@ -210,7 +211,7 @@ function duzMetin() {
   };
   // Derse bağlı türler "Genel"de, dersten bağımsız takvim tek ders seçiliyken anlamsız.
   const secilen = TURLER.filter((t) => (!s.tur || s.tur === t) && (s.ders !== "genel" || ["Mesajlar", "Akademik takvim"].includes(t) || (t === TURLER[0] && testler("genel").length)) && (t !== "Akademik takvim" || !s.ders || s.ders === "genel"));
-  return [`# Orb düz metin`, `Oluşturulma: ${an(SIMDI)}`, ``, `## Kaynaklar`,
+  return [`# Orb düz metin`, ...(ornek ? [`ÖRNEK VERİ: kişiler, dersler ve notlar uydurmadır.`] : []), `Oluşturulma: ${an(SIMDI)}`, ``, `## Kaynaklar`,
     ...Object.keys(SISTEMLER).map((id) => { const b = durumBilgisi(id); return `- ${b.ad}: ${kucuk(b.etiket)}, son okuma ${b.son ? an(b.son) : "yok"}${b.eksik ? `, okunamayan: ${b.eksik}` : ""}, ${SISTEMLER[id].adres}`; }),
     ...secilen.flatMap((t) => { const satir = bolumler[t](); return ["", `## ${t}`, ...(satir.length ? satir : ["Kayıt yok ya da kaynak okunamadı, yukarıdaki kaynak durumuna bak."])]; })].join("\n");
 }

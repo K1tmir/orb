@@ -13,6 +13,7 @@ Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. 
 
 ## Kurmadan önce bil
 
+- **Önce deneyebilirsin.** Kurulum sayfasındaki "Örnekle gez" okul hesabı istemez, Orb'u uydurma derslerle gösterir. Hiçbir şey saklamaz, okula istek göndermez.
 - **Şifreni istemez.** Okulun sitelerine her zamanki gibi kendin girersin, Orb o açık oturumla okur.
 - **Verin tarayıcında kalır.** Hesap ya da kullanım takibi yok. Orb'un sayfası GitHub Pages'te duran boş bir sayfadır, içini tarayıcındaki eklenti doldurur: GitHub sayfayı açtığını görür, bilgilerini görmez. Okunanlar tarayıcının eklenti deposunda şifrelenmeden durur: bilgisayarını kullanan başkası da görebilir.
 - **IEULearn'deki bütün duyurular okunmuş görünür.** Bir duyurunun tam metnini almak onu orada okundu yapıyor. Neyi okumadığını Orb kendisi tutar.
@@ -21,6 +22,8 @@ Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. 
 - Orb ödev teslim etmez, mesaj ya da mail göndermez, ayar değiştirmez.
 - Sayfa açıkken 15 dakikada bir yeniler. OBS yalnızca kendi sekmesi de açıkken okunabilir.
 - Sayfayı bir yapay zekaya okutursan notların ve maillerin dahil gördüğü her şey onun şirketine gider.
+
+Ayrıntılar: [gizlilik politikası](GIZLILIK.md) ([English](GIZLILIK.md#privacy-policy-in-english)).
 
 ## Kurulum
 
@@ -36,13 +39,15 @@ Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. 
 1. [orb-chrome.zip](https://github.com/K1tmir/orb/releases/latest/download/orb-chrome.zip) dosyasını indir ve kalıcı bir klasöre çıkar. Tarayıcı eklentiyi her açılışta o klasörden okur, silersen Orb da gider.
 2. `chrome://extensions` sayfasında "Geliştirici modu"nu aç, "Paketlenmemiş öğe yükle" de ve çıkardığın klasörü seç.
 
-**Firefox (128 ve üstü)** Orb imzalı olmadığı için şimdilik yalnızca geçici kurulur, tarayıcı kapanınca kalkar: `about:debugging#/runtime/this-firefox` sayfasında "Geçici eklenti yükle" de ve `orb.xpi` dosyasını seç.
+**Firefox (140 ve üstü)** Orb imzalı olmadığı için şimdilik yalnızca geçici kurulur, tarayıcı kapanınca kalkar: `about:debugging#/runtime/this-firefox` sayfasında "Geçici eklenti yükle" de ve `orb.xpi` dosyasını seç.
 
 Sonra araç çubuğundaki Orb simgesine bas. Tarayıcı izin sorarsa onayla. Açılan sayfa sırayla neye giriş yapacağını söyler.
 
 **Güncelleme** kendiliğinden gelmez. Waterfox'ta yeni `orb.xpi` dosyasını eskisinin üstüne kur, sonra bir kez Orb simgesine bas ve izin sorarsa onayla. Chrome'da yeni dosyaları aynı klasöre çıkar ve `chrome://extensions` sayfasında Orb'u yenile. Kayıtların kalır.
 
-Orb Chromium ve Waterfox'ta denendi. Chrome ve Edge aynı altyapıyı kullanır ama son sürüm onlarda ayrıca denenmedi. Asıl Firefox'ta hiç denenmedi.
+**Waterfox'ta 0.2.0 ya da daha eskisinden geçerken** bir kereliğine: eklentinin kimliği değişti, yenisi eskisinin üstüne kurulmaz. Önce Ayarlar'dan yedek al, eski Orb'u kaldır, yenisini kur, yedeği geri yükle.
+
+Orb Chromium, Firefox ve Waterfox'ta uydurma bir okulla denendi. Chrome ve Edge Chromium'la aynı altyapıyı kullanır ama son sürüm onlarda ayrıca denenmedi.
 
 ## Nasıl çalışır
 
@@ -54,6 +59,7 @@ Orb Chromium ve Waterfox'ta denendi. Chrome ve Edge aynı altyapıyı kullanır 
 | `eklenti/baglanti.js`, `yenile.js` | Neyin ne zaman okunacağı, oturumlar, hatalar. |
 | `eklenti/kur.js` | Okunanları birleştirir: aynı dersin, sınavın ve notun farklı sistemlerdeki halleri. |
 | `eklenti/ortak.js`, `arayuz.js`, `arayuz.css` | Arayüz. |
+| `eklenti/ornek.js` | "Örnekle gez"in uydurma verisi. Tasarım testleri de bunu kullanır. |
 | `eklenti/dersler.js` | Okulun herkese açık AKTS kataloğundan ders adları ve derslerin simgeleri. |
 | `logo/` | Logo dosyaları ve kullanım kılavuzu. |
 
@@ -71,7 +77,7 @@ node test/oku.mjs
 sh test/tasarim/hepsi.sh
 ```
 
-`test/` içindeki öbür testler de `oku.mjs` gibi tek tek çalışır: `okul`, `obs`, `sinav`, `final`, `gecis`, `gez`, `rastgele`, `dilim`, `yenitasarim`, `waterfox`. Gerçek sitelere giden tek test `test/canli.mjs`: yayımlanan sayfayı açar, giriş yapmadan okulun herkese açık sayfaları hâlâ okunabiliyor mu diye bakar.
+`test/` içindeki öbür testler de `oku.mjs` gibi tek tek çalışır: `okul`, `obs`, `sinav`, `final`, `gecis`, `gez`, `rastgele`, `dilim`, `yenitasarim`, `ornek`, `waterfox`. `node test/waterfox.mjs firefox` aynısını Firefox'ta dener. Gerçek sitelere giden tek test `test/canli.mjs`: yayımlanan sayfayı açar, giriş yapmadan okulun herkese açık sayfaları hâlâ okunabiliyor mu diye bakar.
 
 **Hata bildirirken ve katkı yaparken gerçek veri paylaşma.** Ekran görüntüsünde ya da kopyaladığın sayfada adın, numaran, notların ve maillerin olabilir. Testlere yalnızca uydurma veri girer.
 
