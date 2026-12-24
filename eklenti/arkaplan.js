@@ -156,11 +156,14 @@ chrome.runtime.onMessage.addListener((istek, gonderen, cevapla) => {
 });
 
 // Düğme: kapatılmış izinleri yeniden ister (tıklamadan hemen sonra istenmezse tarayıcı reddeder), sonra açık Orb sekmesine gider ya da yenisini açar. İzin yeni verildiyse açık sekme boştur (Firefox güncellemede yeni adresin iznini kendiliğinden vermiyor), yenilenir.
+const orbAc = async (yenile) => {
+  const [sekme] = await chrome.tabs.query({ url: `${ARAYUZ}*` });
+  if (!sekme) return chrome.tabs.create({ url: ARAYUZ });
+  await chrome.tabs.update(sekme.id, { active: true }); await chrome.windows.update(sekme.windowId, { focused: true }); if (yenile) await chrome.tabs.reload(sekme.id);
+};
 chrome.action.onClicked.addListener(() => {
   const izin = { origins: chrome.runtime.getManifest().host_permissions }, vardi = chrome.permissions.contains(izin);
-  chrome.permissions.request(izin).catch(() => {}).then(async () => {
-    const [sekme] = await chrome.tabs.query({ url: `${ARAYUZ}*` });
-    if (!sekme) return chrome.tabs.create({ url: ARAYUZ });
-    await chrome.tabs.update(sekme.id, { active: true }); await chrome.windows.update(sekme.windowId, { focused: true }); if (!(await vardi)) await chrome.tabs.reload(sekme.id);
-  });
+  chrome.permissions.request(izin).catch(() => {}).then(async () => orbAc(!(await vardi)));
 });
+// Yalnızca ilk kurulumda, güncellemede değil. Kullanıcı kurulum sayfasından geldiyse o sekme yenilenir: Chromium açık sayfaya eklentiyi kendiliğinden sokmaz.
+chrome.runtime.onInstalled.addListener(({ reason }) => { if (reason === "install") return orbAc(true); });

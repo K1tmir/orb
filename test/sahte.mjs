@@ -8,7 +8,7 @@ const dinle = (s) => new Promise((r) => s.listen(0, "127.0.0.1", () => r(s.addre
 export async function sahteOkul(cevap, gercek = false) {
   const k = mkdtempSync(join(tmpdir(), "oasis-sertifika-"));
   execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-keyout", join(k, "a"), "-out", join(k, "s"), "-days", "2", "-subj", "/CN=sahte-okul"], { stdio: "ignore" });
-  const istekler = [], acik = new Set();
+  const istekler = [], acik = new Set(), durum = { sayfaKapali: false }; // sayfaKapali: surucu.mjs kurulunca kendiliğinden açılan sekmeyi kapatana kadar
   const tls = tlsSunucu({ key: readFileSync(join(k, "a")), cert: readFileSync(join(k, "s")) }, async (i, c) => {
     if (i.headers.host === SAYFA.host) { const varMi = i.url.split("?")[0] === SAYFA.pathname; return c.writeHead(varMi ? 200 : 404, { "Content-Type": "text/html; charset=utf-8" }).end(varMi ? readFileSync(join(KOK, "sayfa/orb/index.html")) : ""); }
     let govde = ""; for await (const p of i) govde += p;
@@ -22,10 +22,10 @@ export async function sahteOkul(cevap, gercek = false) {
   const vekil = createServer((_i, c) => c.writeHead(403).end());
   vekil.on("connect", (i, soket) => { // okul ve arayüz sayfası dışındaki her bağlantı reddedilir
     soket.on("error", () => {}); // tarayıcı kapanırken koparabilir
-    const sayfaMi = i.url === `${SAYFA.host}:443`; if (!sayfaMi && !/\.(ieu\.edu\.tr|izmirekonomi\.edu\.tr):443$/.test(i.url)) return soket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
+    const sayfaMi = i.url === `${SAYFA.host}:443`; if (sayfaMi ? durum.sayfaKapali : !/\.(ieu\.edu\.tr|izmirekonomi\.edu\.tr):443$/.test(i.url)) return soket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
     if (gercek && !sayfaMi) istekler.push({ host: i.url.split(":")[0] });
     const ic = connect(...(gercek ? [443, i.url.split(":")[0]] : [tlsKapi, "127.0.0.1"]), () => { soket.write("HTTP/1.1 200 OK\r\n\r\n"); ic.pipe(soket).pipe(ic); }); acik.add(ic); ic.on("error", () => soket.destroy()); soket.on("error", () => ic.destroy());
   });
   for (const s of [tls, vekil]) s.on("connection", (x) => { acik.add(x); x.on("close", () => acik.delete(x)); });
-  return { vekil: await dinle(vekil), adres: ADRES, istekler, kapat() { for (const s of [tls, vekil]) s.close(); for (const x of acik) x.destroy(); } };
+  return { vekil: await dinle(vekil), adres: ADRES, istekler, durum, kapat() { for (const s of [tls, vekil]) s.close(); for (const x of acik) x.destroy(); } };
 }

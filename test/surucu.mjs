@@ -4,7 +4,7 @@ export const EKLENTI = join(import.meta.dirname, "..", "eklenti"), FOTO = join(t
 for (const s of ["SIGINT", "SIGTERM"]) process.once(s, () => process.exit(1)); // yarıda kesilen test de "exit" temizliğinden geçsin
 export const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function ac({ w = 1440, h = 900, sema = "light", okul, eklenti = EKLENTI } = {}) {
-  const profil = mkdtempSync(join(tmpdir(), "oasis-c-"));
+  const profil = mkdtempSync(join(tmpdir(), "oasis-c-")); if (okul) okul.durum.sayfaKapali = true;
   const surec = spawn("/usr/bin/chromium", ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profil}`, "--no-first-run", "--disable-background-networking", "--disable-ipc-flooding-protection", "--hide-scrollbars=false",
     `--proxy-server=127.0.0.1:${okul?.vekil ?? 9}`, "--ignore-certificate-errors", ...(okul ? [`--load-extension=${eklenti}`] : []), "about:blank"], { stdio: ["ignore", "ignore", "pipe"], detached: true });
   // Tarayıcının bütün süreçleri birlikte kapanır, yoksa sona kalanı silinen profili yeniden yazıyor.
@@ -36,6 +36,11 @@ export async function ac({ w = 1440, h = 900, sema = "light", okul, eklenti = EK
     istekler: () => [...new Set(olaylar.filter((o) => o.method === "Network.requestWillBeSent").map((o) => o.params.request.url).filter((u) => u !== "about:blank"))],
     async kapat() { s.close(); const bitti = new Promise((r) => surec.once("exit", r)); oldur(); await bitti; process.off("exit", yarida); sil(); },
   };
+  if (okul) { // Orb kurulunca kendini bir sekmede açar. Testin saydığı istekleri ve kayıtları bozmasın diye sayfa yüklenemeden kapatılır.
+    let ilk; for (const son = Date.now() + 15000; !ilk && Date.now() < son; await bekle(50)) ilk = (await yolla("Target.getTargets")).targetInfos.find((x) => x.type === "page" && x.url.startsWith(okul.adres));
+    if (!ilk) { await t.kapat(); throw new Error("Orb kurulunca kendiliğinden açılmadı"); }
+    await yolla("Target.closeTarget", { targetId: ilk.targetId }); okul.durum.sayfaKapali = false;
+  }
   await sekmeAc(); return t;
 }
 // Her testin yazdığı satır: "ok ad" ya da "HATA ad: ne geldi". Hata varsa süreç 1 ile biter.

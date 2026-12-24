@@ -5,15 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Orb</title>
+<meta name="description" content="İzmir Ekonomi Üniversitesi öğrencileri için ders programı, ödevler, sınavlar, notlar ve mesajlar tek sayfada. Resmî değildir.">
+<meta property="og:title" content="Orb">
+<meta property="og:description" content="İEÜ öğrencileri için ders programı, ödevler, sınavlar, notlar ve mesajlar tek sayfada. Resmî değildir.">
+<meta property="og:image" content="https://raw.githubusercontent.com/K1tmir/orb/main/logo/icons/app-icon-512.png">
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
   /* Yalnızca eklenti yokken görünür. Eklenti varsa bu yazının yerini alır, o yüzden biraz bekler. */
-  .eklentisiz { max-width: 34rem; margin: 20vh auto; padding: 0 1.5rem; font: 1rem/1.6 system-ui, sans-serif; animation: goster 0s 2s both; }
+  .eklentisiz { color-scheme: light dark; max-width: 42rem; min-height: 100vh; margin: 0 auto; padding: 3rem 1.25rem; box-sizing: border-box; font: 1rem/1.6 system-ui, sans-serif; animation: goster 0s 1s both; }
   @keyframes goster { from { visibility: hidden; } }
+  .eklentisiz * { box-sizing: border-box; }
+  .eklentisiz .amblem { width: 5rem; height: 5rem; display: block; }
+  .eklentisiz h1 { font-size: 2.25rem; line-height: 1.2; margin: 1rem 0 .5rem; }
+  .eklentisiz h2 { font-size: 1.25rem; line-height: 1.3; margin: 0 0 .5rem; }
+  .eklentisiz section { border: 1px solid #8a8f98; border-radius: .9rem; padding: 1.1rem 1.25rem; margin: 1rem 0; }
+  .eklentisiz :is(p, ol, ul) { margin: .5rem 0; } .eklentisiz :is(ol, ul) { padding-left: 1.4rem; }
+  .eklentisiz .indir { display: inline-block; background: #014a81; color: #fff; font-weight: 600; text-decoration: none; padding: .7rem 1.1rem; border-radius: .6rem; }
+  .eklentisiz :is(a, .indir):focus-visible { outline: 3px solid #f60; outline-offset: 3px; }
+  html:has(.eklentisiz) { color-scheme: light dark; }
 </style>
 </head>
 <body>
-<!-- Bu sayfada hiçbir veri yok ve hiçbir betik çalışmaz. İçini tarayıcındaki Orb eklentisi doldurur. -->
-<div id="kok"><div class="eklentisiz"><h1>Orb</h1><p>Bu sayfayı tarayıcındaki Orb eklentisi doldurur. Eklenti kurulu değilse ya da kapalıysa burada yalnızca bu yazı durur.</p><p>Kuruluysa araç çubuğundaki Orb simgesine bas ve tarayıcı izin sorarsa onayla.</p><p><a href="https://github.com/K1tmir/orb#kurulum">Orb nedir, nasıl kurulur?</a></p></div></div>
+<!-- Bu sayfada hiçbir veri yok ve hiçbir betik çalışmaz. İçini tarayıcındaki Orb eklentisi doldurur, aşağıdaki yazı yalnızca eklenti yokken görünür. -->
+<div id="kok"><main class="eklentisiz">
+<svg class="amblem" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="11 12 234 234" width="234" height="234" role="img"><title>Orb</title><circle cx="128" cy="106" r="89.7" fill="#FFFFFF"/><path fill="#014A81" fill-rule="evenodd" d="M43.67 137.44Q73.37 130.48 97 118.2Q97 94 104.5 78 Q84 80 64 94 Q76 68 100 67.5 Q88 54 71 50.5 Q94 42 110 63.5 Q126 43 149 53.5 Q132 56 120.5 67.5 Q146 69 155 94.5 Q136 82 115.5 78 Q113.5 96 119 119.01Q152.21 136.63 213.88 132.92A90 90 0 1 0 43.67 137.44ZM63.61 191.45A107 107 0 0 0 192.39 191.45L202.88 230.41Q206 242 194 242H62Q50 242 53.12 230.41Z"/><path fill="#FE6B01" fill-rule="evenodd" d="M49.19 149.46Q83.7 141.29 108 127Q141.33 150.33 207.98 147.28A90 90 0 0 1 200.05 159.93C183.17 160.94 171.19 163.47 156 166C132 170 116 158 84 164C112 172 128 184 156 184C162.75 184 168.96 183.46 175.09 182.7A90 90 0 0 1 49.19 149.46Z"/><path fill="#FE6B01" fill-rule="evenodd" d="M156 72A20 20 0 1 1 196 72A20 20 0 1 1 156 72Z"/></svg>
+<h1>Orb’u tarayıcına ekle</h1>
+<p>Ders programın, ödevlerin, sınavların, notların, devamsızlığın ve mesajların tek sayfada. İzmir Ekonomi Üniversitesi öğrencileri için, bilgisayarda çalışır.</p>
+<p><strong>Resmî değildir.</strong> Bir öğrenci projesidir. Şifreni istemez, okudukları senin tarayıcında kalır.</p>
+<section>
+<h2>Chrome ve Edge</h2>
+<p><a class="indir" href="https://github.com/K1tmir/orb/releases/latest/download/orb-chrome.zip">Chrome ve Edge için indir</a></p>
+<ol>
+<li>İnen dosyayı silmeyeceğin bir klasöre çıkar.</li>
+<li>Adres çubuğuna <code>chrome://extensions</code> yaz, <strong>Geliştirici modu</strong>’nu aç.</li>
+<li><strong>Paketlenmemiş öğe yükle</strong>’ye bas ve o klasörü seç.</li>
+</ol>
+</section>
+<section>
+<h2>Waterfox</h2>
+<p><a class="indir" href="https://github.com/K1tmir/orb/releases/latest/download/orb.xpi">Waterfox için indir</a></p>
+<ol>
+<li>Adres çubuğuna <code>about:addons</code> yaz.</li>
+<li>Dişli simgesine bas, <strong>Dosyadan eklenti kur</strong> de ve inen dosyayı seç.</li>
+</ol>
+</section>
+<section>
+<h2>Firefox</h2>
+<p>Mozilla’nın onayı bekleniyor. Onaylanınca buradan tek tıkla kurulacak.</p>
+</section>
+<p>Kurulum bitince Orb kendiliğinden açılır ve nereye giriş yapacağını gösterir. Okul hesabıyla girmeden önce <strong>Örnekle gez</strong> ile uydurma bilgilerle deneyebilirsin.</p>
+<p>Zaten kurduysan araç çubuğundaki Orb simgesine bas ve tarayıcı izin sorarsa onayla.</p>
+<p><a href="https://github.com/K1tmir/orb#readme">Orb nedir?</a> · <a href="https://github.com/K1tmir/orb/blob/main/GIZLILIK.md">Gizlilik</a> · <a href="https://github.com/K1tmir/orb/issues">Sorun bildir</a></p>
+</main></div>
 </body>
 </html>

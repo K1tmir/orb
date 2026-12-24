@@ -15,7 +15,7 @@ Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. 
 
 - **Önce deneyebilirsin.** Kurulum sayfasındaki "Örnekle gez" okul hesabı istemez, Orb'u uydurma derslerle gösterir. Hiçbir şey saklamaz, okula istek göndermez.
 - **Şifreni istemez.** Okulun sitelerine her zamanki gibi kendin girersin, Orb o açık oturumla okur.
-- **Verin tarayıcında kalır.** Hesap ya da kullanım takibi yok. Orb'un sayfası GitHub Pages'te duran boş bir sayfadır, içini tarayıcındaki eklenti doldurur: GitHub sayfayı açtığını görür, bilgilerini görmez. Okunanlar tarayıcının eklenti deposunda şifrelenmeden durur: bilgisayarını kullanan başkası da görebilir.
+- **Verin tarayıcında kalır.** Hesap ya da kullanım takibi yok. Orb'un sayfası GitHub Pages'te duran, içinde veri olmayan bir sayfadır, içini tarayıcındaki eklenti doldurur: GitHub sayfayı açtığını görür, bilgilerini görmez. Okunanlar tarayıcının eklenti deposunda şifrelenmeden durur: bilgisayarını kullanan başkası da görebilir.
 - **IEULearn'deki bütün duyurular okunmuş görünür.** Bir duyurunun tam metnini almak onu orada okundu yapıyor. Neyi okumadığını Orb kendisi tutar.
 - **İki öğrenci numaran varsa** (çift ana dal), Orb öteki programını okumak için OBS'de ve IEULearn'de açık numarayı kısa süreliğine değiştirir, sonra geri alır.
 - IEULearn'deki mesajlar da okunmuş görünebilir: okunmamış bir mesajla denenemedi. Webmail'deki mailler okunmamış kalır.
@@ -27,7 +27,7 @@ Ayrıntılar: [gizlilik politikası](GIZLILIK.md) ([English](GIZLILIK.md#privacy
 
 ## Kurulum
 
-Şimdilik mağazalarda yok, dosyayı buradan indirip kuruyorsun.
+Adımlar [Orb'un sayfasında](https://k1tmir.github.io/orb/) da var. Şimdilik mağazalarda yok, dosyayı buradan indirip kuruyorsun.
 
 **Waterfox**
 
@@ -41,7 +41,7 @@ Ayrıntılar: [gizlilik politikası](GIZLILIK.md) ([English](GIZLILIK.md#privacy
 
 **Firefox (140 ve üstü)** Orb imzalı olmadığı için şimdilik yalnızca geçici kurulur, tarayıcı kapanınca kalkar: `about:debugging#/runtime/this-firefox` sayfasında "Geçici eklenti yükle" de ve `orb.xpi` dosyasını seç.
 
-Sonra araç çubuğundaki Orb simgesine bas. Tarayıcı izin sorarsa onayla. Açılan sayfa sırayla neye giriş yapacağını söyler.
+Kurulunca Orb kendiliğinden açılır ve sırayla neye giriş yapacağını söyler. Sonra araç çubuğundaki Orb simgesiyle açarsın, tarayıcı izin sorarsa onayla.
 
 **Güncelleme** kendiliğinden gelmez. Waterfox'ta yeni `orb.xpi` dosyasını eskisinin üstüne kur, sonra bir kez Orb simgesine bas ve izin sorarsa onayla. Chrome'da yeni dosyaları aynı klasöre çıkar ve `chrome://extensions` sayfasında Orb'u yenile. Kayıtların kalır.
 
@@ -53,7 +53,7 @@ Orb Chromium, Firefox ve Waterfox'ta uydurma bir okulla denendi. Chrome ve Edge 
 
 | Yer | Ne yapar |
 | --- | --- |
-| `sayfa/orb/index.html` | Boş sayfa. İçinde veri ve betik yok, içini eklenti doldurur. `main` değişince `.github/workflows/sayfa.yml` onu `https://k1tmir.github.io/orb/` adresine koyar. |
+| `sayfa/orb/index.html` | Orb'un sayfası. İçinde veri ve betik yok, içini eklenti doldurur. Eklenti yokken kurulum adımlarını gösterir. `main` değişince `.github/workflows/sayfa.yml` onu `https://k1tmir.github.io/orb/` adresine koyar. |
 | `eklenti/arkaplan.js` | Okula giden istekler. Yalnızca listedeki adreslere ve sayısal kimliklerle gider. OBS, açık OBS sekmesinin içinden okunur. |
 | `eklenti/oku-*.js` | Her sistemin sayfasını veriye çevirir. Site değişirse bakılacak yer. |
 | `eklenti/baglanti.js`, `yenile.js` | Neyin ne zaman okunacağı, oturumlar, hatalar. |
