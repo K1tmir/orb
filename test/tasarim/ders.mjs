@@ -1,0 +1,39 @@
+// Taslak D, ders sayfası: haftaya yerleştirme, hiçbir dosyanın kaybolmaması, açık haftanın kapanmaması. node ders.mjs
+import { ac, adres } from "./surucu.mjs";
+const t = await ac({ w: 1440, h: 900 }), J = (e) => t.js(e), d = (ad, ok, ek = "") => console.log(ok ? "ok " : "HATA", ad, ok ? "" : ek);
+const yeni = (y) => t.git(adres(y));
+await yeni("#ders/ce221"); await J("chrome.storage.local.clear().then(()=>1)"); await yeni("#ders/ce221");
+for (const [yazi, bek] of [["Hafta 4", "4"], ["HAFTA 4", "4"], ["Week1", "1"], ["Week10", "10"], ["Week8 (Midterm Exam Week)", "8"], ["13. hafta: Çizgeler", "13"], ["Ders notu, 11 ve 12. hafta", "11,12"], ["Week 3-5", "3,4,5"], ["Hafta 3 - 12 soru", "3"], ["Ödev 4", ""], ["Lab föyü 5", ""], ["2 hafta süre", ""], ["Week 100", ""], ["Hafta 0", ""], ["Lecture Materials", ""]])
+  { const s = await J(`haftaOku(${JSON.stringify(yazi)}).join()`); d(`hafta: ${yazi}`, s === bek, s); }
+d("pazar ve pazartesi sınırı", (await J(`["2026-09-27T23:59","2026-09-28T00:00","2026-10-04T23:59","2026-10-05T00:00","2026-12-22T14:20","2027-01-17T23:00","2027-01-18T00:00"].map(haftaNo).join()`)) === ",1,1,2,13,16,");
+d("tarih aralığı", (await J(`["12 Eki - 18 Eki","21 Ara - 27 Ara","04 Oca - 10 Oca","bozuk",undefined].map(tarihHaftasi).join()`)) === "3,13,15,,");
+const nerede = (ders, ad) => J(`dersIcerigi("${ders}").haftalar.filter(x=>x.dosyalar.some(f=>f.ad===${JSON.stringify(ad)})).map(x=>x.no).join()`);
+for (const [ders, ad, bek, ne] of [["ce221", "AVL sunumu", "12", "hafta bölümü"], ["ce223", "Lecture 10", "10", "WeekN klasörü"], ["math240", "Ders notu, 13. hafta", "13", "dosya adı"], ["econ203", "Üretici teorisine giriş", "13", "tarih, hocanın 14’üne rağmen"], ["econ203", "Ders notu, 11 ve 12. hafta", "11,12", "iki hafta"], ["phys102", "Ders notu", "12", "konu adı aynı"], ["econ203", "Vaka 2 metni", "", "belirsiz, tahmin yok"]])
+  { const s = await nerede(ders, ad); d(`yer: ${ne}`, s === bek, s); }
+for (const id of ["ce221", "ce223", "math240", "phys102", "eng310", "econ203"]) {
+  await t.yol(`#ders/${id}`);
+  const k = await J(`(()=>{const y=[...kok.querySelectorAll(".icerik .govde > a")].map(a=>a.textContent);return materyaller("${id}").flatMap(b=>b.dosyalar).map(f=>f.ad).filter(a=>!y.includes(a)).join()})()`);
+  d(`${id}: Panopto kayıtları sıralanmaz, düğmede yalnızca adı`, await J(`!kok.querySelector('.icerik a[href*="panopto"]')&&kok.querySelector(".ders-ust nav a:last-child").innerText.replace(/\\s*\\(.*\\)/,"").trim()==="Panopto"`), await J(`kok.querySelector(".ders-ust nav a:last-child").innerText`));
+  d(`${id}: hepsi sayfada`, k === "", k);
+  d(`${id}: yalnızca kendi notu`, (await J(`[...kok.querySelectorAll("[data-not-kart]")].map(e=>e.dataset.notKart).join()`)) === id);
+}
+await t.yol("#ders/ce221");
+d("bu hafta ve gelecek haftanın hazırlığı açık", (await J(`[...kok.querySelectorAll(".hafta-satiri[open]")].map(e=>e.dataset.kutu).join()`)) === "ce221:13,ce221:14");
+await t.tik('[data-kutu="ce221:12"] > summary'); await t.tik('[data-kutu="ce221:13"] > summary'); await t.tik("#not-ac-ce221"); await t.bekle(80);
+d("not düzenlenince haftalar yerinde", (await J(`[...kok.querySelectorAll(".hafta-satiri[open]")].map(e=>e.dataset.kutu).join()`)) === "ce221:12,ce221:14");
+const grup = await J(`kok.querySelector("[data-nt=agirlik]")?.id`); await J(`document.getElementById("${grup}").focus();document.getElementById("${grup}").select();1`); await t.yaz("20"); await t.bekle(80);
+d("ağırlık ders sayfasında yazılıyor", (await J(`Object.values(notKaydi("ce221").grup??{}).some(g=>g.agirlik===20)`)) && (await J("document.activeElement.id")) === grup);
+d("mail linki doğru adrese", (await J(`kok.querySelector(".ders-duzen .dugme.ikincil").href`)).includes("to=nehir.ucarsu%40example.edu"));
+d("bilinmeyen adres uydurulmaz", (await J(`egitmenler("ce221")[1].adres ?? "yok"`)) === "yok");
+d("düz metinde konu ve eğitmen", await J(`/CE 221 .*13\\. hafta.*Çizgeler/.test(duzMetin())&&duzMetin().includes("nehir.ucarsu@example.edu")`));
+for (const id of ["ce221", "ce223", "phys102", "econ203"]) { await t.yol(`#ders/${id}`); const k = await J(`(()=>{const y=[...kok.querySelectorAll(".isler a")].map(a=>a.textContent);return [...odevler("${id}"),...testler("${id}")].map(o=>o.ad).filter(a=>!y.includes(a)).join()})()`); d(`${id}: hiçbir iş eksik değil`, k === "", k); }
+await t.yol("#ders/phys102"); d("geciken en üstte", (await J(`kok.querySelector(".isler h3").textContent`)).startsWith("Gecikti"));
+await t.yol("#ders/ce221"); await t.tik('.ders-ust nav a[href^="#mesajlar"]'); await t.bekle(150); d("mesajlar düğmesi", (await J("location.hash")) === "#mesajlar/ce221");
+d("o ders üstte, diğerleri de görünür", await J(`(()=>{const g=[...kok.querySelectorAll(".liste .grup")].map(e=>e.ariaLabel);return g[0]===dersBul("ce221").ad&&g.length===gruplu(mesajlar()).length&&kok.querySelectorAll(".liste [data-mesaj]").length===mesajlar().length&&kok.querySelectorAll(".liste .ara-baslik").length===1})()`));
+await J(`degistir(d=>d.biten.push(...mesajlar({ders:"econ203"}).map(m=>m.id)));1`); await t.yol("#mesajlar/econ203"); d("mesajı olmayan ders söylenir, diğerleri durur", await J(`/^Mikroekonomi\\s*Bekleyen mesaj yok/.test(kok.querySelector(".liste .grup").innerText.trim())&&kok.querySelectorAll(".liste .ara-baslik").length===1&&kok.querySelectorAll(".liste [data-mesaj]").length===mesajlar().length`)); await J("degistir(d=>{d.biten=[]});1");
+for (const [id, no, bek] of [["ce221", 13, "Bölüm 9.1, 9.2"], ["ce221", 7, null], ["ce223", 4, "Soylu, Bölüm 3; Tekin, Bölüm 1"], ["ce223", 10, null], ["econ203", 1, "Bölüm 1 TV ve DN&A"], ["math240", 13, "Önceki haftanın çözümlü soruları"], ["eng310", 13, null]]) { const s = await J(`dersIcerigi("${id}").haftalar[${no - 1}].hazirlik`); d(`hazırlık ${id} ${no}`, s === bek, s); }
+d("önerilen kitabın adı kalır", (await J(`hazirlikOku("ce221",KAYNAKLAR.ce221.onerilen[0]+" (Bölüm 4)")`)) === "Bölüm 4, Algoritmalar");
+await t.yol("#ders/ce221"); await t.tik('.ders-ust nav a[href="#devamsizlik"]'); await t.bekle(150); d("devamsızlık düğmesi", (await J("location.hash")) === "#devamsizlik");
+await t.yol("#ders/eng310"); { const s = await J(`[...document.querySelectorAll(".isler .govde")].map(e=>{const k=e.querySelector("small").cloneNode(true);k.querySelectorAll(".gizli").forEach(x=>x.remove());return k.textContent.trim()}).join("|")`); d("saatin başında satır numarası yok, dersin adı yinelenmez", /^\d\d:\d\d\|\d\d:\d\d, .*\|\d\d:\d\d, /.test(s) && !s.includes("Akademik Yazım"), s); }
+d("js hata yok", t.hatalar().length === 0, t.hatalar().join().slice(0, 300));
+await J("chrome.storage.local.clear().then(()=>1)"); await t.kapat();

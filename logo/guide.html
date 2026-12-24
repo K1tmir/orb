@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Orb logo guide</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1d1d1b;background:#f5f5f7}main{max-width:1040px;margin:auto;padding:40px 24px}
+h1{font-size:32px;margin:0}h2{font-size:20px;margin:36px 0 12px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.k{border-radius:16px;padding:28px;text-align:center;background:#fff}.d{background:#191a1d;color:#f2f2f0}.k img{height:110px;max-width:100%;display:block;margin:0 auto 14px}
+.k .px{height:auto;image-rendering:pixelated}.r{height:64px;border-radius:10px;margin-bottom:10px}table{border-collapse:collapse;width:100%;background:#fff;border-radius:16px}td,th{text-align:left;padding:10px 16px;border-bottom:1px solid #e6e6ea}code{font-size:14px}li{margin:4px 0}
+.s{display:inline-block;padding:27px;outline:1px dashed #62626a;background:#fff}.s img{height:120px;display:block}
+</style></head><body><main>
+<h1>Orb logo guide</h1><p>Orb is short for OasisReBorn. The logo is a crystal ball with a desert oasis inside it.</p>
+<h2>Which file to use</h2><div class="g">
+<div class="k"><img src="svg/orb-horizontal-light.svg" alt="Orb logo, light theme">Light theme<br><code>orb-horizontal-light</code></div>
+<div class="k d"><img src="svg/orb-horizontal-dark.svg" alt="Orb logo, dark theme">Dark theme<br><code>orb-horizontal-dark</code></div>
+<div class="k"><img src="svg/orb-horizontal-black.svg" alt="Orb logo, black">One colour, light surface<br><code>orb-horizontal-black</code></div>
+<div class="k d"><img src="svg/orb-horizontal-white.svg" alt="Orb logo, white">One colour, dark surface<br><code>orb-horizontal-white</code></div></div>
+<p>Each one also comes as <code>orb-symbol</code> (ball only), <code>orb-stacked</code> (name underneath) and <code>orb-wordmark</code> (name only). Use <code>svg/</code> wherever you can and <code>png/</code> where SVG is not accepted.</p>
+<h2>Small sizes</h2><div class="g">
+<div class="k"><img class="px" src="icons/icon-16.png" width="16" alt="16 px icon">16 px: <code>icon-16</code>, a separate, simpler drawing</div>
+<div class="k"><img class="px" src="icons/icon-32.png" width="32" alt="32 px icon">32 px and up: the full symbol</div>
+<div class="k d"><img class="px" src="icons/icon-32.png" width="32" alt="32 px icon on dark">The icons use the brighter blue, so one set works on light and dark toolbars</div></div>
+<p>Keep the symbol at 24 px high or more, and the logo with the name at 28 px high or more. Below that, use the 16 px drawing.</p>
+<h2>Colours</h2><table><tr><th>Name</th><th>HEX</th><th>RGB</th><th>Use</th></tr>
+<tr><td>Navy</td><td><code>#014A81</code></td><td>1, 74, 129</td><td>Ball, stand and name in the light theme</td></tr>
+<tr><td>Bright blue</td><td><code>#2B7CC0</code></td><td>43, 124, 192</td><td>Ball and stand in the dark theme, and the icons</td></tr>
+<tr><td>Orange</td><td><code>#FE6B01</code></td><td>254, 107, 1</td><td>Sun and sand</td></tr>
+<tr><td>Off-white</td><td><code>#F2F2F0</code></td><td>242, 242, 240</td><td>Name in the dark theme</td></tr>
+<tr><td>White</td><td><code>#FFFFFF</code></td><td>255, 255, 255</td><td>Palm, ridge and water</td></tr></table>
+<h2>Clear space</h2><p>Leave an empty margin as wide as the sun on every side.</p><div class="s"><img src="svg/orb-horizontal-light.svg" alt="Orb logo with its clear space"></div>
+<h2>Please don't</h2><ul><li>Put the navy version on a dark background: it almost disappears.</li><li>Stretch, tilt, recolour or add shadows.</li><li>Type the name in another font. The letters are drawn by hand.</li><li>Place the logo on a busy photo.</li></ul>
+<h2>Changing the logo</h2><p>Every SVG comes from <code>draw.py</code>. Edit it and run <code>python3 draw.py</code>, then export the PNG files and icons again.</p>
+</main></body></html>

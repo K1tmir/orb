@@ -1,0 +1,77 @@
+{
+  "manifest_version": 3,
+  "name": "Orb",
+  "version": "0.1.0",
+  "description": "İzmir Ekonomi Üniversitesi'nin öğrenci sistemlerini tek sayfada gösterir.",
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "96": "icon-96.png",
+    "128": "icon-128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png",
+      "48": "icon-48.png"
+    },
+    "default_title": "Orb'u aç"
+  },
+  "background": {
+    "service_worker": "arkaplan.js",
+    "scripts": [
+      "arkaplan.js"
+    ]
+  },
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://learn.ieu.edu.tr/*",
+    "https://obs.izmirekonomi.edu.tr/*",
+    "https://zcstd.izmirekonomi.edu.tr/*",
+    "https://panopto.ieu.edu.tr/*",
+    "https://ects.ieu.edu.tr/*",
+    "https://analytics.ieu.edu.tr/sinav_programi/*",
+    "http://localhost/orb/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/orb/*"
+      ],
+      "js": [
+        "temel.js",
+        "oku-ortak.js",
+        "oku-akademik.js",
+        "oku-ieulearn.js",
+        "oku-webmail.js",
+        "oku-panopto.js",
+        "oku-ects.js",
+        "oku-obs.js",
+        "oku-pdf.js",
+        "oku-sinav.js",
+        "veri.js",
+        "dersler.js",
+        "ortak.js",
+        "baglanti.js",
+        "kur.js",
+        "yenile.js",
+        "arayuz.js"
+      ],
+      "css": [
+        "arayuz.css"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "minimum_chrome_version": "123",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "oasis-reborn@example.org",
+      "strict_min_version": "128.0"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+# Kişisel çalışma notları ve taslaklar
+/PROJE.md
+/*_PROMPT.md
+/taslaklar/
+/deneme/
+/test/tasarim/taslakla.mjs
+
+# Bu bilgisayara özel
+/.claude/
+.directory
+
+# Üretilen dosyalar
+/orb.xpi
+__pycache__/

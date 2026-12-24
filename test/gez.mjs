@@ -1,0 +1,34 @@
+// Sahte okuldan okunan verilerle bütün sayfaları gezer (tara.mjs aynısını tasarımın uydurma verisiyle yapar). node test/gez.mjs light 360
+import { ac, bekle, DENETIM, esit } from "./surucu.mjs"; import { sahteOkul } from "./sahte.mjs"; import { finalDuyurusu, finalSatiri, gun, sinavSatiri, uydurmaCevap, uydurmaOkul } from "./uydurma.mjs";
+const [sema = "light", w = 1440] = process.argv.slice(2), o = uydurmaOkul(), giris = { learn: true, webmail: true, panopto: true, obs: true, sinav: true }, okul = await sahteOkul(uydurmaCevap(o, giris, new Set()));
+o.numaralar.push({ no: "20260000025", program: "Fen Edebiyat Fakültesi · Matematik" }); o.dersler.push({ ie: "9201", no: "20260000025", baslik: `${o.donem} MATH 310 Soyut Cebir 1`, okunmamis: 0, egitmenler: [{ ad: "Lale Kuyucu", mail: "lale.kuyucu@example.edu" }], bolumler: [], duyurular: [], notlar: [] });
+o.olaylar.push({ type: "exam", etiket: "Test", ad: "Quiz 3", an: gun(2, "10:00"), ders: "9101", href: "/student/courses/9101#exams/view/61" }, { type: "zoom", etiket: "Zoom", ad: "Soru çözümü", an: gun(1, "14:00"), ders: "9102", href: "/student/courses/9102#zoom" }, { type: "exam", etiket: "Test", ad: "Final Exam", an: gun(21, "10:00"), ders: "9101", href: "/student/courses/9101#exams/view/62" }); o.zil.push({ id: "9900", ad: "Not girildi: Ara sınav", zaman: "3 saat önce", ozet: "Notunuz yayında.", href: "/student/courses/9101#mygrades" });
+o.obs.duyurular.unshift(finalDuyurusu([["CE 221", 20, "13:30", "15:30"], ["MATH 240", 23, "18:15", "20:15"], ["HIST 105", 22, "11:00", "12:00"], ["MATH 310", 24, "09:00", "11:00"]].map(([kod, n, bas, bit]) => finalSatiri(kod, `Uydurma ${kod}`, gun(n, bas), bit))));
+o.sinavSitesi = [sinavSatiri("CE 221", gun(20, "13:30"), "14:50", "C 501"), sinavSatiri("HIST 105", gun(22, "11:00"), "12:00", "YDYO"), sinavSatiri("MATH 240", gun(26, "18:15"), "20:15", "M 202"), sinavSatiri("MATH 310", gun(24, "09:00"), "11:00", "M 303", { kontrol2: true })]; // başka derslik, yeri sonra yazacak, başka tarih, iptal
+// Gerçek okulda görülen en uzun ölçüler (23.12.2026, yalnızca uzunlukları alındı): boşluksuz dosya adı 47 harf, klasör 49, ödev adı 43, ödev metni 652 ve içinde 45 harflik söz, tarihsiz not satırı, tek günlük hafta.
+const UZUN = "Uydurma_Dersin_Cok_Uzun_Adli_Haftalik_Notlari_v2", UZUN_ODEV = "Odev_Uydurma_Uzun_Baslikli Son Teslim Paketi", [ce] = o.dersler; ce.egitmenler.push({ ad: "Abdurrahman Uydurmagil", mail: "abdurrahman.uydurmagil.uzun@example.edu" }, { ad: "Şehrazat Kuyumcuoğlu", mail: "sehrazat.kuyumcuoglu.uzun@example.edu" });
+ce.bolumler.push({ id: "590", ad: "Hafta 15 - Uzun başlıklı son hafta", tarih: "15 Eyl", aciklama: `<p>${"Uzun açıklama satırı. ".repeat(17)}</p>`, dosyalar: [{ id: "7090", ad: UZUN, uzanti: "xlsx" }, { id: "7091", ad: "a.b", uzanti: "java" }], klasorler: [{ ad: "Laboratuvar föyleri, çözümleri ve ek kaynak listesi", dosyalar: [{ id: "7092", ad: UZUN, uzanti: "csv" }] }] });
+o.odevler.push({ id: "8090", ders: "9101", ad: UZUN_ODEV, grup: "pending", son: gun(3, "23:59"), verildi: gun(-1), grupca: true, aciklama: `<p>${"Uzun ödev açıklaması. ".repeat(28)}<br>https://example.edu/uydurma/cok/uzun/bir/adres/x</p>`, dosyalar: [`${UZUN_ODEV.split(" ")[0]}.pdf`] });
+// Aynı söz, okulun serbest yazı verdiği öbür yerlerde de: duyuru, mesaj, mail, kayıt ve bölüm adı.
+ce.duyurular.push({ baslik: UZUN, kimden: "Abdurrahman Uydurmagil", an: gun(-2, "09:00"), html: `<p>${UZUN}${UZUN}</p><p>https://example.edu/${UZUN}</p>`, dosyalar: [{ ad: `${UZUN}.pdf`, boyut: "1 MB" }] }); ce.bolumler.push({ id: "591", ad: UZUN, dosyalar: [{ id: "7093", ad: UZUN, uzanti: "pdf" }] });
+o.iletiler.push({ id: "3090", rid: "4090", kimden: "Abdurrahman Uydurmagil", baslik: UZUN, an: gun(-2), ozet: `${UZUN} ${UZUN}`, metin: `<p>${UZUN}</p>` }); o.kayitlar.push({ ...o.kayitlar[1], id: o.kayitlar[1].id.replace(/.$/, "f"), ad: UZUN });
+const sade = o.mailler.find((m) => m.id === "508"); o.mailler.push({ ...sade, id: "590", an: gun(-2, "10:00"), ad: "uydurma.uzun.gonderen.adresi.kurumsal@example.edu", adres: "uydurma.uzun.gonderen.adresi.kurumsal@example.edu", konu: UZUN, ozet: UZUN, ham: sade.ham.replace("Bursun yenilendi.", UZUN) });
+ce.notlar.push({ tur: "assignment", odev: "8090", ad: UZUN_ODEV, hal: "submitted" }, { tur: "manual", ad: "Final", hal: "pending" });
+const t = await ac({ okul, sema }), J = (e) => t.js(e), sakin = () => t.olsun("!yenileniyor && !okunuyor.size && !kuruluyor", 15000), ana = t.oturum(), OBS = "https://obs.izmirekonomi.edu.tr/oibs/std/";
+try {
+  await t.git(okul.adres); await sakin(); await t.sekmeAc(); await t.cdp("Page.navigate", { url: "https://learn.ieu.edu.tr/student" }); await bekle(300);
+  const obs = async () => { await t.cdp("Page.navigate", { url: "about:blank" }); await t.cdp("Page.navigate", { url: `${OBS}index.aspx?curOp=0`, referrer: `${OBS}login.aspx` }); await bekle(300); }, sekme = await t.sekmeAc(); await obs();
+  await t.sekmeSec(ana); await bekle(50); await sakin(); await J("document.getElementById('ilk-okuma').click(); 1"); await t.olsun("kurulu", 15000); await sakin();
+  o.obs.acik = "20260000025"; await t.sekmeSec(sekme); await obs(); await t.sekmeSec(ana); await bekle(50); await sakin(); await J("await yenile(true); 1"); await sakin(); await J("await yenile(); 1");
+  esit("hepsi okundu", await J("[okuma.sistem, okuma.obsNotu, Object.keys(okul.obs.okunan).length]"), [{ ieulearn: "guncel", obs: "guncel", panopto: "guncel", webmail: "guncel", sinav: "guncel" }, "", 2]);
+  await t.boyut(+w, 900); const sira = ["#bugun", "#mesajlar/hepsi", "#mesajlar/ara/burs", "#ai", "#dersler", "#ders/yok"], gor = new Set(sira), sorun = new Set();
+  while (sira.length) {
+    const y = sira.shift(); await t.yol(y); await t.olsun(`[...aramalar.values()].every((a) => a.hal !== "araniyor")`, 5000); const [s, l] = JSON.parse(await J(DENETIM)); for (const x of s) sorun.add(`${y}: ${x}`);
+    const bak = async (ad) => { for (const x of JSON.parse(await J(DENETIM))[0]) sorun.add(`${y} ${ad}: ${x}`); };
+    if (await J(`(()=>{const l=[...kok.querySelectorAll("details")];for(const e of l)e.open=true;return l.length})()`)) { await bak("kutular açık"); if (/^#ders\/ce/.test(y)) await t.foto(`g-${sema}-${w}-kutular`, true); }
+    if (/^#(ders\/|notlar)/.test(y)) { await J(`(document.querySelector("[id^=not-ac-]")??document.getElementById("senaryo-ac"))?.click();1`); await bak("not açık"); if (/^#(ders\/(ce|math)|notlar)/.test(y)) await t.foto(`g-${sema}-${w}-${y.slice(1).replace(/\W/g, "-")}`, true); }
+    await J("notAcik=notGrup=notOge=null;acikKutular.clear();ciz();1");
+    for (const h of l) if (!gor.has(h)) { gor.add(h); sira.push(h); }
+  }
+  esit(`${sema} ${w}: ${gor.size} sayfa`, [...sorun].slice(0, 25), []); esit("konsolda hata yok", t.hatalar().filter((x) => !/Failed to load resource/.test(x)), []);
+} finally { await t.kapat(); okul.kapat(); }
