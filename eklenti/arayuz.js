@@ -311,7 +311,7 @@ document.addEventListener("change", ({ target: e }) => { if ("kulup" in e.datase
 document.addEventListener("input", ({ target: e }) => { if (e.id === "kulup-ara") { kulupSozu = e.value; for (const x of kok.querySelectorAll("[data-kulup]")) x.closest("li").hidden = !kulupUyar(x.dataset.kulup); } });
 addEventListener("hashchange", () => { if (kurulu && !ornek && !ETKINLIKLER && adres().startsWith("takvim/kulupler")) yenile(); }); // ilk açılışta okunur
 
-// Ay görünümü: tür renkle ve şekille, ders kısa adıyla. Ayrıntının tamamı gizli metinde ve ipucunda durur.
+// Ay görünümü: tür renkle ve şekille; ödev ve testte önce işin adı, altında dersi. Ayrıntının tamamı gizli metinde ve ipucunda durur.
 // Sınav dönemi günleri açık turuncu kutu, sınavın kendisi içinde dersin rozet renginde. Diğer akademik tarihler şerit. Adları yalnızca ilk günde ve satır başında yazar.
 const SINAV_DONEMI = /sınav(ı|lar|ları)(?!\p{L})/iu;
 const RENKLER = [["Sınav, dersin renginde", "sinav"], ["Sınav dönemi", "sinav-donemi"], ["Teslim", "teslim"], ["Test", "test"], ["Akademik tarih", "akademik"], ["Resmî tatil", "tatil"], ["Kulüp etkinliği", "etkinlik"], ["Senin eklediğin", "kendi"]];
@@ -328,8 +328,8 @@ function ayOlayi(i, g, acik) {
   if (i.tur === "Kendi") return h`<a class="olay kendi" id="ayda-${i.oge.id}" href="${isAdresi(i)}" ${secili} title="${i.ad}${i.ders && `, ${ders}`}">${i.oge.saat && `${i.oge.saat} `}${i.ad}<span class="gizli">, senin eklediğin${i.ders && `, ${ders}`}</span></a>`;
   const agirligi = i.oge.oran != null && `, ağırlığı %${sayi(i.oge.oran)}`;
   if (i.tur === "Sınav") return h`<a class="olay sinav" data-ders="${i.ders}" href="${isAdresi(i)}" ${secili} title="${ders}${agirligi}"><strong class="ders-ad">${ders}</strong><span>${i.oge.ad}</span><span>${saatYaz(i.t)}${bitisi(i.oge.bitis)}, ${i.oge.yer ?? "derslik belli değil"}</span><span class="gizli">${agirligi}</span></a>`;
-  const test = i.tur === "Test", hal = isHali(i), bitti = hal === "biten", kapali = hal === "biten kapali", gec = hal === "gec", ek = `${i.oge.etiket ?? i.tur}: ${i.ad}, ${i.oge.saat ?? saatYaz(i.t)}${bitti ? (i.oge.teslim ? ", teslim edildi" : ", tamamlandı") : test ? (kapali ? `, ${kucuk(testDurumu(i.oge))}` : "") : gec || kapali ? ", teslim edilmedi, süresi geçti" : ""}`;
-  return h`<a class="olay ${test ? "test" : "teslim"} ${hal}" href="${isAdresi(i)}" ${secili} title="${ders}, ${ek}">${bitti && h`<span aria-hidden="true">✓ </span>`}${gec && "Gecikti: "}${ders}<span class="gizli">, ${ek}</span></a>`;
+  const test = i.tur === "Test", hal = isHali(i), bitti = hal === "biten", kapali = hal === "biten kapali", gec = hal === "gec", dersi = grupBul(i.ders).kisa, tur = i.oge.etiket ?? i.tur, ek = `${i.oge.saat ?? saatYaz(i.t)}${bitti ? (i.oge.teslim ? ", teslim edildi" : ", tamamlandı") : test ? (kapali ? `, ${kucuk(testDurumu(i.oge))}` : "") : gec ? ", teslim edilmedi" : kapali ? ", teslim edilmedi, süresi geçti" : ""}`;
+  return h`<a class="olay ${test ? "test" : "teslim"} ${hal}" href="${isAdresi(i)}" ${secili} title="${dersi}, ${tur}: ${i.ad}, ${ek}${gec && ", süresi geçti"}"><strong class="is-ad">${bitti && h`<span aria-hidden="true">✓ </span>`}${gec && "Gecikti: "}${i.ad}</strong><span class="is-dersi">${dersi}</span><span class="gizli">, ${tur}, ${ek}</span></a>`;
 }
 // Dar ekranda ay küçük: günde sayı ve noktalar, altında seçilen günün listesi. Aynı tablo, hangisinin görüneceğini arayuz.css seçer.
 const AY_GUN_KISA = ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"], AY_NOKTA = { Sınav: "sinav", Teslim: "teslim", Test: "test", Takvim: "akademik", Tatil: "tatil", Dönem: "sinav-donemi", Etkinlik: "etkinlik", Kendi: "kendi" };
