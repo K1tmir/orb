@@ -22,7 +22,10 @@ const okuObs = (() => {
   const ALINAN = new RegExp(`^\\[(\\d\\d)-\\d\\d(G|B|YT?)\\]\\s*${KOD}\\s+(.+?)\\s+[ZS]\\s+(\\d+(?:[.,]\\d+)?)\\s+(\\d+(?:[.,]\\d+)?)(?:\\s+(${HARF}|-+))?$`, "u");
   const alinanlar = (s) => (!s ? [] : hepsi(s.split(/(?=\[\d\d-\d\d)/).map((x) => { const m = x.trim().match(ALINAN); return m && { yil: 2000 + +m[1], mevsim: MEVSIMLER[["G", "B", "Y", "YT"].indexOf(m[2])], kod: `${m[3]} ${m[4]}`, ad: m[5], kredi: sayiya(m[6]), akts: sayiya(m[7]), harf: bosMu(m[8] ?? "") ? null : m[8] }; })));
   const GUNLER = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+  const ISARET = ["#cmbDonemler", "#grd_not_listesi", "#grdGenel", "#grdOrtalamasi", "#grd_ders", "#grd_genel", "#grdDuyurular", ".course-info"], SUTUN = ["Şb", "Ders Kodu", "Ders Adı", "Sınav Notları", "Ort", "Not", "Durumu", "Sınav Adı", "Tarihi", "E.Oran", "Derslik", "Toplam Devamsızlık Saati", "Dönem Adı", "Genel Not Ortalaması", "Kredi", "AKTS", "Harf", "Saat", "Pazartesi"];
   return {
+    // Teknik rapor için: beklenenlerden hangileri sayfada var. Sayfanın kendi yazısı dönmez.
+    isaretler: (b) => { const h = new Set([...b.querySelectorAll("td, th")].map((c) => duz(c))); return [...ISARET.filter((s) => b.querySelector(s)), ...SUTUN.filter((s) => h.has(s))]; },
     // Sayfanın gösterdiği dönem, "2026–2027 Güz". Yazmıyorsa null.
     donem: (b) => donemAdi(duz(b.querySelector("#cmbDonemler")?.selectedOptions[0])),
     // Liste birden çok sayfaya bölünmüşse yalnızca ilki gelir.

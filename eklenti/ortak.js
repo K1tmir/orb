@@ -9,7 +9,7 @@ const SEKME = crypto.randomUUID(); // kendi yazdığının haberi geri gelince y
 let ornek = false; // uydurma veriyle geziliyor (ornek.js): saklanmaz, okula istek gitmez
 async function sakla(alanlar) { if (ornek) return; try { await chrome.storage.local.set(alanlar); } catch { bildir("Saklanamadı. Eklenti güncellendiyse sayfayı yenile."); } }
 const temaUygula = () => { document.documentElement.dataset.tema = durum.tema; };
-function degistir(f) { f(durum); temaUygula(); sakla({ kendi: { ...durum, yazan: SEKME } }); }
+function degistir(f) { const once = yaprak(durum); f(durum); damgala(once); temaUygula(); sakla({ kendi: { ...durum, yazan: SEKME } }); esitleSonra(); }
 
 // Sistemlerin hali, yenile.js yazar. icerik "ilk" iken yalnızca kurulum sayfası görünür. eksik: okunamayan bölümlerin adları.
 let okuma = { icerik: "ilk", cap: false, sistem: { ieulearn: "hic", obs: "hic", panopto: "hic", webmail: "hic", sinav: "hic" }, son: {}, eksik: {}, obsNotu: "", eskiKayit: "" }; // obsNotu: OBS okundu ama bir şey eksik (öteki numara, eski dönem). eskiKayit: dersi bitmiş görünen öteki programın adı
@@ -160,7 +160,7 @@ function durumBilgisi(id) {
   const kaldi = id === "obs" && okuma.obsKaldi && ["okunamadi", "ulasilamadi", "dolu", "kapali"].includes(okuma.sistem.obs) && okuma.obsNotu; // OBS öteki numarada kaldıysa başka sorun bunu gizlemesin
   const b = obsNotu ? { etiket: "Eksik", neden: `${obsNotu}. `, is: `${s.i} aç` } : {
     guncel: { etiket: "Güncel", neden: "" },
-    kapali: { etiket: "Sekme kapalı", neden: h`OBS yalnızca sekmesi açıkken yenileniyor. `, is: `${s.i} aç` },
+    kapali: { etiket: UYGULAMA ? "Giriş gerekli" : "Sekme kapalı", neden: UYGULAMA ? h`Orb kapanınca OBS oturumu da kapanıyor. ` : h`OBS yalnızca sekmesi açıkken yenileniyor. `, is: `${s.i} aç` },
     dolu: { etiket: "Başka sayfa açık", neden: h`OBS’de açık olan sayfadaki işin bozulmasın diye okunmadı. Not Listesi’ne geçince okunur. `, is: `${s.i} aç` },
     dil: { etiket: "Başka dilde açık", neden: h`Orb bu siteyi yalnızca Türkçe açıkken okuyabiliyor. Sitede Türkçe’ye geçince okunur. `, is: `${s.i} aç` },
     giris: { etiket: "Giriş gerekli", neden: h`${giris} `, is: `${s.e} giriş yap` },
@@ -233,9 +233,23 @@ function bildir(metin, geri) {
   bildirimSaati = setTimeout(() => { if (!kutu.contains(document.activeElement)) kutu.innerHTML = ""; }, 12000);
 }
 
-function dosyaIndir(ad, icerik, tur) {
+// Sıkıştırmadan zip: ders dosyaları (pdf, pptx, docx) zaten sıkışık. dosyalar: [{ yol, bayt }]. shortcut: zip64 yok, toplam 4 GB'ı geçmemeli.
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n; });
+const crc32 = (b) => { let c = -1; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
+function zipYap(dosyalar, t = new Date()) {
+  const parca = [], dizin = []; let yer = 0;
+  const an = [(t.getHours() << 11) | (t.getMinutes() << 5) | (t.getSeconds() >> 1), ((t.getFullYear() - 1980) << 9) | ((t.getMonth() + 1) << 5) | t.getDate()];
+  const yaz = (...l) => { const b = new DataView(new ArrayBuffer(l.reduce((n, [, boy]) => n + boy, 0))); let i = 0; for (const [x, boy] of l) { boy === 4 ? b.setUint32(i, x, true) : b.setUint16(i, x, true); i += boy; } return new Uint8Array(b.buffer); };
+  for (const { yol, bayt } of dosyalar) {
+    const ad = new TextEncoder().encode(yol), ortak = [[0x0800, 2], [0, 2], [an[0], 2], [an[1], 2], [crc32(bayt), 4], [bayt.length, 4], [bayt.length, 4], [ad.length, 2], [0, 2]], bas = yaz([0x04034b50, 4], [20, 2], ...ortak); // 0x0800: adlar UTF-8. 0x0314: "Unix'te yapıldı", yoksa unzip Türkçe adları bozuyor
+    parca.push(bas, ad, bayt); dizin.push(yaz([0x02014b50, 4], [0x0314, 2], [20, 2], ...ortak, [0, 2], [0, 2], [0, 2], [0x81a40000, 4], [yer, 4]), ad); yer += bas.length + ad.length + bayt.length;
+  }
+  const boy = dizin.reduce((n, x) => n + x.length, 0);
+  return new Blob([...parca, ...dizin, yaz([0x06054b50, 4], [0, 2], [0, 2], [dosyalar.length, 2], [dosyalar.length, 2], [boy, 4], [yer, 4], [0, 2])], { type: "application/zip" });
+}
+function dosyaIndir(ad, icerik, tur, ek = "") {
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([icerik], { type: tur })), download: ad });
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); bildir(`${ad} indirildi.`);
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); bildir(`${ad} indirildi.${ek}`);
 }
 
 // ---------- Eylemler ----------

@@ -291,7 +291,7 @@ const MUFREDAT = [
   ].map(([sira, kod, ad, akts, kredi, plan = sira, ek]) => ({ program: 1, sira, kod, ad, akts, kredi, plan, ...ek })),
 ];
 
-for (const d of MUFREDAT) if (d.es) d.ad ??= MUFREDAT.find((x) => x.kod === d.es).ad; // ortak dersin adı ana daldakiyle aynı
+for (const d of MUFREDAT) if (d.es) { const ana = MUFREDAT.find((x) => x.kod === d.es); d.ad ??= ana.ad; d.sira = ana.sira; } // ortak dersin adı ve dönemi ana daldakiyle aynı
 
 // Önkoşullar, ders sayfalarından (22.12.2026): ce.ieu.edu.tr/tr/syllabus_v2/type/read/id/CE+221 ve eco.ieu.edu.tr/tr/syllabus/type/read/id/ECON+202 gibi. [ders, gereken en düşük not]
 // "devam": not NA ya da W olmasın yeter. Bölümün çizelgesi: ce.ieu.edu.tr/tr/onkosul-zinciri. ECON 203'ün önkoşulu yok.

@@ -1,5 +1,8 @@
 // Her yerde kullanılan küçük yardımcılar: kaçırılmış HTML ve tarih yazıları. Sayfaya dokunmaz.
 
+const UYGULAMA = typeof yerli !== "undefined"; // Android uygulamasında (android/), tarayıcıda değil
+const RAPOR = UYGULAMA && "rapor" in document.documentElement.dataset; // teknik rapor yalnızca deneme sürümünde (gradle -Prapor), yayımlananda yok
+
 // ---------- HTML ----------
 // h`...` içine giren her değer kaçırılır, yalnızca h ile üretilmiş parçalar olduğu gibi girer.
 class Html { constructor(s) { this.s = s; } toString() { return this.s; } }

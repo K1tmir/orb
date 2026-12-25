@@ -15,7 +15,7 @@ await J(`okuma.sistem.webmail="guncel";okuma.son.webmail="2026-12-22T14:18";okun
 await J(`sistemKur({ieulearn:"guncel",obs:"kapali",webmail:"giris",panopto:"ulasilamadi"});ciz();1`);
 const yer = () => J(`(()=>{const y=kok.querySelector(".yan"),a=e=>e.getBoundingClientRect(),son=y.querySelector(".son");return a(son).bottom<=innerHeight+1&&[...son.querySelectorAll("a,button")].every(e=>{const r=a(e);return r.top>=0&&r.bottom<=innerHeight})&&y.scrollWidth<=y.clientWidth})()`);
 for (const [w, y] of [[1440, 900], [1440, 600], [900, 700]]) {
-  await t.boyut(w, y); await t.bekle(80); d(`${w}x${y}: Koyu mod ve Ayarlar görünür, yana kaymaz`, await yer());
+  await t.boyut(w, y); await t.bekle(80); d(`${w}x${y}: Ayarlar görünür, yana kaymaz`, await yer());
   d(`${w}x${y}: sona kayınca bütün satırlar görünür, tek satır`, await J(`(()=>{const y=kok.querySelector(".yan");y.scrollTop=1e4;const l=[...y.querySelectorAll(".durumlar li")],s=y.querySelector(".son").getBoundingClientRect().top,c=l.every(e=>e.getBoundingClientRect().bottom<=s+1)&&l.every(e=>[...e.querySelectorAll("span,strong,small")].every(x=>x.getClientRects().length===1&&x.offsetHeight<24))&&l[0].getBoundingClientRect().top>=[...y.querySelectorAll('a[href^="#ders/"]')].at(-1).getBoundingClientRect().bottom;y.scrollTop=0;return c})()`));
 }
 await t.boyut(1440, 600); await t.bekle(80); await J(`kok.querySelector(".yan").scrollTop=120;document.getElementById("durumlar").focus({preventScroll:true});okuma.sistem.panopto="guncel";tazele();1`);
@@ -26,6 +26,6 @@ await t.boyut(1440, 900); await t.bekle(80); await t.tik(".durumlar li:nth-child
 d("düz metinde tekrarlanmaz", (await J("duzMetin()")).split("- Panopto:").length === 2);
 await t.boyut(390, 844); await t.bekle(80); d("dar ekranda menüyle birlikte gizli", !(await J(`kok.querySelector(".durumlar").checkVisibility()`)));
 if (process.argv[2] === "foto") for (const s of ["light", "dark"]) { await t.sema(s); for (const y of [900, 600]) { await t.boyut(1440, y); await J(`sistemKur({ieulearn:"guncel",obs:"kapali",webmail:"giris",panopto:"ulasilamadi"});ciz();1`); await t.bekle(80); await t.foto(`durumlar-${s}-${y}`); } }
-await J(`senaryoKur("ilk");ciz();1`); d("kurulum sayfasında yok", await J(`!kok.querySelector(".durumlar")`));
+await J(`senaryoKur("ilk");ciz();1`); d("kurulum sayfasında yok", await J(`!kok.querySelector(".durumlar,.ust")`)); d("kurulum sayfasının üstü boş kalır", await J(`parseFloat(getComputedStyle(document.getElementById("icerik")).paddingTop)>=24`));
 d("js hata yok", t.hatalar().length === 0, t.hatalar().join().slice(0, 300));
 await J("chrome.storage.local.clear().then(()=>1)"); await t.kapat();

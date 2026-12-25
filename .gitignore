@@ -14,3 +14,9 @@
 /orb.xpi
 /orb-chrome.zip
 __pycache__/
+
+# Android uygulamasının çıktıları
+/android/.gradle/
+/android/build/
+/android/local.properties
+/orb.apk

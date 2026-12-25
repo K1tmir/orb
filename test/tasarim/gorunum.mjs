@@ -1,6 +1,6 @@
 // Taslak D, görünüm: her genişlikte taşan kutu, küçük dokunma alanı, adsız öğe, çift kimlik olmasın. node gorunum.mjs
 import { ac, adres } from "./surucu.mjs";
-const YERLER = ["#bugun", "#mesajlar", "#mesajlar/yeni/m4", "#takvim", "#takvim/ay/2027-01", "#takvim/akademik", "#devamsizlik", "#notlar", "#notlar/transkript", "#notlar/cap", "#ders/ce221", "#ders/eng310", "#dersler", "#ayarlar"];
+const YERLER = ["#bugun", "#mesajlar", "#mesajlar/yeni/m4", "#takvim", "#takvim/ay/2027-01", "#takvim/akademik", "#devamsizlik", "#notlar", "#notlar/transkript", "#notlar/cap", "#notlar/mufredat", "#ders/ce221", "#ders/eng310", "#dersler", "#ayarlar"];
 const esitMi = (ad, a, b) => d(ad, a === b, a);
 const d = (ad, ok, ek = "") => console.log(ok ? "ok " : "HATA", ad, ok ? "" : ek);
 await Promise.all([1440, 1100, 390, 320].map(async (w) => {
@@ -17,7 +17,7 @@ await Promise.all([1440, 1100, 390, 320].map(async (w) => {
     }
     d(`${w}: taşma yok, hedefler 24 piksel, hepsinin adı var`, !kotu.length, kotu.slice(0, 6).join(" | "));
   }
-  if (w === 390) { await t.yol("#takvim/ay/2027-01"); await t.tik('.olay.sinav[href*="econ203"]'); await t.bekle(150); d("telefonda açılan sınavın günü görünür", await t.js(`(()=>{const e=document.querySelector(".olay[aria-current]"),r=e.getBoundingClientRect(),k=e.closest(".tablo").getBoundingClientRect();return r.left>=k.left-1&&r.right<=k.right+1})()`)); }
+  if (w === 390) { await t.yol("#takvim/ay/2027-01"); await t.tik('.sinav-gunu [data-gun="2027-01-13"]'); await t.tik('.gun-isleri a[href*="econ203"]'); await t.bekle(150); d("telefonda açılan sınavın günü seçili", await t.js(`kok.querySelector('.ay-gun[aria-pressed="true"]')?.dataset.gun==="2027-01-13"`)); }
   await t.yol("#bugun");
   if (w < 600) { const say = () => t.js(`[...kok.querySelectorAll(".gun")].filter(e=>e.checkVisibility()).map(e=>e.querySelector("h3").innerText).join("|")`), once = await say(); await t.tik("#butun-gunler"); await t.bekle(80); d(`${w}: yalnızca bugün açık, düğme öbür günleri açar`, once.startsWith("Salı") && !once.includes("|") && (await say()).split("|").length === 7 && await t.js(`document.activeElement.id==="butun-gunler"&&document.activeElement.ariaExpanded==="true"`), once); }
   else d(`${w}: bütün günler açık, düğme gizli`, await t.js(`!document.getElementById("butun-gunler").checkVisibility()`));
@@ -31,14 +31,29 @@ await Promise.all([1440, 1100, 390, 320].map(async (w) => {
     esitMi("derssiz dönem", await yaz(), "Bu dönem dersin yok."); await t.js("okuma.sistem.obs = 'kapali'; ciz(); 1"); esitMi("OBS okunmamışken", await yaz(), "Gösterilecek veri yok, ama bu liste boş demek değil. OBS: sekme kapalı."); await t.js("DERSLER.push(...eskiDersler); okuma.sistem.obs = eskiHal; ciz(); 1"); await t.yol("#bugun");
   }
   if (w === 1440) { // tek tema düğmesi, sınıra yakın ders kalmayınca kart da kalkar
-    const zemin = () => t.js(`getComputedStyle(document.body).backgroundColor`), acik = await zemin(); await t.tik("#tema-yan"); await t.bekle(80);
-    d("koyu mod düğmesi", await zemin() !== acik && await t.js(`durum.tema==="koyu"&&document.activeElement.id==="tema-yan"&&document.activeElement.innerText.trim()==="Açık mod"`)); await t.tik("#tema-yan"); await t.bekle(80); d("geri dönünce cihazı izler", await zemin() === acik && await t.js(`durum.tema`) === "otomatik");
-    await t.sema("dark"); await t.bekle(80); d("cihaz koyulaşınca düğme de değişir", await t.js(`document.getElementById("tema-yan").innerText.trim()`) === "Açık mod"); await t.sema("light");
+    const zemin = () => t.js(`getComputedStyle(document.body).backgroundColor`), acik = await zemin(); d("tema düğmesi yalnızca Ayarlar'da", await t.js(`!kok.querySelector('[data-eylem="tema"]')`)); await t.yol("#ayarlar"); await t.tik("#tema"); await t.bekle(80);
+    d("koyu mod düğmesi", await zemin() !== acik && await t.js(`durum.tema==="koyu"&&document.activeElement.id==="tema"&&document.activeElement.innerText.trim()==="Açık mod"`)); await t.tik("#tema"); await t.bekle(80); d("geri dönünce cihazı izler", await zemin() === acik && await t.js(`durum.tema`) === "otomatik");
+    await t.sema("dark"); await t.bekle(80); d("cihaz koyulaşınca düğme de değişir", await t.js(`document.getElementById("tema").innerText.trim()`) === "Açık mod"); await t.sema("light"); await t.yol("#bugun");
     await t.js(`degistir(x=>{x.sinir.phys102=60});ciz();1`); d("sınıra yakın ders yoksa Devamsızlık kartı yok", await t.js(`!kok.querySelector(".olcerler")`));
     d("yarım gün tatil: sabahki ders yapılır, öğleden sonraki yapılmaz", await t.js(`(()=>{TATILLER.push("2026-12-22T10:00");ciz();const e=kok.querySelector(".gun.bugun"),b=HAFTALIK.filter(x=>x.gun===2).map(x=>x.bas),l=gununDersleri(SIMDI).map(x=>x.bas);TATILLER.pop();return b.some(x=>x<"10:00")&&b.some(x=>x>"10:00")&&l.length>0&&l.every(x=>x<"10:00")&&e.innerText.includes("öğleden sonra ders yapılmıyor")})()`));
     await t.js(`TATILLER.push("2026-12-22");ciz();1`); d("tatilde ders yapılmıyor yazar, şu an yazmaz", await t.js(`(()=>{const e=kok.querySelector(".gun.bugun");return e.innerText.includes("ders yapılmıyor")&&!e.innerText.includes("Şu an")})()`));
   }
-  if (w === 390) { await t.yol("#dersler"); await t.tik("#tema-diger"); await t.bekle(80); d("telefonda tema düğmesi Dersler'de", await t.js(`durum.tema`) === "koyu"); }
+  if (w < 600) { // telefonda Ayarlar sağ üstte simge, Notlar kendi sekmesinde
+    const kotu = [];
+    for (const [y, yer] of [["#bugun", "#bugun"], ["#mesajlar/yeni/m4", "#mesajlar"], ["#takvim", "#takvim"], ["#devamsizlik", "#devamsizlik"], ["#notlar", "#notlar"], ["#notlar/transkript", "#notlar"], ["#dersler", "#dersler"], ["#ders/ce221", "#dersler"], ["#ayarlar", "#ayarlar"], ["#ai", "#ayarlar"]]) {
+      await t.yol(y); const s = await t.js(`[...kok.querySelectorAll(".ust a[aria-current],.alt-cubuk a[aria-current]")].map(e=>e.hash).join()`); if (s !== yer) kotu.push(`${y} seçili: ${s}`);
+      const i = await t.js(`(()=>{scrollTo(0,0);const e=document.getElementById("ayar-ikonu"),r=e.getBoundingClientRect(),m=document.getElementById("icerik").getBoundingClientRect();return [r.width,r.height,r.right<=innerWidth&&r.right>innerWidth-24,r.top>=0,r.bottom<=m.top].join()})()`); if (i !== "44,44,true,true,true") kotu.push(`${y} simge: ${i}`);
+    }
+    d(`${w}: Ayarlar simgesi 44 piksel, sağ üstte, içeriğe binmez; doğru yer seçili`, !kotu.length, kotu.join(" | "));
+    await t.yol("#bugun"); const cubuk = JSON.parse(await t.js(`JSON.stringify([...kok.querySelectorAll(".alt-cubuk a")].map(e=>{const s=e.querySelector("span"),r=document.createRange(),a=e.getBoundingClientRect();r.selectNodeContents(s);const q=r.getClientRects();return {ad:s.textContent,en:a.width,boy:a.height,satir:q.length,bosluk:Math.min(q[0].left-a.left,a.right-q[0].right)}}))`));
+    d(`${w}: altı sekme sığar, adlar tek satır ve tam`, cubuk.map((x) => x.ad).join() === "Bugün,Mesajlar,Takvim,Devamsızlık,Notlar,Dersler" && cubuk.every((x) => x.en >= 43.5 && x.boy >= 44 && x.satir === 1 && x.bosluk >= 1), JSON.stringify(cubuk));
+    await t.js(`globalThis.eskiler=[YERLER[1][2],YERLER[2][2],okuma.sistem.webmail];YERLER[1][2]=YERLER[2][2]=()=>28;okuma.sistem.webmail="giris";ciz();1`);
+    d(`${w}: iki haneli sayılar üst üste binmez, uyuşmazlık Notlar'da`, await t.js(`(()=>{const l=[...kok.querySelectorAll(".alt-cubuk b")].map(e=>e.getBoundingClientRect());return l.length>4&&l.every((a,i)=>a.left>=0&&a.right<=innerWidth&&l.every((b,j)=>i<=j||a.right<=b.left||b.right<=a.left))&&!!kok.querySelector('.alt-cubuk a[href="#notlar"] .uyusmaz-say')&&!kok.querySelector('.alt-cubuk a[href="#dersler"] b')})()`), await t.js(`[...kok.querySelectorAll(".alt-cubuk b")].map(e=>e.closest("a").hash+e.getBoundingClientRect().left.toFixed(1)+"-"+e.getBoundingClientRect().right.toFixed(1)).join()`));
+    esitMi(`${w}: simgeler çevrimiçi olmayanı gösterir, Ayarlar'da sayı yok`, await t.js(`(()=>{const l=[...kok.querySelectorAll("#sistem-simgeleri .sistem")],a=document.getElementById("sistem-simgeleri").getBoundingClientRect(),b=document.getElementById("ayar-ikonu").getBoundingClientRect();return [/Webmail: giriş gerekli/.test(l.find(e=>/Webmail/.test(e.textContent)).textContent),l.every(e=>(e.dataset.acik==="true")===/çevrimiçi/.test(e.textContent)),document.getElementById("ayar-ikonu").textContent,a.height>=44&&a.left>=0&&a.right<=b.left].join()})()`), "true,true,Ayarlar,true");
+    await t.js(`[YERLER[1][2],YERLER[2][2],okuma.sistem.webmail]=eskiler;ciz();1`);
+    await t.js(`kok.querySelector(".atla").focus();1`); await t.tus("Tab"); await t.tus("Tab"); d(`${w}: klavyeyle simgeye gelinir, çerçevesi görünür`, await t.js(`(e=>e.id==="ayar-ikonu"&&getComputedStyle(e).outlineStyle==="solid")(document.activeElement)`)); await t.tus("Enter");
+    d(`${w}: simge Ayarlar'ı açar`, await t.js("location.hash") === "#ayarlar"); await t.tik("#tema"); await t.bekle(80); d(`${w}: koyu mod Ayarlar'da`, await t.js(`durum.tema`) === "koyu"); await t.tik("#tema");
+  }
   await t.yol("#notlar"); const bosluk = () => t.js(`(()=>{const k=[...kok.querySelectorAll(".izgara.sik > *")].map(e=>e.getBoundingClientRect()),s={};for(const r of k)(s[Math.round(r.left)]??=[]).push(r);return Object.values(s).flatMap(l=>l.slice(1).map((r,i)=>Math.round(r.top-l[i].bottom))).join()})()`), esit = (x) => x.split(",").every((n) => n >= 15 && n <= 18);
   const once = await bosluk(); await t.js(`kok.querySelector(".izgara.sik .kart header .yazi:not(#not-geri)").click();1`); await t.bekle(150); const sonra = await bosluk();
   d(`${w}: Notlar'da kartlar arası hep aynı boşluk, düzenlerken de`, esit(once) && esit(sonra), `${once} / ${sonra}`);

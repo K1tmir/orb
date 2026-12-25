@@ -205,7 +205,7 @@ function mufredatKur(v, l, donemi, ects, simdi) {
       const anaDalda = (kod) => satir(kod)?.program === 0 && kod, ortak = program > 0 && (son ? v.TRANSKRIPT.some((x) => x.kod === son.kod) && anaDalda(son.kod) : !yuva && anaDalda(d.kod)), baska = son && son.kod !== d.kod && !(ortak && !yuva), x = son ?? d;
       let kod = baska ? son.kod : d.kod; for (let i = 2; !ortak && satir(kod); i++) kod = `${baska ? son.kod : d.kod} (${i})`;
       let plan = d.sira; if (plan <= simdiki) { plan = simdiki + 1; if (plan % 2 !== d.sira % 2) plan++; } // sırası geçmiş ders, aynı mevsimin ilk dönemine
-      v.MUFREDAT.push({ program, sira: d.sira, kod, ad: baska ? son.ad : d.ad, akts: x.akts, kredi: x.kredi, plan, ...(ortak && { es: ortak }), ...(d.yersiz && { yersiz: true }), ...notsuz(x.kredi, alinan.map((a) => a.harf)), ...(!d.alinan && !son && { okunamadi: true }) });
+      v.MUFREDAT.push({ program, sira: d.sira, kod, ad: baska ? son.ad : d.ad, akts: x.akts, kredi: x.kredi, plan, ...(yuva && baska && { secmeli: true }), ...(ortak && { es: ortak }), ...(d.yersiz && { yersiz: true }), ...notsuz(x.kredi, alinan.map((a) => a.harf)), ...(!d.alinan && !son && { okunamadi: true }) });
       const satirlar = alinan.map((a) => ({ kod: ortak || kod, donem: sirasi(a), harf: a.harf, disi: disi[a.mevsim], ...(!ortak && a.akts !== son.akts && { akts: a.akts, kredi: a.kredi }), ...(a.kod !== son.kod && { baska: { kod: a.kod, ad: a.ad } }) }));
       if (!ortak) { v.TRANSKRIPT.push(...satirlar); return; }
       if (!transkript) return;

@@ -3,6 +3,7 @@
 const ARAYUZ = "https://k1tmir.github.io/orb/"; // sayfa/orb, GitHub Pages'te. Değişirse manifest.json'daki iki satır ve test/sahte.mjs de değişir
 const LEARN = "https://learn.ieu.edu.tr/student", WEBMAIL = "https://zcstd.izmirekonomi.edu.tr/home/~/", PANOPTO = "https://panopto.ieu.edu.tr/Panopto";
 const no = (x) => { if (!/^\d{1,15}$/.test(x)) throw new Error("kimlik sayı değil"); return x; };
+const INDIRME = { b64: true, sure: 180000 }, EN_BUYUK = 45 * 2 ** 20; // Chrome iletisi en çok 64 MB, base64 üçte bir büyütüyor
 const PARCA = { headers: { "X-Requested-With": "XMLHttpRequest" } };
 const ders = (yol) => ({ id }) => [`${LEARN}/courses/${no(id)}${yol}`, PARCA];
 const KAYNAKLAR = {
@@ -12,6 +13,9 @@ const KAYNAKLAR = {
   ders: ({ id }) => [`${LEARN}/courses/${no(id)}`],
   icerik: ders("/overview/unit-plan"), duyurular: ders("/overview/announcements"), notlar: ders("/mygrades"),
   govdeler: ({ id, bolum }) => [`${LEARN}/courses/${no(id)}/overview/unit-plan/bodies?item_id=${no(bolum)}`, PARCA],
+  // Dersin dosyaları (arayuz.js, "Hepsini indir"). Ödevin eki numarayla istenemiyor: yalnızca ödev eklerinin klasöründen bir yol olabilir.
+  dosya: ({ id, dosya }) => [`${LEARN}/courses/${no(id)}/resources/${no(dosya)}/download`, INDIRME],
+  odevEki: ({ yol }) => { const u = new URL(yol, "https://learn.ieu.edu.tr"); if (u.origin !== "https://learn.ieu.edu.tr" || !u.pathname.startsWith("/uploads/assignments/") || /%2f|%5c/i.test(u.pathname)) throw new Error("ödev eki değil"); return [u.origin + u.pathname, INDIRME]; },
   odevler: () => [`${LEARN}/assignments/overview-fragment`, PARCA],
   odev: ({ id }) => [`${LEARN}/assignments/${no(id)}/detail`, PARCA],
   testler: () => [`${LEARN}/exam-list?embed=1`, PARCA],
@@ -41,9 +45,10 @@ const baytlar = (b) => { let s = ""; const u = new Uint8Array(b); for (let i = 0
 async function getir(istek) {
   let adres, secenek;
   try { [adres, secenek = {}] = KAYNAKLAR[istek.kaynak](istek); } catch { return { hata: "istek" }; } // listede olmayan kaynak ya da bozuk kimlik
-  const { ham, ...ek } = secenek;
+  const { ham, b64, sure = 20000, ...ek } = secenek;
   try {
-    const r = await fetch(adres, { credentials: "include", cache: "no-store", signal: AbortSignal.timeout(20000), ...ek });
+    const r = await fetch(adres, { credentials: "include", cache: "no-store", signal: AbortSignal.timeout(sure), ...ek });
+    if (b64) { if (+r.headers.get("Content-Length") > EN_BUYUK) return { hata: "buyuk" }; const b = await r.arrayBuffer(); return b.byteLength > EN_BUYUK ? { hata: "buyuk" } : { durum: r.status, adres: r.url, html: /^text\/html/i.test(r.headers.get("Content-Type") ?? ""), b64: btoa(baytlar(b)) }; }
     return { durum: r.status, adres: r.url, metin: ham ? baytlar(await r.arrayBuffer()) : await r.text() };
   } catch { return { hata: (await izinVar(adres)) ? "ag" : "izin" }; }
 }
@@ -65,22 +70,24 @@ async function obsSekmesi(l) {
   const [ilk] = taze.filter((s) => s.an).sort((a, b) => b.an - a.an); return ilk && { ...ilk, dolu: taze.some((s) => s.an && s.yol && !new RegExp(SALT_OKUNAN, "i").test(s.yol)) };
 }
 async function obsGetir({ sayfa, asil, hedef, sayfalar = [], dugme, baslik }) {
-  const tur = sayfa === "tur", ek = sayfa === "ek", is = tur ? { asil, hedef, adlar: sayfalar.map((x) => [x, OBS_SAYFALARI[x]]) } : ek ? { ad: OBS_SAYFALARI.duyurular, dugme, baslik } : { ad: OBS_SAYFALARI[sayfa] };
+  const tur = sayfa === "tur", ek = sayfa === "ek", is = tur ? { asil, hedef, adlar: sayfalar.map((x) => [x, OBS_SAYFALARI[x]]) } : ek ? { ad: OBS_SAYFALARI.duyurular, dugme, baslik } : { ad: OBS_SAYFALARI[sayfa], beklenen: Object.values(OBS_SAYFALARI).filter(Boolean) };
   if (ek ? !baslik || !/^grdDuyurular\$ctl\d+\$lnkDuyuruDosya$/.test(dugme) : tur ? ![asil, hedef ?? asil].every((x) => /^\d{11}$/.test(x)) || is.adlar.some(([, x]) => !x) : is.ad == null) return { hata: "istek" };
   const sekmeler = (await chrome.tabs.query({ url: `${OBS}*` })).filter((s) => !s.discarded);
   const olmaz = (hata) => ({ hata, ...(hedef && { dondu: true }) }); // hiç başlamadı, numara değişmedi
   if (!sekmeler.length) return olmaz((await izinVar(OBS)) ? "kapali" : "izin");
   // Giriş sayfası açıkken hiçbir sekmeden istek gitmez: oturumu bitmiş bir sekmenin isteği çerezi siler ve yarıdaki girişi bozar.
-  const sekme = !sekmeler.some(giriste) && (await obsSekmesi(sekmeler)); if (!sekme) return olmaz("giris"); if (sekme.dolu && sayfa !== "yokla") return olmaz("dolu");
+  const sekme = !sekmeler.some(giriste) && (await obsSekmesi(sekmeler)); if (!sekme) return { ...olmaz("giris"), adres: sekmeler[0].url }; if (sekme.dolu && sayfa !== "yokla") return olmaz("dolu");
   if (hedef) await chrome.storage.local.set({ donusObs: asil }); // geçmeden önce yazılır, asıl numaranın yeniden açık olduğu görülünce silinir: yarıda kalırsa sonraki okuma ilk iş oraya döner
   const r = (await sekmede(sekme.id, obsSekmesinde, { ...is, tekSekme: sekmeler.length === 1, saltOkunan: SALT_OKUNAN })) ?? { hata: "ag" }; if (r.dondu && !r.yarida) await chrome.storage.local.remove("donusObs"); return r; // yarida: oturum geçiş sürerken bitti, yeniden girilince hangi numaranın açılacağı belli değil
 }
 // OBS sekmesinin kendi içinde çalışır, bu dosyadan hiçbir şey göremez. ad: menüdeki sayfayı okur, dugme varsa o sayfadaki duyurunun ekini. asil: aşağıdaki tur. İkisi de yoksa istek atmaz, yalnızca sekmede yazan numarayı söyler.
-async function obsSekmesinde({ ad, dugme, baslik, asil, hedef, adlar, tekSekme, saltOkunan }) {
+async function obsSekmesinde({ ad, beklenen = [], dugme, baslik, asil, hedef, adlar, tekSekme, saltOkunan }) {
   const yazi = (e) => e.textContent.replace(/\s+/g, " ").trim(), numarasi = (b) => [...b.querySelectorAll("a, span, p, h1, h2, h3, h4, h5, h6")].map((e) => yazi(e).match(/^(\d{11}) ?- ?\p{L}/u)?.[1]).find(Boolean) ?? null, no = numarasi(document);
-  const menu = [...document.querySelectorAll('a[onclick*="menu_close"]')].map(yazi).join(); if (menu && !/[ıİşŞğĞçÇöÖüÜ]/.test(menu)) return { no, hata: "dil", ...(hedef && { dondu: true }) }; // İngilizce açılmış OBS'de sayfaların adı da, içi de başka
+  // Uygulamadaki teknik rapor için (baglanti.js, "izBirak"): yalnızca sayılar ve menüde aranan adlar.
+  const iz = () => { const l = [...document.querySelectorAll('a[onclick*="menu_close"]')], adlari = l.map(yazi); let cerceve = "yok"; try { cerceve = document.getElementById("IFRAME1").contentWindow.location.pathname; } catch { /* yok ya da başka sitede */ } return { sayfa: document.readyState, menu: l.length, imzali: document.querySelectorAll('a[onclick*="start.aspx?gkm="], a[href*="start.aspx?gkm="]').length, gecis: document.querySelectorAll("a[href*=btnGecisYap]").length, cerceve, yok: beklenen.filter((x) => !adlari.includes(x)) }; };
+  const menu = [...document.querySelectorAll('a[onclick*="menu_close"]')].map(yazi).join(); if (menu && !/[ıİşŞğĞçÇöÖüÜ]/.test(menu)) return { no, iz: iz(), hata: "dil", ...(hedef && { dondu: true }) }; // İngilizce açılmış OBS'de sayfaların adı da, içi de başka
   if (window.oasisTuru) return { mesgul: true, ...((ad || asil) && { hata: "ag" }) };
-  if (!ad && !asil) return { no };
+  if (!ad && !asil) return { no, iz: iz() };
   const belge = (r) => new DOMParser().parseFromString(r.metin, "text/html"), iste = async (adres, ek, tur = "text") => {
     const r = await fetch(adres, { credentials: "include", cache: "no-store", signal: AbortSignal.timeout(40000), ...ek }); // tek sayfanın 17 sn sürdüğü görüldü
     if (/\/(login|redirect)\.aspx$/i.test(new URL(r.url).pathname)) { window.oasisBitti = true; throw "giris"; }
@@ -141,17 +148,28 @@ async function obsSekmesinde({ ad, dugme, baslik, asil, hedef, adlar, tekSekme, 
   }
 }
 // Orb'daki OBS bağlantıları açık sekmeyi öne getirir. İkinci sekme giriş sayfasını açardı, o açıkken de OBS okunmuyor.
+// Android'deki Firefox'ta chrome.windows yok, openerTabId de hata verir.
 async function obsAc(sekmem) {
-  const url = `${OBS}oibs/std/login.aspx`, l = await chrome.tabs.query({ url: `${OBS}*` }); if (!l.length) return void await chrome.tabs.create({ url, openerTabId: sekmem.id });
+  const url = `${OBS}oibs/std/login.aspx`, l = await chrome.tabs.query({ url: `${OBS}*` }); if (!l.length) return void await chrome.tabs.create({ url, ...(chrome.windows && { openerTabId: sekmem.id }) });
   const sekme = l.find(giriste) ?? (await obsSekmesi(l)) ?? l.find((s) => s.discarded); // hiçbiri yoksa oturumu bitmiş sekme kalır, o giriş sayfasına gider
-  const { windowId } = await chrome.tabs.update((sekme ?? l[0]).id, { active: true, ...(!sekme && { url }) }); await chrome.windows.update(windowId, { focused: true });
+  const { windowId } = await chrome.tabs.update((sekme ?? l[0]).id, { active: true, ...(!sekme && { url }) }); await chrome.windows?.update(windowId, { focused: true });
 }
 // Tarayıcının uyuttuğu sekme hiç cevap vermeyebilir.
 const enCok = (sure, is) => Promise.race([is, new Promise((r) => setTimeout(r, sure, { hata: "ag" }))]);
 
+// ---------- Google ----------
+// Senkronun Drive izni (senkron.js). sor yoksa pencere açılmaz: izin daha önce verildiyse Google hemen döner. Google Firefox'un verdiği dönüş adresini kabul etmiyor, onun yerine Firefox'un tanıdığı 127.0.0.1 adresi kullanılır.
+async function googleJetonu({ kimlik, hesap, sor }) {
+  const donus = new URL(chrome.identity.getRedirectURL()), state = crypto.randomUUID(), firefox = donus.host.match(/^([^.]+)\.extensions\.allizom\.org$/)?.[1];
+  const u = new URL("https://accounts.google.com/o/oauth2/v2/auth"); u.search = new URLSearchParams({ client_id: kimlik, redirect_uri: firefox ? `http://127.0.0.1/mozoauth2/${firefox}` : donus.href, response_type: "token", scope: "https://www.googleapis.com/auth/drive.appdata", state, ...(!sor && { prompt: "none" }), ...(hesap && { login_hint: hesap }) });
+  const c = new URLSearchParams(new URL(await chrome.identity.launchWebAuthFlow({ url: u.href, interactive: !!sor })).hash.slice(1));
+  return c.get("state") === state && c.get("access_token") ? { jeton: c.get("access_token"), sure: +c.get("expires_in") } : null;
+}
+
 chrome.runtime.onMessage.addListener((istek, gonderen, cevapla) => {
   if (gonderen.id !== chrome.runtime.id) return;
   if (istek?.kaynak === "obsAc") { obsAc(gonderen.tab).then(() => cevapla(true), () => cevapla(false)); return true; }
+  if (istek?.kaynak === "google") { googleJetonu(istek).then(cevapla, () => cevapla(null)); return true; }
   (istek?.kaynak === "obs" ? enCok({ tur: 240000, ek: 120000 }[istek.sayfa] ?? 45000, obsGetir(istek)).catch(() => ({ hata: "ag" })) : getir(istek)).then(cevapla); return true;
 });
 
@@ -159,7 +177,7 @@ chrome.runtime.onMessage.addListener((istek, gonderen, cevapla) => {
 const orbAc = async (yenile) => {
   const [sekme] = await chrome.tabs.query({ url: `${ARAYUZ}*` });
   if (!sekme) return chrome.tabs.create({ url: ARAYUZ });
-  await chrome.tabs.update(sekme.id, { active: true }); await chrome.windows.update(sekme.windowId, { focused: true }); if (yenile) await chrome.tabs.reload(sekme.id);
+  await chrome.tabs.update(sekme.id, { active: true }); await chrome.windows?.update(sekme.windowId, { focused: true }); if (yenile) await chrome.tabs.reload(sekme.id);
 };
 chrome.action.onClicked.addListener(() => {
   const izin = { origins: chrome.runtime.getManifest().host_permissions }, vardi = chrome.permissions.contains(izin);

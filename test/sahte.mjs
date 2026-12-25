@@ -11,7 +11,7 @@ export async function sahteOkul(cevap, gercek = false) {
   const istekler = [], acik = new Set(), durum = { sayfaKapali: false }; // sayfaKapali: surucu.mjs kurulunca kendiliğinden açılan sekmeyi kapatana kadar
   const tls = tlsSunucu({ key: readFileSync(join(k, "a")), cert: readFileSync(join(k, "s")) }, async (i, c) => {
     if (i.headers.host === SAYFA.host) { const varMi = i.url.split("?")[0] === SAYFA.pathname; return c.writeHead(varMi ? 200 : 404, { "Content-Type": "text/html; charset=utf-8" }).end(varMi ? readFileSync(join(KOK, "sayfa/orb/index.html")) : ""); }
-    let govde = ""; for await (const p of i) govde += p;
+    const parcalar = []; for await (const p of i) parcalar.push(p); const govde = Buffer.concat(parcalar).toString(/googleapis/.test(i.headers.host) ? "latin1" : "utf8");
     const x = { yontem: i.method, host: i.headers.host, yol: i.url, basliklar: i.headers, govde }; istekler.push(x);
     const y = await cevap(x.host, x.yol, x) ?? { status: 404, body: "yok" }; if (y.kopar === "yarida") return c.writeHead(200, { "Content-Length": 9999 }).write("<", () => i.socket.destroy()); // cevap yarıda kesilir
     if (y.kopar) return i.socket.destroy(); // cevap hiç gelmeden kesilir: tarayıcı isteği kendiliğinden bir daha gönderebiliyor
@@ -22,7 +22,7 @@ export async function sahteOkul(cevap, gercek = false) {
   const vekil = createServer((_i, c) => c.writeHead(403).end());
   vekil.on("connect", (i, soket) => { // okul ve arayüz sayfası dışındaki her bağlantı reddedilir
     soket.on("error", () => {}); // tarayıcı kapanırken koparabilir
-    const sayfaMi = i.url === `${SAYFA.host}:443`; if (sayfaMi ? durum.sayfaKapali : !/\.(ieu\.edu\.tr|izmirekonomi\.edu\.tr):443$/.test(i.url)) return soket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
+    const sayfaMi = i.url === `${SAYFA.host}:443`; if (sayfaMi ? durum.sayfaKapali : !(durum.google && /^(www\.googleapis|accounts\.google)\.com:443$/.test(i.url)) && !/\.(ieu\.edu\.tr|izmirekonomi\.edu\.tr):443$/.test(i.url)) return soket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
     if (gercek && !sayfaMi) istekler.push({ host: i.url.split(":")[0] });
     const ic = connect(...(gercek ? [443, i.url.split(":")[0]] : [tlsKapi, "127.0.0.1"]), () => { soket.write("HTTP/1.1 200 OK\r\n\r\n"); ic.pipe(soket).pipe(ic); }); acik.add(ic); ic.on("error", () => soket.destroy()); soket.on("error", () => ic.destroy());
   });

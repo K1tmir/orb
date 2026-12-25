@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <!-- Notlar ve mailler Google yedeğine ya da telefon değiştirme aktarımına girmesin. -->
+  <application android:label="Orb" android:icon="@mipmap/orb" android:theme="@style/Orb" android:allowBackup="false" android:dataExtractionRules="@xml/yedekleme"
+    android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false">
+    <!-- Ekran dönünce ya da klavye açılınca sayfa ve OBS oturumu baştan başlamasın. -->
+    <activity android:name=".Orb" android:exported="true" android:launchMode="singleTask"
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|fontScale|locale|layoutDirection|uiMode">
+      <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+    </activity>
+  </application>
+</manifest>

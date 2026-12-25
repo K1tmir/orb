@@ -1,0 +1,49 @@
+import groovy.json.JsonSlurper
+
+plugins { id "com.android.application" version "9.5.3" }
+
+def eklenti = file("../eklenti"), bildirge = new JsonSlurper().parse(new File(eklenti, "manifest.json"))
+// İmza anahtarı ve şifresi projede durmaz: ~/.orb/imza.properties
+def imza = new Properties(), imzaDosyasi = new File(System.getProperty("user.home"), ".orb/imza.properties")
+if (imzaDosyasi.exists()) imzaDosyasi.withInputStream { imza.load(it) }
+
+// Arayüz eklentinin dosyalarıyla aynı: derlerken kopyalanır, sayfa manifest.json'daki sırayla kurulur.
+abstract class ArayuzTopla extends DefaultTask {
+  @InputDirectory abstract DirectoryProperty getEklenti()
+  @Input abstract ListProperty<String> getBetikler()
+  @Input abstract Property<Boolean> getRapor()
+  @OutputDirectory abstract DirectoryProperty getCikti()
+  @TaskAction void topla() {
+    def yer = new File(cikti.get().asFile, "orb"); yer.deleteDir(); yer.mkdirs()
+    def kaynak = eklenti.get().asFile, al = { ad -> new File(yer, ad).bytes = new File(kaynak, ad).bytes }
+    (betikler.get() + ["arkaplan.js", "arayuz.css", "icon-32.png", "manifest.json"]).each(al)
+    // arkaplan.js modül olarak girer: üst düzey adları ötekilerle çakışmaz. Hepsi yazıldığı sırayla, sayfa bitince çalışır.
+    new File(yer, "index.html").text = """<!doctype html>
+<html lang="tr"${rapor.get() ? " data-rapor" : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<title>Orb</title><link rel="icon" href="icon-32.png"><link rel="stylesheet" href="arayuz.css">
+<script defer src="kopru.js"></script>
+<script type="module" src="arkaplan.js"></script>
+${betikler.get().collect { "<script defer src=\"${it}\"></script>" }.join("\n")}
+<script defer src="uygulama.js"></script>
+</head><body><div id="kok"></div></body></html>
+"""
+  }
+}
+def topla = tasks.register("arayuzTopla", ArayuzTopla) { it.eklenti = eklenti; betikler = bildirge.content_scripts[0].js; rapor = providers.gradleProperty("rapor").map { true }.orElse(false) } // -Prapor: denemede teknik rapor düğmesi, yayımlananda yok
+
+android {
+  namespace = "io.github.k1tmir.orb"
+  compileSdk = 36
+  buildToolsVersion = "36.0.0"
+  defaultConfig { applicationId = "io.github.k1tmir.orb"; minSdk = 30; targetSdk = 36; versionCode = 4; versionName = bildirge.version }
+  signingConfigs { if (imza.dosya) orb { storeFile = file(imza.dosya); storePassword = imza.sifre; keyAlias = "orb"; keyPassword = imza.sifre } }
+  // İkisi de aynı anahtarla imzalanır: denemenin üstüne asıl sürüm kurulabilir, Google girişi ikisinde de çalışır.
+  buildTypes { all { if (imza.dosya) signingConfig = signingConfigs.orb } }
+  compileOptions { sourceCompatibility = 17; targetCompatibility = 17 }
+}
+androidComponents { onVariants(selector().all()) { it.sources.assets.addGeneratedSourceDirectory(topla) { it.cikti } } }
+dependencies {
+  implementation "androidx.webkit:webkit:1.18.0"
+  implementation "com.google.android.gms:play-services-auth:21.6.0" // yalnızca Drive izni
+}

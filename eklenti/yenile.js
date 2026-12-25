@@ -1,5 +1,5 @@
 // Ne zaman okunacağı, okunanların saklanması, kurulum sayfası ve başlangıç.
-// Depo (chrome.storage.local): kendi (öğrencinin kayıtları), okul:<sistem>, gorulme:<sistem>, sistem (haller), bakis, kurulu, bekleyen, donus, donusObs, kilit.
+// Depo (chrome.storage.local): kendi (öğrencinin kayıtları), senkron (senkron.js), okul:<sistem>, gorulme:<sistem>, sistem (haller), bakis, kurulu, bekleyen, donus, donusObs, kilit.
 const OKUNANLAR = ["ieulearn", "panopto", "obs", "webmail", "sinav", "takvim", "ects"];
 let okul = {}, gorulme = {}, sistem = {}, yenileniyor = false, kurulu = false, eklentiEski = false;
 const okunuyor = new Set();
@@ -27,14 +27,14 @@ async function sistemiOku(id, zorla) {
   try {
     const { veri, hal, eksik, ek } = await OKUYUCU[id](zorla), bulunan = okul[id]?.bulunan; if (hal === "eklenti") throw new Sorun(hal);
     gorulme[id] = gorulmeKur(id, veri, gorulme[id], s.deneme); okul[id] = bulunan ? { ...veri, bulunan } : veri;
-    Object.assign(s, { hal, eksik, son: ["guncel", "okunamadi"].includes(hal) || !s.son ? s.deneme : s.son }); // yarısı okunabildiyse son okuma eskisi kalır
+    Object.assign(s, { hal, eksik }); if (["guncel", "okunamadi"].includes(hal) || !s.son) { s.son = s.deneme; delete s.kimden; } // yarısı okunabildiyse son okuma eskisi kalır
     await sakla({ [`okul:${id}`]: isaretle(veri), [`gorulme:${id}`]: isaretle(gorulme[id]), ...ek });
   } catch (h) {
     if (!(h instanceof Sorun)) console.error(id, h);
     if (h.hal === "eklenti" || !chrome.runtime?.id) return eklentiEskidi();
-    Object.assign(s, { hal: h.hal ?? "okunamadi", eksik: h.eksik ?? "" });
+    Object.assign(s, { hal: h.hal ?? "okunamadi", eksik: h.eksik ?? "" }); izYaz(`sistem ${id}`, [s.hal, s.eksik, !(h instanceof Sorun) && h.name]);
   } finally { okunuyor.delete(id); }
-  sistem[id] = s; await sakla({ sistem: isaretle(sistem) }); getirilemedi.clear(); for (const [soz, a] of aramalar) if (a.hal === "olmadi") aramalar.delete(soz); // giriş yapılmış olabilir
+  sistem[id] = s; await sakla({ sistem: isaretle(sistem) }); esitleSonra(); getirilemedi.clear(); for (const [soz, a] of aramalar) if (a.hal === "olmadi") aramalar.delete(soz); // giriş yapılmış olabilir
   veriyiYenile();
 }
 // Bir seferde tek sekme okur: iki sekme aynı anda numara değiştirmesin. Kilit depoda durur, çünkü navigator.locks Waterfox'ta eklentinin işinin bitmesini beklemiyor. Sekme çökerse kalan kilit 30 saniyede düşer.
@@ -66,7 +66,7 @@ function eklentiEskidi() { if (eklentiEski) return; eklentiEski = true; bildir("
 // ---------- Ekranı güncel tutma ----------
 function sistemleriYaz() {
   okuma.icerik = kurulu ? "dolu" : "ilk";
-  for (const id of Object.keys(SISTEMLER)) { okuma.sistem[id] = sistem[id]?.hal ?? "hic"; okuma.son[id] = sistem[id]?.son && isoAn(okulSaati(sistem[id].son)); okuma.eksik[id] = sistem[id]?.eksik; }
+  for (const id of Object.keys(SISTEMLER)) { okuma.sistem[id] = sistem[id]?.hal ?? "hic"; okuma.son[id] = sistem[id]?.son && isoAn(okulSaati(sistem[id].son)); okuma.eksik[id] = sistem[id]?.eksik; (okuma.kimden ??= {})[id] = sistem[id]?.kimden; }
 }
 function listeleriKur() { if (ornek) return; sistemleriYaz(); const { cap, obsNotu, eskiKayit, ...v } = veriyiKur(okul, gorulme, saatKaynagi()); Object.assign(okuma, { cap, obsNotu, obsKaldi: !!okul.obs?.kaldi, eskiKayit }); veriKur(v); }
 function veriyiYenile() { listeleriKur(); sessizCiz(); }
@@ -83,7 +83,7 @@ function bakisGuncelle() {
   const simdi = new Date().toISOString(); if (bakis.canli && Date.now() - Date.parse(bakis.canli) > 30 * 6e4) bakis.son = bakis.canli;
   bakis.canli = simdi; sonBakis = bakis.son; sakla({ bakis });
 }
-function dakikada() { if (document.hidden || eklentiEski) return; bakisGuncelle(); if (kurulu) yenile(); sessizCiz(); }
+function dakikada() { if (document.hidden || eklentiEski) return; bakisGuncelle(); if (kurulu) senkron.acik ? esitle().then(() => yenile()) : yenile(); sessizCiz(); }
 function donunce() { if (document.hidden || eklentiEski) return; if (!kurulu) return girisYokla(); dakikada(); }
 
 // ---------- Tek mesajın tamamı ve eski mailler ----------
@@ -112,15 +112,15 @@ const aramadaBulunan = (soz, id) => !!aramalar.get(soz)?.idler?.has(id);
 // ---------- Kurulum ----------
 const KURULUM = {
   ieulearn: ["EkoID ile giriş yap.", "IEULearn’ü aç"],
-  panopto: ["IEULearn’e girdikten sonra bu bağlantıyı bir kez aç. Panopto oturumu böyle kuruluyor.", "Panopto’yu IEULearn’den aç"],
-  obs: ["Giriş yap ve sekmeyi açık bırak. OBS yalnızca sekmesi açıkken okunabiliyor.", "OBS’yi aç"],
+  panopto: [UYGULAMA ? "IEULearn’e girince kendiliğinden bağlanır. Bağlanmazsa bu bağlantıyı aç." : "IEULearn’e girdikten sonra bu bağlantıyı bir kez aç. Panopto oturumu böyle kuruluyor.", "Panopto’yu IEULearn’den aç"],
+  obs: [UYGULAMA ? "Giriş yap, sonra Orb’a dön. OBS’den çıkış yapma." : "Giriş yap ve sekmeyi açık bırak. OBS yalnızca sekmesi açıkken okunabiliyor.", "OBS’yi aç"],
   webmail: ["Öğrenci mailine giriş yap.", "Webmail’i aç"],
 };
 let kuruluyor = false;
 const yoklama = {}; // sistem → girişin son görülen hali
 const girisSozu = (id) => (kuruluyor && okunuyor.has(id) ? "Okunuyor…" : sistem[id]?.son ? "Okundu" : kuruluyor && yoklama[id] === "guncel" && !sistem[id] ? "Sırada" : { guncel: "Giriş yapıldı", ulasilamadi: "Ulaşılamadı", okunamadi: "Okunamadı", izin: "İzin gerekli", dolu: "Başka sayfa açık", dil: "Başka dilde açık" }[kuruluyor && sistem[id] ? sistem[id].hal : yoklama[id]] ?? "Giriş bekleniyor");
 const sayfaIlkAcilis = () => h`<main id="icerik" class="ilk"><h1 id="baslik" tabindex="-1">Orb’u kur</h1>
-  <p class="giris">Orb dört okul sistemini senin açık oturumunla okur. Şifreni istemez. Veriler yalnızca bu tarayıcıda kalır.</p>
+  <p class="giris">Orb dört okul sistemini senin açık oturumunla okur. Şifreni istemez. Veriler yalnızca bu ${UYGULAMA ? "telefonda" : "tarayıcıda"} kalır.</p>
   <h2>1. Sistemlere giriş yap</h2>
   <ul class="kurulum">${Object.entries(KURULUM).map(([id, [ne, is]]) => h`<li><h3>${SISTEMLER[id].ad}</h3><p>${ne}</p><p><strong>${girisSozu(id)}</strong> ${dis(SISTEMLER[id].adres, is, `giris-${id}`)}</p></li>`)}</ul>
   <h2>2. Başlamadan önce bil</h2>
@@ -128,7 +128,8 @@ const sayfaIlkAcilis = () => h`<main id="icerik" class="ilk"><h1 id="baslik" tab
   <li><strong>Yapay zekaya okutursan veri dışarı çıkar.</strong> Bu sayfayı bir yapay zekaya açarsan mailler ve notlar dahil okuduğu her şey onun şirketine gider.</li>
   <li><strong>İki numaran varsa:</strong> Orb öteki programını okumak için OBS’de numaranı kısa süreliğine değiştirip geri alır.</li></ul>
   <p><button type="button" class="dugme" data-eylem="ilk-okuma" id="ilk-okuma" ${kuruluyor && h`disabled`}>${kuruluyor ? "Getiriliyor…" : "Verileri getir"}</button> ${!kuruluyor && h`<button type="button" class="dugme ikincil" data-eylem="ornek" id="ornek">Örnekle gez</button>`}</p>
-  <p class="soluk">Giriş yapmadığın sistemi sonra ekleyebilirsin. “Örnekle gez” giriş istemez, Orb’u uydurma derslerle gösterir.</p></main>`;
+  <p class="soluk">Giriş yapmadığın sistemi sonra ekleyebilirsin. “Örnekle gez” giriş istemez, Orb’u uydurma derslerle gösterir.</p>
+  ${senkronVar() && !kuruluyor && h`<h2>Orb başka bir cihazında kurulu mu?</h2><p>${SENKRON_SOZU}</p><p>${baglaDugmesi("Google ile bağla")}</p>`}</main>`;
 // Kurulumda yalnızca oturumun açık olup olmadığına bakılır, içerik okunmaz: duyurular kullanıcı düğmeye basmadan okundu olmasın.
 const GIRIS = { ieulearn: panelOku, obs: obsNumarasi, panopto: panoptoGirisi, webmail: () => kutuOku("kutu") };
 let sonYoklama = 0;
@@ -136,7 +137,11 @@ const girisYokla = () => (Date.now() - sonYoklama < 3000 ? null : kilitle(async 
   sonYoklama = Date.now();
   await Promise.all(Object.entries(GIRIS).map(async ([id, f]) => { let hal = "guncel"; try { await f(); } catch (h) { if (h.hal === "eklenti") return eklentiEskidi(); hal = h.hal ?? "okunamadi"; } yoklama[id] = hal; if (!kurulu) sessizCiz(); }));
 }));
+// Yalnızca uygulamada: telefonda geliştirici araçları yok. sistem[id].eksik rapora girmez, içinde ders kodu ve numara olabiliyor.
+const tanilama = () => ["Orb teknik raporu", navigator.userAgent, ...Object.keys(KURULUM).map((id) => `${id}: ${sistem[id]?.hal ?? yoklama[id] ?? "hic"}`), ...[...izler].map(([ad, x]) => `${ad}: ${x}`)].join("\n");
+const tanilamaDugmesi = () => RAPOR && Object.keys(KURULUM).some((id) => ["okunamadi", "ulasilamadi", "giris"].includes(sistem[id]?.hal)) && h`<p class="soluk">Sorun sürüyorsa önce “Şimdi yenile”ye bas, sonra raporu kopyalayıp gönder. İçinde adın, numaran, derslerin, notların ve maillerin yok. <button type="button" class="yazi" id="tanilama" data-eylem="tanilama">Teknik raporu kopyala</button></p>`;
 Object.assign(EYLEMLER, {
+  async tanilama() { const x = tanilama(); try { await navigator.clipboard.writeText(x); bildir("Teknik rapor kopyalandı."); } catch { dosyaIndir("orb-rapor.txt", x, "text/plain"); } },
   yenile: () => (ornek ? bildir("Örnekte okul sistemleri okunmaz.") : yenileniyor ? bildir("Zaten yenileniyor.") : yenile(true)),
   "ilk-okuma"() {
     kuruluyor = true; ciz();
@@ -153,10 +158,10 @@ Object.assign(EYLEMLER, {
 async function basla() {
   const d = await chrome.storage.local.get(null), oku = (on) => Object.fromEntries(Object.entries(d).filter(([k]) => k.startsWith(on)).map(([k, x]) => [k.slice(on.length), x.veri]));
   if (d.kendi) durum = { ...yeniDurum(), ...d.kendi };
-  okul = oku("okul:"); gorulme = oku("gorulme:"); sistem = d.sistem?.veri ?? {}; kurulu = !!d.kurulu; bakis = d.bakis ?? bakis; bakisGuncelle();
+  okul = oku("okul:"); gorulme = oku("gorulme:"); sistem = d.sistem?.veri ?? {}; kurulu = !!d.kurulu; senkron = d.senkron ?? senkron; bakis = d.bakis ?? bakis; bakisGuncelle();
   chrome.storage.onChanged.addListener((y) => { if (ornek) return; // başka sekmenin yazdıkları
     const k = y.kendi?.newValue; if (k && k.yazan !== SEKME) { durum = { ...yeniDurum(), ...k }; temaUygula(); sessizCiz(); }
-    if (y.kurulu?.newValue) kurulu = true; if (y.bakis?.newValue) bakis = y.bakis.newValue;
+    if (y.kurulu?.newValue) kurulu = true; if (y.senkron?.newValue && !esitleniyor) senkron = y.senkron.newValue; if (y.bakis?.newValue) bakis = y.bakis.newValue;
     let degisti = !!y.kurulu; for (const [ad, { newValue: x }] of Object.entries(y)) { const [tur, id] = ad.split(":"); if (!x?.veri || x.yazan === SEKME) continue; degisti = true; if (ad === "sistem") sistem = x.veri; else if (tur === "okul") okul[id] = { ...x.veri, ...(okul[id]?.bulunan && { bulunan: okul[id].bulunan }) }; else if (tur === "gorulme") gorulme[id] = x.veri; }
     if (degisti && !kuruluyor) veriyiYenile();
   });

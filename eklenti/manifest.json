@@ -26,7 +26,8 @@
   },
   "permissions": [
     "storage",
-    "scripting"
+    "scripting",
+    "identity"
   ],
   "host_permissions": [
     "https://learn.ieu.edu.tr/*",
@@ -59,6 +60,7 @@
         "baglanti.js",
         "kur.js",
         "yenile.js",
+        "senkron.js",
         "ornek.js",
         "arayuz.js"
       ],
@@ -80,6 +82,9 @@
           "websiteContent"
         ]
       }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
     }
   }
 }

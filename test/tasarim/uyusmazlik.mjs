@@ -57,5 +57,5 @@ await t.git(adres("#ders/eng310")); d("ders sayfasında, yenileyince durur", awa
 d("OBS okunmadıysa sorulmaz", await J(`(()=>{const e=okuma.son.obs;delete okuma.son.obs;const r=tarihUyusmazlari().length;okuma.son.obs=e;return r})()`) === 0);
 await J(`OBS_DEVAMSIZLIK.eng310=0;degistir(d=>{delete d.yokSecim});1`); await t.yol("#bugun"); d("hepsi seçilince Bugün'deki uyarı gider", await J(`!document.querySelector(".uyusmaz")&&!document.querySelector(".uyusmaz-say")`));
 await J(`degistir(d=>{for(const k of Object.keys(d))delete d[k];Object.assign(d,yeniDurum())});OBS_DEVAMSIZLIK.eng310=6;notAcik=notGrup=null;ciz();1`); for (const [w, h, ad] of [[1440, 1000, "genis"], [390, 844, "dar"]]) { await t.boyut(w, h); for (const y of ["bugun", "devamsizlik", "notlar"]) { await t.yol(`#${y}`); await J("scrollTo(0,0);1"); await t.bekle(700); await t.foto(`u-${y}-${ad}`, true); } }
-d("telefonda iki sayı üst üste binmez", await J(`(()=>{const [a,b]=[...document.querySelectorAll('.alt-cubuk a[href="#takvim"] b')].map(e=>e.getBoundingClientRect());return b.right<=a.left})()`));
+d("telefonda Takvim'de yalnızca uyuşmazlık sayısı var", await J(`[...document.querySelectorAll('.alt-cubuk a[href="#takvim"] b')].every(e=>e.matches(".uyusmaz-say"))`));
 d("js hatası yok", !t.hatalar().length, t.hatalar().join("\n")); console.log(kotu ? `${kotu} HATA` : "hepsi ok"); await t.kapat();
