@@ -37,7 +37,7 @@ android {
   namespace = "io.github.k1tmir.orb"
   compileSdk = 36
   buildToolsVersion = "36.0.0"
-  defaultConfig { applicationId = "io.github.k1tmir.orb"; minSdk = 30; targetSdk = 36; versionCode = 13; versionName = bildirge.version }
+  defaultConfig { applicationId = "io.github.k1tmir.orb"; minSdk = 30; targetSdk = 36; versionCode = 14; versionName = bildirge.version }
   signingConfigs { if (imza.dosya) orb { storeFile = file(imza.dosya); storePassword = imza.sifre; keyAlias = "orb"; keyPassword = imza.sifre } }
   // İkisi de aynı anahtarla imzalanır: denemenin üstüne asıl sürüm kurulabilir, Google girişi ikisinde de çalışır.
   buildTypes { all { if (imza.dosya) signingConfig = signingConfigs.orb } }
