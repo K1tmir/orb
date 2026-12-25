@@ -23,6 +23,7 @@ const buyuk = (s) => s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1);
 
 const iki = (n) => String(n).padStart(2, "0");
 const isoGun = (t) => { t = yerel(t); return `${t.getFullYear()}-${iki(t.getMonth() + 1)}-${iki(t.getDate())}`; };
+const gunYaz = (t) => isoGun(t).split("-").reverse().join("/"), anYaz = (t) => `${gunYaz(t)} ${saatYaz(t)}`; // sayıyla yazılan her tarih gg/aa/yyyy (kullanıcı, 26.12.2026); isoGun yalnızca kod içinde
 const isoAn = (t) => { t = new Date(t); return `${isoGun(t)}T${iki(t.getHours())}:${iki(t.getMinutes())}`; };
 // Okulun bütün saatleri Türkiye saati. Bilgisayar başka dilimdeyse "şimdi", maillerin ve okumaların anı ona çevrilir: yurt dışındaki öğrenci teslime daha vakti var sanmasın. shortcut: Türkiye 2016'dan beri hep UTC+3, değişirse burası da değişmeli.
 const dilimFarki = (t) => (t.getTimezoneOffset() + 180) * 6e4, okulSaati = (an) => { const t = new Date(an); return new Date(+t + dilimFarki(t)); };

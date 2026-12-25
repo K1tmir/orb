@@ -88,7 +88,7 @@ const gorunenEtkinlikler = () => [...(ETKINLIKLER ?? []).filter((e) => kulupSeci
 const etkinlikGunleri = (e) => { const ilk = isoGun(e.bas), son = isoGun(+new Date(e.bit) - 216e5); return [ilk, son > ilk ? son : ilk]; };
 const etkinlikAni = (e) => (isoGun(e.bit) === isoGun(e.bas) || etkinlikGunleri(e)[1] === isoGun(e.bas) ? tamAn(e.bas, e.bit) : h`${tamAn(e.bas)} ile ${tamAn(e.bit)} arası`);
 
-// Öğrencinin takvime eklediği tarihler. durum.tarihler: { kimlik: { ad, gun, saat, ders } }, saat ve ders boş olabilir. Saatsiz olan gün bitmeden geçmiş sayılmaz.
+// Öğrencinin takvime eklediği tarihler. durum.tarihler: { kimlik: { ad, gun, saat, ders, not } }; saat, ders ve not boş olabilir, eski kayıtta not hiç yok. Saatsiz olan gün bitmeden geçmiş sayılmaz.
 const gecerliGun = (x) => /^\d{4}-\d\d-\d\d$/.test(x) && isoGun(x) === x; // 31 Şubat gibi günler geçmez
 const kendiTarihler = (ders) => Object.entries(durum.tarihler ?? {}).map(([id, k]) => ({ tur: "Kendi", t: new Date(`${k.gun}T${k.saat || "23:59"}`), ders: dersBul(k.ders)?.id, ad: k.ad, oge: { ...k, id } })).filter((i) => !ders || i.ders === ders);
 
@@ -228,27 +228,27 @@ const TURLER = ["Teslimler ve testler", "Sınavlar", "Mesajlar", "Materyaller", 
 function duzMetin() {
   const s = suzgec, d = s.ders || undefined;
   const tarihte = (t) => !t || (!s.bas || isoGun(t) >= s.bas) && (!s.son || isoGun(t) <= s.son);
-  const an = (t) => (t ? isoAn(t).replace("T", " ") : "yazmıyor"), ad = (id) => (id === "genel" ? "Genel" : `${dersBul(id).kod} ${dersBul(id).ad}`);
+  const an = (t) => (t ? anYaz(t) : "yazmıyor"), ad = (id) => (id === "genel" ? "Genel" : `${dersBul(id).kod} ${dersBul(id).ad}`);
   const bolumler = {
     "Teslimler ve testler": () => [...odevler(d).filter((o) => tarihte(o.son)).map((o) => `- ${ad(o.ders)} | ${o.ad} | son teslim ${an(o.son)} | ${kucuk(odevDurumu(o))}${disMetin(o.metin ?? ["Açıklaması okunmadı."], o.ekler)}`),
-      ...testler(d).filter((t) => tarihte(t.son)).map((t) => `- ${ad(t.ders)} | ${t.ad} | ${t.acilis ? `${an(t.acilis)} ile ${an(t.son)} arası, ${t.dakika} dk` : `${kucuk(t.etiket)}, IEULearn takviminde ${isoGun(t.son)} ${t.saat || "saati yazmıyor"}`} | ${testDurumu(t).replace(/^./u, kucuk)}`)],
+      ...testler(d).filter((t) => tarihte(t.son)).map((t) => `- ${ad(t.ders)} | ${t.ad} | ${t.acilis ? `${an(t.acilis)} ile ${an(t.son)} arası, ${t.dakika} dk` : `${kucuk(t.etiket)}, IEULearn takviminde ${gunYaz(t.son)} ${t.saat || "saati yazmıyor"}`} | ${testDurumu(t).replace(/^./u, kucuk)}`)],
     "Sınavlar": () => [...sinavlar(d), ...tarihsizSinavlar(d)].filter((x) => tarihte(x.tarih)).map((x) => `- ${ad(x.ders)} | ${x.ad} | ${x.tarih ? `${an(x.tarih)}${x.bitis ? ` ile ${x.bitis.slice(11)} arası` : ""}` : x.yazi ?? an()} | ${x.yer ?? "derslik açıklanmadı"} | ağırlık ${x.oran == null ? "yazmıyor" : `%${x.oran}`}${x.asil ? " | TARİH UYUŞMUYOR, hangisinin geçerli olduğu seçilmedi" : ""}${x.soru ? ` | ${sadeSoru(x.soru)}` : ""}`),
     "Mesajlar": () => [...mesajlar(), ...mesajlar({ biten: true })].filter((m) => (!s.ders || m.ders === s.ders) && tarihte(m.tarih)).map((m) =>
-      `- ${m.ders === "genel" ? `Genel, ${grupBul(m.grup).ad}` : ad(m.ders)} | ${m.tur} | ${m.saatsiz ? isoGun(m.tarih) : an(m.tarih)}${bittiMi(m) ? " | bitti" : ""}${m.sessiz ? " | sessizde" : ""}${m.onemli ? " | önemli olabilir" : ""}${disMetin([`Gönderen: ${m.kimden}`, `Konu: ${m.baslik}`, ...(m.metin ?? [m.ozet ?? "", m.okunamadi ? "Tamamı okunamadı." : "Tamamı okunmadı, açılınca gelir."])], m.ekler)}`),
+      `- ${m.ders === "genel" ? `Genel, ${grupBul(m.grup).ad}` : ad(m.ders)} | ${m.tur} | ${m.saatsiz ? gunYaz(m.tarih) : an(m.tarih)}${bittiMi(m) ? " | bitti" : ""}${m.sessiz ? " | sessizde" : ""}${m.onemli ? " | önemli olabilir" : ""}${disMetin([`Gönderen: ${m.kimden}`, `Konu: ${m.baslik}`, ...(m.metin ?? [m.ozet ?? "", m.okunamadi ? "Tamamı okunamadı." : "Tamamı okunmadı, açılınca gelir."])], m.ekler)}`),
     "Materyaller": () => materyaller(d).flatMap((b) => { const yer = `- ${ad(b.ders)} | ${b.bolum}${b.klasor ? ` / ${b.klasor}` : ""}`; return [...(b.aciklama?.length ? [`${yer}${disMetin(b.aciklama)}`] : []), ...b.dosyalar.map((f) => `${yer} | ${f.ad} (${f.tur})${f.adres ? ` | ${f.adres}` : ""}${f.aciklama?.length ? disMetin(f.aciklama) : ""}`)]; }),
     "Kayıtlar": () => kayitlar(d).filter((k) => tarihte(k.tarih)).map((k) => `- ${ad(k.ders)} | ${k.ad} | ${an(k.tarih)} | ${sureYaz(k.sure)} | ${kucuk(izlemeDurumu(k))}`),
-    "Devamsızlık": () => dersler().filter((x) => !s.ders || x.id === s.ders).map((x) => { const y = devamsizlik(x.id); return `- ${ad(x.id)} | kendi kaydı ${y.saat} saat | sınır ${y.sinir == null ? "girilmedi" : `${y.sinir} saat`} | OBS ${obsSaati(x.id, y)}${y.uyusmaz ? " | UYUŞMUYOR, hangisinin geçerli olduğu seçilmedi" : y.secim ? ` | öğrenci ${y.secim === "kendi" ? "kendi kaydını" : "OBS’dekini"} seçti, sayılan ${y.sayilan} saat` : y.obsden ? " | öğrenci hiç işaretlememiş, OBS’deki sayılıyor" : ""}${(durum.ekDers ?? []).filter((e) => e.ders === x.id).map((e) => ` | telafi ${e.gun} ${e.bas}, ${e.saat} saat`).join("")}${(durum.dersYok ?? []).filter((e) => e.startsWith(`${x.id}@`)).map((e) => ` | yapılmadı ${e.split("@")[1].replace("T", " ")}`).join("")}`; }),
+    "Devamsızlık": () => dersler().filter((x) => !s.ders || x.id === s.ders).map((x) => { const y = devamsizlik(x.id); return `- ${ad(x.id)} | kendi kaydı ${y.saat} saat | sınır ${y.sinir == null ? "girilmedi" : `${y.sinir} saat`} | OBS ${obsSaati(x.id, y)}${y.uyusmaz ? " | UYUŞMUYOR, hangisinin geçerli olduğu seçilmedi" : y.secim ? ` | öğrenci ${y.secim === "kendi" ? "kendi kaydını" : "OBS’dekini"} seçti, sayılan ${y.sayilan} saat` : y.obsden ? " | öğrenci hiç işaretlememiş, OBS’deki sayılıyor" : ""}${(durum.ekDers ?? []).filter((e) => e.ders === x.id).map((e) => ` | telafi ${gunYaz(e.gun)} ${e.bas}, ${e.saat} saat`).join("")}${(durum.dersYok ?? []).filter((e) => e.startsWith(`${x.id}@`)).map((e) => ` | yapılmadı ${anYaz(e.split("@")[1])}`).join("")}`; }),
     "Notlar": () => [...(okunmus("ieulearn") ? NOTLAR_LEARN.filter(dersin(d)).filter((n) => !n.tarih || tarihte(n.tarih)).map((n) => `- ${ad(n.ders)} | IEULearn | ${n.oge} | ${n.puan == null ? "girilmedi" : `${n.puan}/${n.tam ?? "?"}`}`) : []),
       ...(okunmus("obs") ? NOTLAR_OBS.filter(dersin(d)).map((n) => `- ${ad(n.ders)} | OBS | ${n.sinavlar.filter((x) => x.puan != null || x.yazi).map((x) => `${x.ad} ${x.yazi ?? sayi(x.puan)}`).join(", ") || "girilmedi"} | ${n.durum}`) : []),
       ...(okunmus("obs") && !s.ders ? notMetni() : []), ...puanMetni(d)],
     "Ders programı": () => (okunmus("obs") ? HAFTALIK.filter(dersin(d)).map((x) => `- ${ad(x.ders)} | ${gunAdi(gunEkle(SIMDI, x.gun - SIMDI.getDay()))} ${x.bas}-${x.bit} | ${x.yer}`) : []).concat(konuMetni(d)),
     "Akademik takvim": () => akademikMetni(s),
-    "Kendi tarihlerin": () => kendiTarihler().filter((i) => (!s.ders || (i.ders ?? "genel") === s.ders) && tarihte(i.t)).sort(zamanSirasi).map((i) => `- ${ad(i.ders ?? "genel")} | ${i.ad} | ${i.oge.gun} ${i.oge.saat || "saati yazılmadı"}`),
+    "Kendi tarihlerin": () => kendiTarihler().filter((i) => (!s.ders || (i.ders ?? "genel") === s.ders) && tarihte(i.t)).sort(zamanSirasi).map((i) => `- ${ad(i.ders ?? "genel")} | ${i.ad} | ${gunYaz(i.oge.gun)} ${i.oge.saat || "saati yazılmadı"}${i.oge.not ? ` | not: ${i.oge.not.replace(/\s+/g, " ")}` : ""}`),
     "Kulüp etkinlikleri": () => gorunenEtkinlikler().filter((e) => (!s.son || isoGun(e.bas) <= s.son) && (!s.bas || isoGun(e.bit) >= s.bas)).map((e) => `- ${e.kulup} | ${e.ad} | ${an(e.bas)} ile ${an(e.bit)} arası | ${e.yer || "yeri yazmıyor"}${etkinlikIsaretli(e.id) ? " | takvimde işaretli" : ""}${e.yok ? " | sitede artık yok ya da günü değişti" : ""}${e.metin?.length ? disMetin(e.metin) : ""}`),
   };
   // Derse bağlı türler "Genel"de, dersten bağımsız takvim tek ders seçiliyken anlamsız.
   const secilen = TURLER.filter((t) => (!s.tur || s.tur === t) && (s.ders !== "genel" || ["Mesajlar", "Kendi tarihlerin", ...DERSSIZ].includes(t) || (t === TURLER[0] && testler("genel").length)) && (!DERSSIZ.includes(t) || !s.ders || s.ders === "genel") && (t !== "Kulüp etkinlikleri" || s.tur === t || kulupKullaniliyor()) && (t !== "Kendi tarihlerin" || s.tur === t || kendiTarihler().length));
-  return [`# Orb düz metin`, ...(ornek ? [`ÖRNEK VERİ: kişiler, dersler ve notlar uydurmadır.`] : []), `Oluşturulma: ${an(SIMDI)}`, ``, `## Kaynaklar`,
+  return [`# Orb düz metin`, ...(ornek ? [`ÖRNEK VERİ: kişiler, dersler ve notlar uydurmadır.`] : []), `Oluşturulma: ${an(SIMDI)} (tarihler gün/ay/yıl)`, ``, `## Kaynaklar`,
     ...Object.keys(SISTEMLER).map((id) => { const b = durumBilgisi(id); return `- ${b.ad}: ${kucuk(b.etiket)}, son okuma ${b.son ? an(b.son) : "yok"}${b.eksik ? `, okunamayan: ${b.eksik}` : ""}, ${SISTEMLER[id].adres}`; }),
     ...secilen.flatMap((t) => { const satir = bolumler[t](); return ["", `## ${t}`, ...(satir.length ? satir : ["Kayıt yok ya da kaynak okunamadı, yukarıdaki kaynak durumuna bak."])]; })].join("\n");
 }
@@ -256,7 +256,7 @@ const sec = (ad, etiket, secenekler) => h`<label>${etiket} <select id="s-${ad}" 
 const sayfaDuzMetin = () => h`<h1 id="baslik" tabindex="-1">Düz metin</h1>
   <p class="giris">Bütün veri tek sayfada, yapay zekanın ya da senin kopyalayabileceğin biçimde. Notlar ve mailler de içinde. Bir yapay zekaya okutursan veri onun şirketine gider.</p>
   <form class="suzgec">${sec("ders", "Ders", [...dersler(), GENEL].map((d) => [d.id, d.ad]))}${sec("tur", "Tür", TURLER.map((t) => [t, t]))}
-    <label>Başlangıç <input type="date" id="s-bas" data-suz="bas" value="${suzgec.bas}"></label><label>Bitiş <input type="date" id="s-son" data-suz="son" value="${suzgec.son}"></label></form>
+    ${[["bas", "Başlangıç"], ["son", "Bitiş"]].map(([ad, etiket]) => h`<label>${etiket} <input id="s-${ad}" data-suz="${ad}" value="${suzgec[ad] && gunYaz(suzgec[ad])}" placeholder="gg/aa/yyyy" size="10" autocomplete="off"></label>`)}</form>
   <p class="dugmeler"><button type="button" class="dugme" data-eylem="kopyala" id="kopyala">Metni kopyala</button> <button type="button" class="dugme ikincil" data-eylem="indir" id="indir">Metni indir</button></p>
   <pre id="metin" class="duz" tabindex="0" aria-label="Düz metin">${duzMetin()}</pre>`;
 
@@ -406,7 +406,12 @@ document.addEventListener("input", ({ target: e }) => {
 });
 document.addEventListener("change", (o) => {
   const e = o.target;
-  if (e.dataset.suz) { suzgec[e.dataset.suz] = e.value; document.getElementById("metin").textContent = duzMetin(); }
+  if (e.dataset.suz) {
+    let v = e.value.trim();
+    // Tarayıcının tarih alanı biçimi kendi dilinden seçiyor, bu yüzden düz yazı alanı. Okunamayan tarih süzmez.
+    if (e.tagName === "INPUT" && v) { const [g, a, y] = v.split(/[/.]/); v = `${y}-${a?.padStart(2, "0")}-${g.padStart(2, "0")}`; if (!gecerliGun(v)) { v = ""; bildir("Tarihi gg/aa/yyyy biçiminde yaz."); } e.setAttribute("aria-invalid", String(!v)); e.value = v ? gunYaz(v) : e.value; } else e.removeAttribute("aria-invalid");
+    suzgec[e.dataset.suz] = v; document.getElementById("metin").textContent = duzMetin();
+  }
 });
 document.addEventListener("submit", (o) => { o.preventDefault(); const soz = o.target.dataset.ara && new FormData(o.target).get("soz").trim(); if (soz) location.hash = o.target.dataset.ara + encodeURIComponent(soz); });
 document.body.insertAdjacentHTML("beforeend", `<div id="bildirim" role="status"></div>`);

@@ -233,8 +233,8 @@ const yildizli = (a) => (durum.yildiz ?? []).includes(a.anahtar);
 // Ara sınav ve final dönemi yıldız istemez: seçili takvimdeki, sınavı olmayan günleriyle birlikte görünür.
 const sinavDonemi = (a) => a.anahtar.startsWith(`${akademikTur()}|`) && /(?<!\p{L})(ara sınavlar|final sınavları)$/iu.test(a.ad);
 const akademikGun = (gun) => Object.keys(AKADEMIK_TUR).flatMap(akademikSatir).filter((a) => a.bas <= gun && gun <= a.bit && (yildizli(a) || sinavDonemi(a))).filter((a, i, l) => l.findIndex((b) => b.ad === a.ad && b.bas === a.bas) === i);
-const akademikMetni = (s) => [`Kaynak: ${AKADEMIK_ADRES}, ${AKADEMIK_TUR[akademikTur()]}, ${AKADEMIK_OKUMA ? `son okuma ${isoAn(AKADEMIK_OKUMA).replace("T", " ")}` : "okunmadı"}`,
-  ...akademikSatir(akademikTur()).filter((a) => (a.bas ? (!s.bas || a.bit >= s.bas) && (!s.son || a.bas <= s.son) : !s.bas && !s.son)).map((a) => `- ${a.donem} | ${a.ad} | ${a.bas ? `${a.bas} ile ${a.bit} arası | ` : ""}${a.tarih}${yildizli(a) ? " | işaretli" : ""}`)];
+const akademikMetni = (s) => [`Kaynak: ${AKADEMIK_ADRES}, ${AKADEMIK_TUR[akademikTur()]}, ${AKADEMIK_OKUMA ? `son okuma ${anYaz(AKADEMIK_OKUMA)}` : "okunmadı"}`,
+  ...akademikSatir(akademikTur()).filter((a) => (a.bas ? (!s.bas || a.bit >= s.bas) && (!s.son || a.bas <= s.son) : !s.bas && !s.son)).map((a) => `- ${a.donem} | ${a.ad} | ${a.bas ? `${gunYaz(a.bas)} ile ${gunYaz(a.bit)} arası | ` : ""}${a.tarih}${yildizli(a) ? " | işaretli" : ""}`)];
 // Okul adını değiştirirse ya da satırı silerse işaret boşta kalır. Tarihi geçene kadar tek satırda sorulur.
 let yenidenSec = null;
 const kayipYildizlar = () => (!AKADEMIK_OKUL ? [] : (durum.yildiz ?? []).filter((x) => !Object.keys(AKADEMIK_TUR).flatMap(akademikSatir).some((a) => a.anahtar === x)).map((x) => ({ anahtar: x, ad: x.split("|").slice(2).join("|"), ...durum.yildizBilgi?.[x] })).filter((a) => !a.bit || a.bit >= isoGun(SIMDI)));
@@ -324,7 +324,7 @@ function ayOlayi(i, g, acik) {
   }
   if (i.tur === "Etkinlik") return h`<a class="olay etkinlik" href="#takvim/kulupler/${i.oge.id}" data-odak="okuma-baslik" title="${i.ad}, ${i.oge.kulup}, ${saatYaz(i.oge.bas)}, ${i.oge.yer}">${i.ad}<span class="gizli">, kulüp etkinliği, ${i.oge.kulup}, ${saatYaz(i.oge.bas)}${i.oge.yok && ", sitede artık yok ya da günü değişti"}</span></a>`;
   const ders = dersBul(i.ders)?.kisa ?? i.ad, secili = acik && isKimligi(i) === isKimligi(acik) && h`aria-current="true"`;
-  if (i.tur === "Kendi") return h`<a class="olay kendi" id="ayda-${i.oge.id}" href="${isAdresi(i)}" ${secili} title="${i.ad}${i.ders && `, ${ders}`}">${i.oge.saat && `${i.oge.saat} `}${i.ad}<span class="gizli">, senin eklediğin${i.ders && `, ${ders}`}</span></a>`;
+  if (i.tur === "Kendi") return h`<a class="olay kendi" id="ayda-${i.oge.id}" href="${isAdresi(i)}" ${secili} title="${i.ad}${i.ders && `, ${ders}`}${i.oge.not && `\n${i.oge.not}`}">${i.oge.saat && `${i.oge.saat} `}${i.ad}<span class="gizli">, senin eklediğin${i.ders && `, ${ders}`}</span></a>`;
   const agirligi = i.oge.oran != null && `, ağırlığı %${sayi(i.oge.oran)}`;
   if (i.tur === "Sınav") return h`<a class="olay sinav" data-ders="${i.ders}" href="${isAdresi(i)}" ${secili} title="${ders}${agirligi}"><strong class="ders-ad">${ders}</strong><span>${i.oge.ad}</span><span>${saatYaz(i.t)}${bitisi(i.oge.bitis)}, ${i.oge.yer ?? "derslik belli değil"}</span><span class="gizli">${agirligi}</span></a>`;
   const test = i.tur === "Test", hal = isHali(i), bitti = hal === "biten", kapali = hal === "biten kapali", gec = hal === "gec", dersi = grupBul(i.ders).kisa, tur = i.oge.etiket ?? i.tur, ek = `${i.oge.saat ?? saatYaz(i.t)}${bitti ? (i.oge.teslim ? ", teslim edildi" : ", tamamlandı") : test ? (kapali ? `, ${kucuk(testDurumu(i.oge))}` : "") : gec ? ", teslim edilmedi" : kapali ? ", teslim edilmedi, süresi geçti" : ""}`;
@@ -365,7 +365,7 @@ function ayTablosu(ilk, acik, secili) {
   return h`<ul class="renkler" aria-label="Renkler">${RENKLER.filter(([, s]) => !["etkinlik", "kendi"].includes(s) || Object.keys(durum[s === "kendi" ? "tarihler" : s] ?? {}).length).map(([ad, s]) => h`<li><i class="${s}" aria-hidden="true"></i>${ad}</li>`)}<li class="nokta-rengi">Gri bitti, kırmızı gecikti</li></ul>${tablo(ad, haftalar[0].map((g, n) => h`<span class="ay-uzun">${buyuk(gunAdi(g))}</span><span class="ay-kisa" aria-hidden="true">${AY_GUN_KISA[n]}</span>`), haftalar.map((w) => h`<tr>${w.map((g) => {
     if (g.getMonth() !== ilk.getMonth()) return h`<td></td>`;
     const l = gununIsleri(g, { dersSaatleri: false }), sinif = [gunFarki(g) === 0 && "bugun", l.some((i) => i.tur === "Sınav") && "sinav-gunu", l.some((i) => i.tur === "Takvim" && SINAV_DONEMI.test(i.ad)) ? "donem-gunu" : tatilBasi(isoGun(g)) && "tatil"].filter(Boolean).join(" ");
-    return h`<td class="${sinif}"><span class="gun-no">${gunEtiketi(g, g.getDate())}${gunFarki(g) === 0 && h`<span class="gizli"> bugün</span>`}</span>${tatilBasi(isoGun(g)) && h`<span class="tatil-adi">Resmî tatil</span>`}${l.map((i) => ayOlayi(i, g, acik))}${ayGunDugmesi(g, secili)}</td>`;
+    return h`<td class="${sinif}"><a class="gun-no" id="is-yeni-${isoGun(g)}" href="#takvim/ay/${isoGun(g).slice(0, 7)}/yeni-${isoGun(g)}" data-odak="kendi-ad" title="Bu güne ekle">${gunEtiketi(g, g.getDate())}<span class="gizli">${gunFarki(g) === 0 && " bugün"}, bu güne ekle</span></a>${tatilBasi(isoGun(g)) && h`<span class="tatil-adi">Resmî tatil</span>`}${l.map((i) => ayOlayi(i, g, acik))}${ayGunDugmesi(g, secili)}</td>`;
   })}</tr>`), "ay")}`;
 }
 
@@ -399,30 +399,32 @@ function isOku(i, yol) {
     <p class="dugmeler">${sinav ? h`${dis(SISTEMLER.obs.adres, "OBS’de aç", "dugme ikincil")}${okunmus("sinav") && h` ${dis(SISTEMLER.sinav.adres, "Sınav sitesinde aç", "dugme ikincil")}`}${x.baglanti && h` ${dis(x.baglanti, "IEULearn’de aç", "dugme ikincil")}`}` : dis(x.baglanti ?? SISTEMLER.ieulearn.adres, !testMi(x) && (acikMi || (!x.teslim && !x.kapali)) ? "IEULearn’de teslim et" : "IEULearn’de aç", "dugme")}</p></article>`;
 }
 
-// Öğrencinin kendi eklediği tarih: ekleme ve düzenleme aynı form. Adresteki kimlik "yeni" ya da "yeni-2026-12-24" ise boş form açılır.
-const yeniTarih = (id) => { if (!/^yeni(-|$)/.test(id)) return; const gun = gecerliGun(id.slice(5)) ? id.slice(5) : ""; return { tur: "Kendi", t: gun ? new Date(`${gun}T23:59`) : null, ad: "Tarih ekle", oge: { id, ad: "", gun, saat: "", ders: "" } }; };
+// Öğrencinin kendi eklediği tarih: ekleme ve düzenleme aynı form. Gün, basılan gün sayısından gelir: adresteki kimlik "yeni-2026-12-24" ise o güne boş form açılır.
+const yeniTarih = (id) => { const gun = id.slice(5); if (!id.startsWith("yeni-") || !gecerliGun(gun)) return; return { tur: "Kendi", t: new Date(`${gun}T23:59`), ad: "Tarih ekle", oge: { id, ad: "", gun, saat: "", ders: "" } }; };
 const kendiKalani = (i) => (gecti(i.t) ? "geçti" : i.oge.saat ? kalan(i.t) : gunFarki(i.t) ? `${gunFarki(i.t)} gün kaldı` : "bugün");
 function kendiFormu(i, don) {
   const x = i.oge, yeni = !durum.tarihler?.[x.id];
-  return h`<article class="kart okuma" aria-labelledby="okuma-baslik">${don}<h2 id="okuma-baslik" tabindex="-1">${i.ad}</h2>${!yeni && h`<p class="soluk">Senin eklediğin, ${kendiKalani(i)}</p>`}
-    <form class="kendi-form" id="kendi-form" data-id="${yeni ? "" : x.id}"><label>Ad <input id="kendi-ad" value="${x.ad}" required maxlength="120" autocomplete="off" placeholder="Örneğin sunum"></label>
-      <label>Tarih <input type="date" id="kendi-gun" value="${x.gun}" required min="2000-01-01" max="2099-12-31"></label><label>Saat (isteğe bağlı) <input type="time" id="kendi-saat" value="${x.saat}"></label>
+  return h`<article class="kart okuma" aria-labelledby="okuma-baslik">${don}<h2 id="okuma-baslik" tabindex="-1">${i.ad}</h2><p class="soluk">${gunYaz(x.gun)} ${gunAdi(x.gun)}${!yeni && `, senin eklediğin, ${kendiKalani(i)}`}</p>
+    <form class="kendi-form" id="kendi-form" data-id="${yeni ? "" : x.id}" data-gun="${x.gun}"><label>Ad <input id="kendi-ad" value="${x.ad}" required maxlength="120" autocomplete="off" placeholder="Örneğin sunum"></label>
+      <label>Saat (isteğe bağlı) <input type="time" id="kendi-saat" value="${x.saat}"></label>
       <label>Ders (isteğe bağlı) <select id="kendi-ders"><option value="">Ders yok</option>${dersler().map((d) => h`<option value="${d.id}" ${d.id === x.ders && h`selected`}>${d.kisa}</option>`)}</select></label>
+      <label>Not (isteğe bağlı) <textarea id="kendi-not" rows="3" maxlength="2000">
+${x.not}</textarea></label>
       <p class="dugmeler"><button class="dugme" id="kendi-kaydet">${yeni ? "Ekle" : "Kaydet"}</button>${!yeni && h` <button type="button" class="dugme ikincil kirmizi" id="kendi-sil" data-eylem="kendi-sil" data-id="${x.id}">Sil</button>`}</p></form></article>`;
 }
 // Formdan aya dönülür. Formun adresi geçmişte kalmaz, geri tuşu onu yeniden açmasın.
 const formdanCik = (gun, genis, dar) => { ayGunu = gun; odakIste = matchMedia("(max-width: 68rem)").matches ? dar : genis; location.replace(`#takvim/ay/${gun.slice(0, 7)}`); };
 document.addEventListener("submit", ({ target: f }) => {
   if (f.id !== "kendi-form") return;
-  const [ad, gun, saat, ders] = ["ad", "gun", "saat", "ders"].map((x) => document.getElementById(`kendi-${x}`).value.trim()), id = f.dataset.id || crypto.randomUUID(), eski = durum.tarihler?.[id];
+  const { gun } = f.dataset, [ad, saat, ders, not] = ["ad", "saat", "ders", "not"].map((x) => document.getElementById(`kendi-${x}`).value.trim()), id = f.dataset.id || crypto.randomUUID(), eski = durum.tarihler?.[id];
   if (!ad) { document.getElementById("kendi-ad").focus(); return bildir("Bir ad yaz."); }
   // Kayıtlı dersi artık listede yoksa seçilemiyor, "Ders yok" onu silmesin.
-  degistir((d) => { (d.tarihler ??= {})[id] = { ad, gun, saat, ders: ders || (eski?.ders && !dersBul(eski.ders) ? eski.ders : "") }; });
+  degistir((d) => { (d.tarihler ??= {})[id] = { ad, gun, saat, ders: ders || (eski?.ders && !dersBul(eski.ders) ? eski.ders : ""), not }; });
   formdanCik(gun, `ayda-${id}`, `gunde-${id}`); bildir(eski ? "Kaydedildi." : `${gunAy(gun)} gününe eklendi.`);
 });
 EYLEMLER["kendi-sil"] = ({ id }) => {
   const eski = durum.tarihler?.[id]; if (!eski) return ciz();
-  degistir((d) => { delete d.tarihler[id]; }); formdanCik(eski.gun, "is-yeni", `gunde-yeni-${eski.gun}`); bildir(`${eski.ad} silindi.`, () => degistir((d) => { (d.tarihler ??= {})[id] = eski; }));
+  degistir((d) => { delete d.tarihler[id]; }); formdanCik(eski.gun, `is-yeni-${eski.gun}`, `gunde-yeni-${eski.gun}`); bildir(`${eski.ad} silindi.`, () => degistir((d) => { (d.tarihler ??= {})[id] = eski; }));
 };
 
 // Ay ay gezinme. Sınırlar okulun yayımladığı takvimin ilk ve son ayı, öğrencinin eklediği dışarıda kalıyorsa onun ayı.
@@ -438,7 +440,7 @@ function sayfaAy(p, id) {
   const gunler = Array.from({ length: new Date(ilk.getFullYear(), ilk.getMonth() + 1, 0).getDate() }, (_, n) => isoGun(gunEkle(ilk, n)));
   const secili = acik ? acik.t && isoGun(acik.t) : gunler.includes(ayGunu) ? ayGunu : ay === buAy ? isoGun(SIMDI) : gunler.find((g) => ayNoktalilar(g).length) ?? gunler[0];
   const ok = (n, ad, id) => { const a = isoGun(new Date(ilk.getFullYear(), ilk.getMonth() + n, 1)).slice(0, 7); return a >= AY_SINIR[0] && a <= AY_SINIR[1] ? h`<a class="yazi" id="${id}" href="#takvim/ay/${a}" aria-label="${ad}: ${ayYil(`${a}-01T00:00`)}">${ad}</a>` : h`<span class="yazi soluk">${ad}</span>`; };
-  return h`${not(["ieulearn", "obs"])}<div class="ay-duzen">${uyari.length > 0 && h`<div class="ay-uyari">${uyari}</div>`}<div><nav class="aylar" aria-label="Ay"><h2 aria-live="polite">${buyuk(ayYil(ilk))}</h2>${ay !== buAy && h`<a class="yazi" href="#takvim/ay/${buAy}">Bu ay</a>`}${ok(-1, "Önceki", "ay-onceki")}${ok(1, "Sonraki", "ay-sonraki")}<a class="dugme ikincil" id="is-yeni" href="#takvim/ay/${ay}/yeni" data-odak="kendi-ad">Tarih ekle</a></nav>${ayTablosu(ilk, acik, secili)}${!acik && ayGunKarti(secili)}</div>${acik ? isOku(acik, `#takvim/ay/${ay}`) : siradakilerKarti()}</div>`;
+  return h`${not(["ieulearn", "obs"])}<div class="ay-duzen">${uyari.length > 0 && h`<div class="ay-uyari">${uyari}</div>`}<div><nav class="aylar" aria-label="Ay"><h2 aria-live="polite">${buyuk(ayYil(ilk))}</h2>${ay !== buAy && h`<a class="yazi" href="#takvim/ay/${buAy}">Bu ay</a>`}${ok(-1, "Önceki", "ay-onceki")}${ok(1, "Sonraki", "ay-sonraki")}</nav>${ayTablosu(ilk, acik, secili)}${!acik && ayGunKarti(secili)}</div>${acik ? isOku(acik, `#takvim/ay/${ay}`) : siradakilerKarti()}</div>`;
 }
 const TAKVIM = { ay: ["Ay", sayfaAy],
   akademik: ["Akademik", sayfaAkademik], kulupler: ["Kulüpler", sayfaKulupler] };
@@ -1168,7 +1170,7 @@ const adresBul = (ad) => (okunmus("webmail") ? MAILLER.find((m) => ayniAd(m.kimd
 const egitmenler = (id) => { const hoca = dersBul(id).egitmenler ?? []; return [...hoca.map((e) => ({ ad: e.ad, gorev: hoca.length > 1 ? "Eğitmen" : "Dersin hocası", adres: e.mail ?? adresBul(e.ad) })), ...(ASISTANLAR[id] ?? []).map((ad) => ({ ad, gorev: "Asistan", adres: adresBul(ad) }))]; };
 const egitmenKarti = (id) => egitmenler(id).length > 0 && kart("Eğitmenler", h`<ul class="satirlar egitmenler">${egitmenler(id).map((e) => h`<li><span class="govde"><strong>${e.ad}</strong><small>${e.gorev}${e.adres ? h`<br><span class="adres">${e.adres}</span>` : okunmus("webmail") ? ", adresi maillerinde bulunamadı" : ", adres için Webmail gerekli"}</small></span>${e.adres ? dis(`https://zcstd.izmirekonomi.edu.tr/?view=compose&to=${encodeURIComponent(e.adres)}`, h`Mail yaz<span class="gizli">: ${e.ad}</span>`, "dugme ikincil") : dis("https://zcstd.izmirekonomi.edu.tr/?view=compose", h`Webmail’de ara<span class="gizli">: ${e.ad}</span>`, "yazi")}</li>`)}</ul>`);
 const konuMetni = (ders) => dersler().filter((d) => !ders || d.id === ders).flatMap((d) => [...egitmenler(d.id).map((e) => `- ${d.kod} ${d.ad} | ${kucuk(e.gorev)} ${e.ad} | ${e.adres ?? "adresi bilinmiyor"}`), ...Object.entries({ kitap: "ders kitabı", onerilen: "önerilen kaynak" }).flatMap(([k, tur]) => kaynaklar(d.id)[k].map((x) => `- ${d.kod} ${d.ad} | ${tur} | ${x}`)), ...(d.konusuz ? [`- ${d.kod} ${d.ad} | haftalık konular ders kataloğundan ${d.konusuz}`] : []),
-  ...dersIcerigi(d.id).haftalar.filter((x) => x.konu).map((x) => `- ${d.kod} ${d.ad} | ${x.no}. hafta, ${isoGun(x.bas)} ile ${isoGun(x.son)} arası | ${x.konu}${x.hazirlik ? ` | derse hazırlık: ${x.hazirlik}` : ""}`)]);
+  ...dersIcerigi(d.id).haftalar.filter((x) => x.konu).map((x) => `- ${d.kod} ${d.ad} | ${x.no}. hafta, ${gunYaz(x.bas)} ile ${gunYaz(x.son)} arası | ${x.konu}${x.hazirlik ? ` | derse hazırlık: ${x.hazirlik}` : ""}`)]);
 
 // Öğrencinin ders için yazdığı düz metin. durum.defter: ders → metin. Her harfte saklanır: sekme hemen kapansa da son yazılan kalır.
 let defterYazildi = 0;
@@ -1215,7 +1217,7 @@ function yedekOku(yazi) {
   if (y?.tur !== YEDEK_TURU || y.surum !== 1 || turu(y.kayit) !== "object") return null;
   const l = Object.entries(YEDEK_ALANLARI).filter(([ad]) => ad in y.kayit), k = Object.fromEntries(l.map(([ad]) => [ad, y.kayit[ad]]));
   const dizi = (x) => (x ?? []).every((v) => typeof v === "string"), sayiMi = (v) => Number.isFinite(v);
-  if (l.some(([ad, tur]) => turu(k[ad]) !== tur) || ![k.okunan, k.biten, k.yildiz, k.dersYok].every(dizi) || !(k.ekDers ?? []).every((e) => typeof e?.ders === "string" && /^\d{4}-\d\d-\d\d$/.test(e.gun) && !isNaN(new Date(`${e.gun}T00:00`)) && TELAFI_SAATLERI.includes(e.bas) && Number.isInteger(e.saat) && e.saat > 0 && e.saat < 7) || !Object.entries(k.tarihler ?? {}).every(([id, x]) => /^[\da-f-]{36}$/.test(id) && typeof x?.ad === "string" && !!x.ad.trim() && gecerliGun(x.gun) && /^(([01]\d|2[0-3]):[0-5]\d)?$/.test(x.saat) && typeof x.ders === "string") || !Object.values(k.sinir ?? {}).every(sayiMi) || ![k.sessiz, k.defter].every((x) => Object.values(x ?? {}).every((v) => typeof v === "string")) || !Object.values(k.yoklama ?? {}).every((v) => turu(v?.gun) === "object" && sayiMi(v.elle))
+  if (l.some(([ad, tur]) => turu(k[ad]) !== tur) || ![k.okunan, k.biten, k.yildiz, k.dersYok].every(dizi) || !(k.ekDers ?? []).every((e) => typeof e?.ders === "string" && /^\d{4}-\d\d-\d\d$/.test(e.gun) && !isNaN(new Date(`${e.gun}T00:00`)) && TELAFI_SAATLERI.includes(e.bas) && Number.isInteger(e.saat) && e.saat > 0 && e.saat < 7) || !Object.entries(k.tarihler ?? {}).every(([id, x]) => /^[\da-f-]{36}$/.test(id) && typeof x?.ad === "string" && !!x.ad.trim() && gecerliGun(x.gun) && /^(([01]\d|2[0-3]):[0-5]\d)?$/.test(x.saat) && typeof x.ders === "string" && ["string", "undefined"].includes(typeof x.not)) || !Object.values(k.sinir ?? {}).every(sayiMi) || ![k.sessiz, k.defter].every((x) => Object.values(x ?? {}).every((v) => typeof v === "string")) || !Object.values(k.yoklama ?? {}).every((v) => turu(v?.gun) === "object" && sayiMi(v.elle))
     || !Object.values(k.agirlik ?? {}).every((v) => turu(v) === "object") || !(k.planlar ?? [{ id: "p1", ders: {}, tekrar: {} }]).every((p) => typeof p?.id === "string" && turu(p.ders) === "object" && turu(p.tekrar) === "object") || k.planlar?.length === 0) return null;
   return k;
 }
