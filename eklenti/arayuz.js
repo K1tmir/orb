@@ -1048,7 +1048,7 @@ Object.assign(EYLEMLER, {
 });
 document.addEventListener("change", ({ target: e }) => {
   const { plan: alan, kod } = e.dataset;
-  if ("programSec" in e.dataset) { odakIste = e.id; location.hash = notAdresi(e.dataset.programSec, +e.value); return; }
+  if ("programSec" in e.dataset) { secilenDers = null; odakIste = e.id; location.hash = notAdresi(e.dataset.programSec, +e.value); return; }
   if ("etkiTuru" in e.dataset) { degistir((d) => { d.etkiTuru = e.value; }); return ciz(); }
   if ("aktsSinir" in e.dataset) { degistir((d) => { d.aktsSinir = e.value; }); return ciz(); }
   if (!alan) return;
