@@ -21,7 +21,7 @@ try {
   await t.sekmeSec(ana); await bekle(50); await sakin(); await J("document.getElementById('ilk-okuma').click(); 1"); await t.olsun("kurulu", 15000); await sakin();
   o.obs.acik = "20260000025"; await t.sekmeSec(sekme); await obs(); await t.sekmeSec(ana); await bekle(50); await sakin(); await J("await yenile(true); 1"); await sakin(); await J("await yenile(); 1");
   esit("hepsi okundu", await J("[okuma.sistem, okuma.obsNotu, Object.keys(okul.obs.okunan).length]"), [{ ieulearn: "guncel", obs: "guncel", panopto: "guncel", webmail: "guncel", sinav: "guncel" }, "", 2]);
-  await t.boyut(+w, 900); const sira = ["#bugun", "#mesajlar/hepsi", "#mesajlar/ara/burs", "#ai", "#dersler", "#ders/yok"], gor = new Set(sira), sorun = new Set();
+  await t.boyut(+w, 900); const sira = ["#bugun", "#mesajlar/hepsi", "#mesajlar/ara/burs", "#ai", "#dersler", "#ders/yok", "#notlar/transkript/cap", "#notlar/mufredat/cap"], gor = new Set(sira), sorun = new Set();
   while (sira.length) {
     const y = sira.shift(); await t.yol(y); await t.olsun(`[...aramalar.values()].every((a) => a.hal !== "araniyor")`, 5000); const [s, l] = JSON.parse(await J(DENETIM)); for (const x of s) sorun.add(`${y}: ${x}`);
     const bak = async (ad) => { for (const x of JSON.parse(await J(DENETIM))[0]) sorun.add(`${y} ${ad}: ${x}`); };
