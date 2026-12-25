@@ -175,8 +175,8 @@ function sessizKutusu(satir, acikId) {
 }
 const mesajDurumu = () => { const [yer, ...son] = adres().split("/"); return yer === "mesajlar" ? mesajAdresi(son) : {}; };
 function sayfaMesajlar(...parca) {
-  // "#mesajlar/ce221" süzmez: o ders üstte, diğerleri altında. Yalnızca o ders görünseydi başka mesaj yok sanılıyordu.
-  const { k: yer, soz, acik, yol } = mesajAdresi(parca), once = dersBul(yer), k = once ? "hepsi" : yer;
+  // "#mesajlar/ce221" olağan listedir: o dersin grubu açık gelir ve liste ona kayar (ciz). Yalnızca o ders görünseydi başka mesaj yok sanılıyordu.
+  const { k: yer, soz, acik, yol } = mesajAdresi(parca), ders = dersBul(yer), k = ders ? "hepsi" : yer;
   if (acik && okunmadi(acik)) degistir((d) => d.okunan.push(acik.id));
   if (acik && !acik.metin && !acik.okunamadi) metinGetir(acik);
   const liste = k === "ara" ? mesajAra(soz) : KLASOR[k][1](), arama = k === "ara" && soz && eskiMailAra(soz);
@@ -186,9 +186,8 @@ function sayfaMesajlar(...parca) {
       <form role="search" data-ara="#mesajlar/ara/"><label class="gizli" for="soz">Mesajlarda ara, eski mailler dahil</label><input type="search" id="soz" name="soz" required placeholder="Ara, eski mailler dahil" value="${soz}"><button type="submit" class="gizli">Ara</button></form>
       ${secici("Mesaj listesi", Object.entries(KLASOR).map(([id, [ad, l]]) => [id, ad, `#mesajlar/${id}`, l().length]), k)}${not(["ieulearn", "webmail"])}
       ${k === "ara" && h`<p class="soluk sonuc">“${soz}” için ${liste.length} sonuç${arama && `. ${arama}`}</p>`}
-      ${once && liste.length > 0 && !liste.some((m) => m.ders === once.id) && h`<section class="kart grup" aria-label="${once.ad}"><header>${rozet(once.id)}<h2>${once.kisa}</h2></header>${bos(["ieulearn", "webmail"], "Bekleyen mesaj yok.")}</section>`}
-      ${liste.length ? gruplu(liste).sort((a, b) => (b.grup === once) - (a.grup === once)).map(({ grup: g, liste: l }, i, hepsi) => h`${once && g !== once && hepsi[i - 1]?.grup === (hepsi[0].grup === once ? once : undefined) && h`<h2 class="ara-baslik">Diğer mesajlar, ${liste.filter((m) => m.ders !== once.id).length}</h2>`}<section class="kart grup" aria-label="${g.ad}">${kutu(MESAJ_KUTUSU + g.id, k === "ara" || g === once || l.some((m) => m.id === acik?.id) || grupAcik(g), h`${rozet(g.id)}<h2>${g.kisa}</h2><small>${l.length}<span class="gizli"> mesaj</span></small>`, h`${l.length > 1 && ["yeni", "hepsi"].includes(k) && h`<button type="button" class="yazi" data-eylem="hepsi-bitti" data-ders="${g.id}" data-idler="${l.map((m) => m.id).join()}" aria-label="${g.kisa}: ${l.length} mesajın hepsini bitir">Hepsini bitir</button>`}${g.toplu && k === "hepsi" && !Object.hasOwn(durum.sessiz ?? {}, `grup:${g.id}`) && h`<button type="button" class="yazi" data-eylem="sessize" data-anahtar="grup:${g.id}" data-ad="${g.ad}" aria-label="${g.ad}: hepsini sessize al">Hepsini sessize al</button>`}
-        <ul class="satirlar">${l.map(satir)}</ul>`)}</section>`) : bos(["ieulearn", "webmail"], k === "ara" ? "Eşleşen mesaj yok." : KLASOR[k]?.[2] ?? "Bekleyen mesaj yok.")}${k === "hepsi" && sessizKutusu(satir, acik?.id)}</div>
+      ${liste.length ? gruplu(liste).map(({ grup: g, liste: l }) => h`<section class="kart grup" aria-label="${g.ad}"${g === ders && h` data-hedef`}>${kutu(MESAJ_KUTUSU + g.id, k === "ara" || g === ders || l.some((m) => m.id === acik?.id) || grupAcik(g), h`${rozet(g.id)}<h2>${g.kisa}</h2><small>${l.length}<span class="gizli"> mesaj</span></small>`, h`${l.length > 1 && ["yeni", "hepsi"].includes(k) && h`<button type="button" class="yazi" data-eylem="hepsi-bitti" data-ders="${g.id}" data-idler="${l.map((m) => m.id).join()}" aria-label="${g.kisa}: ${l.length} mesajın hepsini bitir">Hepsini bitir</button>`}${g.toplu && k === "hepsi" && !Object.hasOwn(durum.sessiz ?? {}, `grup:${g.id}`) && h`<button type="button" class="yazi" data-eylem="sessize" data-anahtar="grup:${g.id}" data-ad="${g.ad}" aria-label="${g.ad}: hepsini sessize al">Hepsini sessize al</button>`}
+        <ul class="satirlar">${l.map(satir)}</ul>`, "", `grup-${g.id}`)}</section>`) : bos(["ieulearn", "webmail"], k === "ara" ? "Eşleşen mesaj yok." : KLASOR[k]?.[2] ?? "Bekleyen mesaj yok.")}${k === "hepsi" && sessizKutusu(satir, acik?.id)}</div>
     ${acik && h`<div class="ayrinti" data-kaydir="${adres()}">${mesajOku(acik, yol)}</div>`}</div>`;
 }
 // IEULearn mesajının listede yalnızca günü yazıyor.
@@ -1160,7 +1159,7 @@ function dersUstu(id) {
   const ilk = isler(id)[0], geciken = gecikenOdevler(id), y = devamsizlik(id), m = mesajlar({ ders: id }), yeni = m.filter(okunmadi).length, klasor = kayitlar(id)[0]?.klasor;
   const ic = (ikon, ad, alt) => h`${ikon}<span><strong>${ad}</strong>${alt && h`<small>${alt}</small>`}</span>`;
   return h`<div class="ders-ust"><section class="buyuk"><h2>Sıradaki teslim</h2>${ilk ? h`<p class="iri"><a href="${isAdresi(ilk)}">${ilk.ad}</a></p><p>${ilk.tur === "Test" && `${ilk.oge.etiket ?? "Test"}, `}${neZaman(ilk.t)}${ilk.t && `, ${kalan(ilk.t)}`}</p>` : bos(["ieulearn"], "Bekleyen teslim yok.")}${geciken.length > 0 && h`<p class="gecikmis"><strong>Gecikti:</strong> ${geciken.map((o, i) => h`${i > 0 && ", "}<a href="${isAdresi(isYap(o))}">${o.ad}</a>`)}</p>`}</section>
-    <nav aria-label="Bu dersin bölümleri"><a class="kart" href="#mesajlar/${id}">${ic(IKON.mesajlar, "Mesajlar", m.length ? h`${m.length} mesaj${yeni > 0 && h`, <b>${yeni} okunmadı</b>`}` : okunmus("ieulearn") || okunmus("webmail") ? "Bekleyen yok" : "Okunmadı")}</a>
+    <nav aria-label="Bu dersin bölümleri"><a class="kart" href="#mesajlar/${id}" data-odak="grup-${id}">${ic(IKON.mesajlar, "Mesajlar", m.length ? h`${m.length} mesaj${yeni > 0 && h`, <b>${yeni} okunmadı</b>`}` : okunmus("ieulearn") || okunmus("webmail") ? "Bekleyen yok" : "Okunmadı")}</a>
       <a class="kart${sinirda(y) ? " sinirda" : ""}" href="#devamsizlik">${ic(IKON.devamsizlik, "Devamsızlık", y.uyusmaz ? h`<span class="kirmizi">${kalanSaat(y)}</span>` : kalanSaat(y))}</a>
       ${UYGULAMA ? h`<a class="kart" href="#ders/${id}/kayitlar">${ic(OYNAT, "Panopto")}</a>` : dis(panoptoKlasoru(klasor), ic(OYNAT, "Panopto"), "kart")}</nav></div>`;
 }

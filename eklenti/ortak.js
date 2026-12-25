@@ -379,6 +379,8 @@ function ciz(geri = false) {
   else if (suAnki !== null) {
     const eski = geri && konumlar.get(yol);
     scrollTo(0, eski ? eski.y : 0);
+    // Mesajlar'a başka sayfadan gelince liste açık mesaja, yoksa gelinen dersin grubuna kayar.
+    if (!eski) { const satir = kok.querySelector("[data-mesaj] [aria-current]"); (satir ?? kok.querySelector("[data-hedef]"))?.scrollIntoView({ block: satir ? "center" : "start" }); }
     ((eski && izdeki(eski.odak)) || document.getElementById("okuma-baslik") || document.getElementById("baslik"))?.focus({ preventScroll: true });
   }
   if (odakIste) { const e = document.getElementById(odakIste); (e?.closest("details:not([open])")?.querySelector("summary") ?? e)?.focus(); odakIste = null; }

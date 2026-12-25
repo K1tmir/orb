@@ -320,7 +320,7 @@ main.ayarlar .sar { flex-wrap: wrap; } .sar > .govde { flex-basis: 10rem; } .tus
 }
 
 /* Sekme tuşuyla gelinen öğe alttaki çubukların arkasında kalmasın. */
-html { scroll-padding-bottom: 9rem; }
+html { scroll-padding-bottom: 9rem; } [data-hedef] { scroll-margin-top: 1rem; }
 
 /* ---------- Gerçek veriyle eklenenler ---------- */
 .metin p { white-space: pre-line; overflow-wrap: anywhere; } .metin a { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
