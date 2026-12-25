@@ -2,7 +2,8 @@ import groovy.json.JsonSlurper
 
 plugins { id "com.android.application" version "9.5.3" }
 
-def eklenti = file("../eklenti"), bildirge = new JsonSlurper().parse(new File(eklenti, "manifest.json"))
+// -Peklenti=../yayin/eklenti: herkese açık sürüm, senkronsuz (paketle.sh)
+def eklenti = file(providers.gradleProperty("eklenti").getOrElse("../eklenti")), bildirge = new JsonSlurper().parse(new File(eklenti, "manifest.json"))
 // İmza anahtarı ve şifresi projede durmaz: ~/.orb/imza.properties
 def imza = new Properties(), imzaDosyasi = new File(System.getProperty("user.home"), ".orb/imza.properties")
 if (imzaDosyasi.exists()) imzaDosyasi.withInputStream { imza.load(it) }
@@ -36,7 +37,7 @@ android {
   namespace = "io.github.k1tmir.orb"
   compileSdk = 36
   buildToolsVersion = "36.0.0"
-  defaultConfig { applicationId = "io.github.k1tmir.orb"; minSdk = 30; targetSdk = 36; versionCode = 11; versionName = bildirge.version }
+  defaultConfig { applicationId = "io.github.k1tmir.orb"; minSdk = 30; targetSdk = 36; versionCode = 12; versionName = bildirge.version }
   signingConfigs { if (imza.dosya) orb { storeFile = file(imza.dosya); storePassword = imza.sifre; keyAlias = "orb"; keyPassword = imza.sifre } }
   // İkisi de aynı anahtarla imzalanır: denemenin üstüne asıl sürüm kurulabilir, Google girişi ikisinde de çalışır.
   buildTypes { all { if (imza.dosya) signingConfig = signingConfigs.orb } }

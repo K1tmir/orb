@@ -7,7 +7,7 @@
 
 Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. IEULearn, OBS, öğrenci webmail'i, Panopto ve sınav sitesindeki bilgilerini tek sayfada gösterir: ders programı, ödevler, sınavlar, mesajlar, notlar, devamsızlık ve transkript.
 
-Bu depoda olup yayımlanan sürümde (0.4.0) henüz olmayanlar: Android uygulaması ve kendi Google Drive'ınla cihazlar arası senkron.
+Android uygulaması da var, yeni çıktı ve şimdiye kadar tek bir telefonda denendi. Bu depoda olup yayımlanan sürümde (0.4.0) henüz olmayan: kendi Google Drive'ınla cihazlar arası senkron. Safari ve App Store planlanıyor.
 
 **Orb resmî değildir.** Bir öğrenci projesidir, üniversiteyle bağlantısı yoktur. Notlarda, tarihlerde ve devamsızlıkta geçerli olan her zaman okulun kendi sistemidir.
 
@@ -16,7 +16,7 @@ Bu depoda olup yayımlanan sürümde (0.4.0) henüz olmayanlar: Android uygulama
 ## Kurmadan önce bil
 
 - **Önce deneyebilirsin.** Kurulum sayfasındaki "Örnekle gez" okul hesabı istemez, Orb'u uydurma derslerle gösterir. Hiçbir şey saklamaz, okula istek göndermez.
-- **Şifreni istemez.** Okulun sitelerine her zamanki gibi kendin girersin, Orb o açık oturumla okur.
+- **Şifreni istemez.** Okulun sitelerine her zamanki gibi kendin girersin, Orb o açık oturumla okur. Yalnızca Android uygulaması, istersen girişini o telefonda şifreli saklar.
 - **Senkronu açmazsan verin tarayıcında kalır.** Açarsan kendi Google Drive'ındaki gizli bir klasöre de yazılır. Hesap ya da kullanım takibi yok. Orb'un sayfası GitHub Pages'te duran, içinde veri olmayan bir sayfadır, içini tarayıcındaki eklenti doldurur: GitHub sayfayı açtığını görür, bilgilerini görmez. Okunanlar tarayıcının eklenti deposunda şifrelenmeden durur: bilgisayarını kullanan başkası da görebilir.
 - **IEULearn'deki bütün duyurular okunmuş görünür.** Bir duyurunun tam metnini almak onu orada okundu yapıyor. Neyi okumadığını Orb kendisi tutar.
 - **İki öğrenci numaran varsa** (çift ana dal), Orb öteki programını okumak için OBS'de ve IEULearn'de açık numarayı kısa süreliğine değiştirir, sonra geri alır.
@@ -35,16 +35,23 @@ Adımlar [Orb'un sayfasında](https://k1tmir.github.io/orb/) da var.
 
 [Chrome Web Mağazası'ndan ekle](https://chromewebstore.google.com/detail/orb/boinfjdmdmemfpoiajolehebpkffidfi). Edge önce başka mağazalardan gelen eklentilere izin vermeni isteyebilir.
 
-**Waterfox**
+**Android (11 ve üstü)**
+
+1. [orb.apk](https://github.com/K1tmir/orb/releases/latest/download/orb.apk) dosyasını telefonda indir ve aç.
+2. Telefon sorarsa bu kaynaktan yüklemeye izin ver.
+
+**Firefox ve Waterfox**
+
+İkisi de aynı dosyayı kullanır. Waterfox'ta kalıcı kurulur:
 
 1. [orb.xpi](https://github.com/K1tmir/orb/releases/latest/download/orb.xpi) dosyasını indir.
 2. `about:addons` sayfasında dişli simgesine bas, "Dosyadan eklenti kur" de ve dosyayı seç.
 
-**Firefox (140 ve üstü)** Orb imzalı olmadığı için şimdilik yalnızca geçici kurulur, tarayıcı kapanınca kalkar: `about:debugging#/runtime/this-firefox` sayfasında "Geçici eklenti yükle" de ve `orb.xpi` dosyasını seç.
+Firefox'ta (140 ve üstü) Orb, Mozilla onaylayana kadar yalnızca geçici kurulur, tarayıcı kapanınca kalkar: `about:debugging#/runtime/this-firefox` sayfasında "Geçici eklenti yükle" de ve `orb.xpi` dosyasını seç.
 
 Kurulunca Orb kendiliğinden açılır ve sırayla neye giriş yapacağını söyler. Sonra araç çubuğundaki Orb simgesiyle açarsın, tarayıcı izin sorarsa onayla.
 
-**Güncelleme** Chrome Web Mağazası'ndan kurduysan kendiliğinden gelir. Waterfox'ta gelmez: yeni `orb.xpi` dosyasını eskisinin üstüne kur, sonra bir kez Orb simgesine bas ve izin sorarsa onayla. Kayıtların kalır.
+**Güncelleme** Chrome Web Mağazası'ndan kurduysan kendiliğinden gelir. Android'de yeni `orb.apk` dosyasını eskisinin üstüne kur. Waterfox'ta da elle: yeni `orb.xpi` dosyasını eskisinin üstüne kur, sonra bir kez Orb simgesine bas ve izin sorarsa onayla. Kayıtların kalır.
 
 **Chrome'a daha önce klasörden kurduysan** mağazadaki ayrı bir eklenti sayılır, kayıtların ona kendiliğinden geçmez. Önce Ayarlar'dan yedek al, eski Orb'u kaldır, mağazadakini kur, yedeği geri yükle.
 
@@ -66,7 +73,7 @@ Orb Chromium, Firefox ve Waterfox'ta uydurma bir okulla denendi. Chrome ve Edge 
 | `eklenti/dersler.js` | Okulun herkese açık AKTS kataloğundan ders adları ve derslerin simgeleri. |
 | `logo/` | Logo dosyaları ve kullanım kılavuzu. |
 
-Derleme adımı ve bağımlılık yok, dosyalar olduğu gibi çalışır. `sh paketle.sh yayin` indirilen iki dosyayı `yayin/` klasöründe yapar, senkron içlerinde kapalıdır. `sh paketle.sh` aynısını senkronla yapar. Projeyi çatallarsan sayfanın adresini `eklenti/arkaplan.js`, `eklenti/manifest.json` ve `test/sahte.mjs` içinde değiştir.
+Derleme adımı ve bağımlılık yok, dosyalar olduğu gibi çalışır. `sh paketle.sh yayin` eklentinin indirilen iki dosyasını `yayin/` klasöründe yapar, senkron içlerinde kapalıdır. Android uygulamasını aynı içerikle derlemek için `android/` içinde `gradle -Peklenti=../yayin/eklenti assembleRelease`. `sh paketle.sh` aynısını senkronla yapar. Projeyi çatallarsan sayfanın adresini `eklenti/arkaplan.js`, `eklenti/manifest.json` ve `test/sahte.mjs` içinde değiştir.
 
 ## Testler
 
