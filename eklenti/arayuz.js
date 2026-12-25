@@ -549,9 +549,9 @@ function yerleriDoldur(g, { kendi = {}, gizli = {} }, gizliler) {
   // Not yazılmış satır adet azalsa da kalır, yazılan kaybolmasın.
   const bos = numaralar.filter((n) => !notlu.includes(n)).slice(0, Math.max(0, (g.adet ?? 0) - g.ogeler.length - notlu.length));
   // Satırın adı listedekilerden: "Lab raporu 3" varsa öncekiler de "Lab raporu".
-  const kokler = new Set([...g.ogeler, ...gizliler].map((o) => o.ad.match(/^([^:\d]*?)\s*\d/)?.[1]).filter(Boolean)), ad = g.key.startsWith("t:") && kokler.size === 1 ? [...kokler][0] : GRUP_TURU[g.key]?.[1] ?? (g.ad || "Adsız"), tam = g.ogeler.find((o) => o.tam > 0)?.tam ?? 100;
+  const kokler = new Set([...g.ogeler, ...gizliler].map((o) => o.ad.match(/^([^:\d]*?)\s*\d/)?.[1]).filter(Boolean)), ad = g.key.startsWith("t:") && kokler.size === 1 ? [...kokler][0] : GRUP_TURU[g.key]?.[1] ?? (g.ad || "Adsız"), eskiTam = g.ogeler.find((o) => o.tam > 0)?.tam ?? 100; // eskiden not tam puansız saklanıyordu, ekranda gruptaki yazıyordu
   g.silinen = [...gizliler.map((o) => ({ key: o.key, ad: o.ad.split(":")[0] })), ...silinenNo.map((n) => ({ key: yerAnahtari(g, n), ad: `${ad} ${n}` }))];
-  g.ogeler = [...g.ogeler, ...[...notlu, ...bos].map((n) => ({ key: yerAnahtari(g, n), ad: g.adet === 1 && !g.key.startsWith("t:") ? ad : `${ad} ${n}`, puan: null, tam, yer: true, sira: n }))].sort((a, b) => { const x = a.sira ?? siraNo(a), y = b.sira ?? siraNo(b); return x === y ? 0 : x - y; });
+  g.ogeler = [...g.ogeler, ...[...notlu, ...bos].map((n) => ({ key: yerAnahtari(g, n), ad: g.adet === 1 && !g.key.startsWith("t:") ? ad : `${ad} ${n}`, puan: null, tam: notlu.includes(n) ? eskiTam : 100, yer: true, sira: n }))].sort((a, b) => { const x = a.sira ?? siraNo(a), y = b.sira ?? siraNo(b); return x === y ? 0 : x - y; });
 }
 
 const ayniSinav = (a, b) => sade(a) === sade(b);
@@ -575,7 +575,7 @@ function notGruplari(id) {
   const learnGrup = new Map(); for (const x of okunmus("ieulearn") ? AGIRLIK_LEARN[id] ?? [] : []) { const g = notGrubu(x.ad), key = g === "t:Diğer" ? `a:${x.ad}` : g, once = learnGrup.get(key); learnGrup.set(key, { oran: (once?.oran ?? 0) + x.oran, adet: (once?.adet ?? 0) + (x.adet ?? 1) }); }
   const sinavAgirligi = (s) => { const x = learnGrup.get(turu(s)), l = satirlari(turu(s)); return !x || (l.length !== x.adet && !(obsTam && l.length === 1)) ? null : l.length === 1 ? x.oran : l.every((y) => y.oran == null) ? x.oran / x.adet : null; };
   for (const [key, x] of learnGrup) { const l = satirlari(key); if (obsTam || l.length > 1 || l.some((s) => k.gizli?.[`s:${s.ad}`]) || (l.length === 1 && (x.adet < 2 || !Object.values(SATIR_GRUBU).includes(key)))) x.kurulmaz = true; }
-  const learnHepsi = (okunmus("ieulearn") ? NOTLAR_LEARN.filter(dersin(id)) : []).map((n) => ({ key: `l:${n.id}`, ad: n.oge, puan: n.puan, tam: n.tam, tamsiz: n.puan != null && n.tam == null, grup: n.grup, sinav: n.sinav })); // tamsiz: kaç üzerinden olduğu yazmıyor, öğrenci yazabilir
+  const learnHepsi = (okunmus("ieulearn") ? NOTLAR_LEARN.filter(dersin(id)) : []).map((n) => ({ key: `l:${n.id}`, ad: n.oge, puan: n.puan, tam: n.tam || null, tamsiz: n.puan != null && !n.tam, grup: n.grup, sinav: n.sinav })); // tamsiz: kaç üzerinden olduğu yazmıyor, öğrenci yazabilir
   // Sınavın notu iki sistemde de olabilir: IEULearn'deki aynı adlı not sınavın içine girer, ayrıca kısa sınav sayılmaz. Öğrenci başka gruba taşıdıysa orada kalır.
   const sira = (ad) => (/^ara sınav/i.test(ad) ? -1 : /^(final|bütünleme)/i.test(ad) ? 1 : 0); // tarihi açıklanmayanlar da sırasında dursun
   const sinavlari = obsSinavlari(id).toSorted((a, b) => sira(a.ad) - sira(b.ad) || sirala("tarih")(a, b)).filter((s) => !k.gizli?.[`s:${s.ad}`]), sinavNotu = (s) => learnHepsi.find((o) => !k.gizli?.[o.key] && !k.yer?.[o.key] && ayniSinav(o.sinav ?? o.ad.split(":")[0].trim(), s.ad)); // sinav: kur.js türünden ve numarasından tanıdıysa
@@ -605,14 +605,16 @@ function notGruplari(id) {
   let no = 0, sira2 = 0;
   for (const g of gruplar) for (const o of g.ogeler) {
     o.no = no++; const sinav = g.sinav || o.obs; o.yuzde = g.farkli && g.adet > 1 && !o.obs ? k.yuzde?.[o.key] ?? null : null; o.pay = o.yuzde == null ? null : (o.yuzde * (g.agirlik ?? 0)) / 100; o.bekliyor = !o.ek && o.puan == null && o.learn?.puan == null;
-    const y = o.ek ? null : k.kendi?.[o.key] ?? k.kendi?.[g.sinav ? `b:a:${g.ad}:1` : yerAnahtari(g, siraNo(o))], yTam = y?.tam ?? o.tam;
+    const y = o.ek ? null : k.kendi?.[o.key] ?? k.kendi?.[g.sinav ? `b:a:${g.ad}:1` : yerAnahtari(g, siraNo(o))];
+    if (o.tam == null && y?.tam == null) { o.tam = 100; o.varsayim = true; } // kaç üzerinden olduğunu ne okul ne öğrenci yazmış
+    const yTam = y?.tam ?? o.tam;
     if (!o.bekliyor && !o.ek) {
       const l = [["kendi", y?.puan, yTam], ["ieulearn", sinav ? o.learn?.puan : o.puan, (sinav ? o.learn?.tam : o.tam) ?? y?.tam], ["obs", sinav ? o.puan : null, o.tam]].filter(([, puan, tam]) => puan != null && tam > 0), koy = ([, puan, tam]) => { o.puan = puan; o.tam = tam; };
       if (l.some(([, puan, tam]) => Math.abs(puan / tam - l[0][1] / l[0][2]) > 1e-9)) {
         o.uyusmaz = uyusmazlik(k.secim, `not:${o.key}`, "notu", l.map(([x, puan, tam]) => [x, `${sayi(puan)} / ${sayi(tam)}`]));
         if (o.uyusmaz.secim) koy(l.find(([x]) => x === o.uyusmaz.secim)); else { o.puan = null; o.secilmedi = true; }
       } else if ((o.puan == null || o.tam == null) && l.length) koy(l.at(-1)); // sınav notu yalnızca IEULearn'de ya da kaç üzerinden olduğunu öğrenci yazdı
-      else if (o.puan == null && o.learn) koy(["ieulearn", o.learn.puan, null]);
+      else if (o.puan == null && o.learn) { koy(["ieulearn", o.learn.puan, 100]); o.varsayim = true; }
     }
     if (o.bekliyor) { if (o.yer) o.ad = k.adlar?.[o.key] || o.ad; o.tam = y?.tam ?? o.tam; o.puan = y?.puan ?? null; }
     const kisa = !o.ek && o.ad.match(/^([^:]*\d):\s/)?.[1]; // "Ödev 3: Yığın ve kuyruk" yerine "Ödev 3", tamamı not açılınca
@@ -658,13 +660,16 @@ function hedefSozu(c) {
   return h`${tek ? adlar : "Kalanlarda ortalama"}: en az <strong>${x}</strong>`;
 }
 const SECILMEDI = "Önce seç", secilmedi = (g) => g.uyusmazlar.some((u) => !u.secim), HESAPSIZ = "Hesap için önce uyuşmayanı seç.";
-const notNo = (o) => (o.secilmedi ? "seçim bekliyor" : o.puan == null ? "Girilmedi" : `${sayi(o.puan)}${o.tam == null ? ", kaç üzerinden olduğu yazmıyor" : ` / ${sayi(o.tam)}`}`);
+const notNo = (o) => (o.secilmedi ? "seçim bekliyor" : o.puan == null ? "Girilmedi" : `${sayi(o.puan)} / ${sayi(o.tam)}`);
+const varsayildi = (o) => o.varsayim && o.puan != null, VARSAYIM = "100 üzerinden mi?";
+// d: okurken düğme, tam puanın kutusunu açar. Düzenlerken satırın kendisi düğme.
+const tamSor = (o, g, d) => varsayildi(o) && (d ? h`<button type="button" class="etiket eksik" id="varsayim-${d.id}-o${o.no}" data-eylem="not-tam" data-ders="${d.id}" data-g="${g.key}" data-o="${o.key}" aria-label="${o.kisa}: ${VARSAYIM} Düzelt">${VARSAYIM}</button>` : h`<span class="etiket eksik">${VARSAYIM}</span>`);
 const grupAlt = (g) => (g.uyusmaz && !g.uyusmaz.secim ? "Ağırlık seçilmedi" : g.disarida ? "OBS’deki ağırlıklara girmiyor, hesaba katılmadı" : g.agirlik == null ? "Ağırlık girilmedi" : g.agirliksiz ? `%${sayi(g.agirlik)}, yalnızca OBS’deki satırın ağırlığı, ötekiler ${kucuk(AGIRLIKSIZ(g))}` : g.adet == null ? `%${sayi(g.agirlik)}, kaç tane olduğu girilmedi` : `%${sayi(g.agirlik)}, ${g.sinav ? (g.notlu ? notNo(g.ogeler[0]) : "notlanmadı") : g.n > 1 ? `notlanan ${g.notlu}/${g.n}` : g.notlu ? "notlandı" : "notlanmadı"}${g.enIyi ? `, en iyi ${g.enIyi} sayılıyor` : ""}${g.adetTahmin ? ", adet tahmini" : ""}${g.paysiz ? ", payların bir kısmı girilmedi" : ""}`);
 const AGIRLIKSIZ = (g) => (g.obsTam ? "Hesaba girmiyor" : "Ağırlık yok"); // OBS'deki ağırlıklar 100 ediyorsa ötekilere yer kalmıyor
 const pay = (al, deger) => h`<strong>${puanYaz(al)}</strong> / ${puanYaz(deger)}<span class="gizli"> puan</span>`;
-const grupPuan = (g) => (secilmedi(g) ? SECILMEDI : g.hazir && g.notlu ? pay(g.toplam(0), g.notlanan) : !g.hazir ? "" : `Bekliyor / ${puanYaz(g.agirlik)}`);
-const ogePuan = (g, o) => (o.secilmedi ? SECILMEDI : g.agirliksiz && o !== g.sabit ? AGIRLIKSIZ(g) : o.oran == null ? (g.hazir ? `Bekliyor / ${puanYaz(o.deger)}` : "Bekliyor") : o.sayilmaz ? "Sayılmıyor" : g.hazir ? pay(o.oran * o.deger, o.deger) : "");
-const grupEtiket = (g) => h`${g.uyusmaz && !g.uyusmaz.secim ? "" : g.disarida ? h`<span class="etiket">Hesaba girmiyor</span>` : g.agirlik == null ? h`<span class="etiket eksik">Ağırlık yok</span>` : h`<span class="etiket">%${sayi(g.agirlik)}</span>`}${g.agirliksiz ? !g.obsTam && h`<span class="etiket eksik">Ağırlık eksik</span>` : g.adet == null ? g.agirlik != null && h`<span class="etiket eksik">Adet yok</span>` : g.sinav ? g.notlu > 0 && h`<small>${notNo(g.ogeler[0])}</small>` : g.paysiz ? h`<span class="etiket eksik">Pay eksik</span>` : g.adetTahmin ? g.agirlik != null && h`<span class="etiket eksik">${g.n} tane mi?</span>` : g.n > 1 && h`<small><span class="gizli">notlanan </span>${g.notlu}/${g.n}</small>`}`;
+const grupPuan = (g) => (secilmedi(g) ? SECILMEDI : g.hazir && g.notlu ? pay(g.toplam(0), g.notlanan) : !g.hazir ? "" : `${puanYaz(g.agirlik)} puan bekliyor`);
+const ogePuan = (g, o) => (o.secilmedi ? SECILMEDI : g.agirliksiz && o !== g.sabit ? AGIRLIKSIZ(g) : o.oran == null ? (g.hazir ? `${puanYaz(o.deger)} puan bekliyor` : "Bekliyor") : o.sayilmaz ? "Sayılmıyor" : g.hazir ? pay(o.oran * o.deger, o.deger) : "");
+const grupEtiket = (g, d) => h`${g.uyusmaz && !g.uyusmaz.secim ? "" : g.disarida ? h`<span class="etiket">Hesaba girmiyor</span>` : g.agirlik == null ? h`<span class="etiket eksik">Ağırlık yok</span>` : h`<span class="etiket">%${sayi(g.agirlik)}</span>`}${g.agirliksiz ? !g.obsTam && h`<span class="etiket eksik">Ağırlık eksik</span>` : g.adet == null ? g.agirlik != null && h`<span class="etiket eksik">Adet yok</span>` : g.sinav ? g.notlu > 0 && h`<small>${notNo(g.ogeler[0])}</small>${tamSor(g.ogeler[0], g, d)}` : g.paysiz ? h`<span class="etiket eksik">Pay eksik</span>` : g.adetTahmin ? g.agirlik != null && h`<span class="etiket eksik">${g.n} tane mi?</span>` : g.n > 1 && h`<small><span class="gizli">notlanan </span>${g.notlu}/${g.n}</small>`}`;
 const obsAgirligi = (o) => o.sabit != null && h`<small>OBS’de %${sayi(o.sabit)}</small>`;
 const OK = svg('<path d="m9.500 6 6 6-6 6"/>');
 function toplamSozu(c, duzen) {
@@ -681,8 +686,8 @@ function dersNotlari(d, ad) { // ad: dersin kendi sayfasında başlık dersin ad
   const satirlar = [c.ham.length > 0 && ["OBS notu, hesaba katılmadı", c.ham.join(", ")], obs?.ort != null && ["OBS ortalaması", sayi(obs.ort, 2)], obs?.harf && ["Harf notu", obs.harf]].filter(Boolean);
   return h`<section class="kart notu${kapali ? " kapali" : ""}" data-ders="${d.id}" data-not-kart="${d.id}"><header>${!ad && rozet(d.id)}<h2>${ad ?? d.kisa}</h2><span data-cikti="geri">${notGeri?.id === d.id && h`<button type="button" class="yazi" id="not-geri" data-eylem="not-geri">Geri al</button>`}</span><button type="button" class="yazi" id="not-ac-${d.id}" data-eylem="not-duzenle" data-ders="${d.id}" aria-expanded="${String(duzen)}" aria-label="${d.kisa}: ${duzen ? "düzenlemeyi bitir" : "ağırlıkları ve notları düzenle"}">${duzen ? "Tamam" : "Düzenle"}</button>${katlanir && h`<button type="button" class="not-ac-kapa" id="not-goster-${d.id}" data-eylem="not-goster" data-id="${d.id}" aria-expanded="${String(!kapali)}" aria-label="${d.kisa}: notlar">${OK}</button>`}</header>
     <div data-cikti="ozet">${gruplar.some(secilmedi) ? h`<p class="kirmizi"><strong>${HESAPSIZ}</strong></p>` : c.W > 0 && h`<p class="toplam-puan"><strong>${puanYaz(c.kazanilan)}</strong> puan</p><span class="cubuk paylar" aria-hidden="true"><i style="width:${Math.min(100, c.kazanilan)}%"></i><i class="kayip" style="width:${Math.min(100, c.kayip)}%"></i></span><p class="soluk">${puanYaz(c.kayip)} kayıp, ${puanYaz(c.kalan)} bekliyor</p>`}</div>
-    ${gruplar.length ? h`<ul class="gruplar">${gruplar.map((g, i) => (duzen ? grupDuzenle(d, g, i, gruplar) : h`<li><div class="grup-bas"><strong>${g.ad || "Adsız"}</strong>${grupEtiket(g)}<span class="puan">${grupPuan(g)}</span></div>${notUyusmaz(d, g)}
-      ${!g.sinav && g.ogeler.length > 0 && !(g.n === 1 && g.ogeler[0].yer && g.ogeler[0].puan == null) && h`<ul>${g.ogeler.map((o) => h`<li><span>${o.kisa}</span>${obsAgirligi(o)}${g.farkli && g.hazir && h`<small class="yuzde">%${puanYaz((100 * o.deger) / (g.agirlik || 1))}</small>`}${o.puan != null && h`<small>${notNo(o)}</small>`}<span class="puan">${ogePuan(g, o)}</span></li>`)}</ul>`}</li>`))}</ul>` : !duzen && bos(["ieulearn", "obs"], "Not girilmemiş.")}
+    ${gruplar.length ? h`<ul class="gruplar">${gruplar.map((g, i) => (duzen ? grupDuzenle(d, g, i, gruplar) : h`<li><div class="grup-bas"><strong>${g.ad || "Adsız"}</strong>${grupEtiket(g, d)}<span class="puan">${grupPuan(g)}</span></div>${notUyusmaz(d, g)}
+      ${!g.sinav && g.ogeler.length > 0 && !(g.n === 1 && g.ogeler[0].yer && g.ogeler[0].puan == null) && h`<ul>${g.ogeler.map((o) => h`<li><span>${o.kisa}</span>${obsAgirligi(o)}${g.farkli && g.hazir && h`<small class="yuzde">%${puanYaz((100 * o.deger) / (g.agirlik || 1))}</small>`}${o.puan != null && h`<small>${notNo(o)}</small>${tamSor(o, g, d)}`}<span class="puan">${ogePuan(g, o)}</span></li>`)}</ul>`}</li>`))}</ul>` : !duzen && bos(["ieulearn", "obs"], "Not girilmemiş.")}
     ${satirlar.length > 0 && h`<dl class="bilgi">${satirlar.map(([a, b]) => h`<div><dt>${a}</dt><dd>${b}</dd></div>`)}</dl>`}
     <p class="agirlik-toplam" data-cikti="eksik">${gruplar.length > 0 && !gruplar.some(secilmedi) && toplamSozu(c, duzen)}</p>
     ${duzen ? h`<div class="not-ekle">${Object.entries(GRUP_TURU).map(([key, [cogul, tek]], x) => key !== "t:Diğer" && !gruplar.some((g) => g.key === key || g.ad === cogul) && !k.gizli?.[`s:${cogul}`] && h`<button type="button" id="grup-ekle-${x}" data-eylem="not-grup-ekle" data-ders="${d.id}" data-g="${key}">+ ${tek}</button>`)}${Object.keys(k.gizli ?? {}).filter((key) => /^[sta]:/.test(key) && (!GRUP_TURU[key] || key === "t:Diğer")).map((key, x) => h`<button type="button" id="grup-geri-${x}" data-eylem="not-grup-ekle" data-ders="${d.id}" data-g="${key}">+ ${GRUP_TURU[key]?.[0] ?? key.slice(2)}</button>`)}<button type="button" id="grup-ekle-yeni" data-eylem="not-grup-ekle" data-ders="${d.id}">+ Başka</button>${Object.keys(k).length > 0 && h`<button type="button" class="yazi" id="not-sifirla" data-eylem="not-sifirla" data-ders="${d.id}" aria-label="${d.kisa}: yazdıklarımın hepsini sil">Sıfırla</button>`}</div>` : gruplar.length > 0 && !c.eksik.length && hedefKutusu(d, c)}</section>`;
@@ -697,10 +702,10 @@ function hedefKutusu(d, c) {
 function grupDuzenle(d, g, i, gruplar) {
   const id = `${d.id}-${i}`, ad = g.ad || "Adsız", ozel = /^g\d+$/.test(g.key), acik = notGrup === g.key, veri = h`data-ders="${d.id}" data-g="${g.key}"`;
   const satir = (etiket, icerik, ek) => h`<div class="ayar-satiri" ${ek}><span>${etiket}</span><span>${icerik}</span></div>`;
-  const notAlani = (o) => { const oid = `${d.id}-o${o.no}`, x = h`${veri} data-o="${o.key}"`; return satir("Not", h`<input type="number" min="0" max="1000" step="any" inputmode="decimal" id="puan-${oid}" data-nt="puan" ${x} value="${o.puan ?? ""}" aria-label="${o.kisa}: aldığın not"> / <input type="number" min="0.01" max="1000" step="any" inputmode="decimal" id="tam-${oid}" data-nt="tam" ${x} value="${o.tam ?? ""}" aria-label="${o.kisa}: en yüksek not">`); };
+  const notAlani = (o) => { const oid = `${d.id}-o${o.no}`, x = h`${veri} data-o="${o.key}"`; return satir("Not", h`<input type="number" min="0" max="1000" step="any" inputmode="decimal" id="puan-${oid}" data-nt="puan" ${x} value="${o.puan ?? ""}" aria-label="${o.kisa}: aldığın not"> / <input type="number" min="0.01" max="1000" step="any" inputmode="decimal" id="tam-${oid}" data-nt="tam" ${x} value="${o.tam ?? 100}" aria-label="${o.kisa}: en yüksek not">`); };
   const oge = (o) => {
     const oid = `${d.id}-o${o.no}`, x = h`${veri} data-o="${o.key}"`, ac = notOge === o.key;
-    return h`<li class="${ac ? "acik" : ""}${g.farkli ? " farkli" : ""}"><button type="button" class="oge-bas" id="oge-${oid}" data-eylem="not-oge" ${x} aria-expanded="${String(ac)}"><span data-cikti="oad-${o.no}">${o.kisa}</span>${obsAgirligi(o)}<small data-cikti="onot-${o.no}">${o.puan != null && !g.farkli && notNo(o)}</small><span class="puan" data-cikti="oge-${o.no}">${ogePuan(g, o)}</span>${OK}</button>${g.farkli && !o.obs && h`<label class="pay"><input type="number" min="0" max="100" step="any" inputmode="decimal" id="yuzde-${oid}" data-nt="yuzde" ${x} value="${o.yuzde ?? ""}" aria-label="${o.kisa}: ${ad} içindeki payı, yüzde"> %</label>`}
+    return h`<li class="${ac ? "acik" : ""}${g.farkli ? " farkli" : ""}"><button type="button" class="oge-bas" id="oge-${oid}" data-eylem="not-oge" ${x} aria-expanded="${String(ac)}"><span data-cikti="oad-${o.no}">${o.kisa}</span>${obsAgirligi(o)}<span class="etiketler" data-cikti="onot-${o.no}">${o.puan != null && !g.farkli && h`<small>${notNo(o)}</small>`}${tamSor(o)}</span><span class="puan" data-cikti="oge-${o.no}">${ogePuan(g, o)}</span>${OK}</button>${g.farkli && !o.obs && h`<label class="pay"><input type="number" min="0" max="100" step="any" inputmode="decimal" id="yuzde-${oid}" data-nt="yuzde" ${x} value="${o.yuzde ?? ""}" aria-label="${o.kisa}: ${ad} içindeki payı, yüzde"> %</label>`}
       ${ac && h`<div class="ayarlar-ic">${o.ek ? satir("Adı", h`<input class="ad" id="ead-${oid}" data-nt="ead" ${x} maxlength="60" value="${o.ad}" aria-label="Notun adı">`) : o.kisa !== o.ad && h`<p class="soluk">${o.ad}</p>`}${o.yer && !g.key.startsWith("t:") && satir("Adı", h`<input class="ad" id="yad-${oid}" data-nt="yad" ${x} maxlength="60" value="${notKaydi(d.id).adlar?.[o.key] ?? ""}" placeholder="${o.ad}" aria-label="${o.kisa}: adı">`)}${(o.ek || o.bekliyor || o.tamsiz || o.learn?.tamsiz) && notAlani(o)}
         ${!o.yer && !o.obs && satir("Grubu", h`<select id="yer-${oid}" data-nt="yer" ${x} aria-label="${o.kisa}: grubu">${gruplar.map((y) => !y.sinav && h`<option value="${y.key}" ${y === g && h`selected`}>${y.ad || "Adsız"}</option>`)}</select>`)}
         ${h`<button type="button" class="yazi sil" id="not-sil-${oid}" data-eylem="not-sil" ${x} aria-label="${o.kisa}: notu sil">Notu sil</button>`}</div>`}</li>`;
@@ -733,15 +738,16 @@ const NOT_ALANI = {
 document.addEventListener("input", ({ target: e }) => {
   const { nt, ders } = e.dataset;
   if (!nt || nt === "yer" || e.validity.badInput) return;
-  notYaz(ders, (k) => NOT_ALANI[nt](k, alanDegeri(e), e.dataset)); notTazele(ders);
+  notYaz(ders, (k) => { NOT_ALANI[nt](k, alanDegeri(e) ?? (nt === "tam" && e.dataset.o.startsWith("b:") ? 100 : null), e.dataset); if (nt === "puan" && e.value !== "") NOT_ALANI.tam(k, alanDegeri(document.getElementById(e.id.replace("puan-", "tam-"))), e.dataset); }); notTazele(ders); // not, yanında görünen tam puanla saklanır
 });
 document.addEventListener("change", ({ target: e }) => {
   const { nt, ders, o } = e.dataset;
-  if (nt && nt !== "yer" && e.type === "number" && !e.validity.badInput) e.value = alanDegeri(e) ?? ""; // 150 yazıldıysa saklanan 100'ü göster
+  if (nt && nt !== "yer" && e.type === "number" && !e.validity.badInput) e.value = alanDegeri(e) ?? (nt === "tam" ? notGruplari(ders).gruplar.flatMap((g) => g.ogeler).find((x) => x.key === o).tam ?? 100 : ""); // 150 yazıldıysa saklanan 100'ü, tam puan silindiyse sayılanı göster
   if (nt !== "yer") return;
   notYaz(ders, (k) => { const x = k.ek?.find((y) => y.id === o); if (x) x.grup = e.value; else (k.yer ??= {})[o] = e.value; (k.grup ??= {})[e.value] ??= {}; delete k.yuzde?.[o]; }); notGrup = e.value;
   const no = notGruplari(ders).gruplar.flatMap((g) => g.ogeler).find((x) => x.key === o).no; odakIste = `yer-${ders}-o${no}`; ciz();
 });
+document.addEventListener("focusin", ({ target: e }) => { if (e.dataset.nt === "tam") e.select(); }); // hazır gelen 100, yazınca değişsin
 document.addEventListener("toggle", ({ target: e }) => { const id = e.dataset?.tahmin; if (id) tahminAcik[e.open ? "add" : "delete"](id); }, true);
 const siradakiNo = (l) => 1 + Math.max(0, ...l.map((x) => +x.slice(1)));
 // Okuldan gelen silinmez, gizlenir: yazılanlar kalır, "+" düğmesiyle geri gelir. Öğrencinin kendi grubu gerçekten silinir.
@@ -760,7 +766,8 @@ Object.assign(EYLEMLER, {
   "not-goster"({ id }) { if (!notGosterilen.delete(id)) notGosterilen.add(id); ciz(); },
   "not-duzenle"({ ders }) { notGosterilen.add(ders); notAcik = notAcik === ders ? null : ders; notGeri = notOge = null; notGrup = notAcik && (notGruplari(ders).gruplar.find((g) => !g.hazir || (g.agirliksiz && !g.obsTam))?.key ?? null); ciz(); },
   "not-grup"({ g }) { notGrup = notGrup === g ? null : g; notOge = null; ciz(); },
-  "not-oge"({ o }, dugme) { notOge = notOge === o ? null : o; if (notOge) odakIste = dugme.id.replace("oge-", "puan-"); ciz(); },
+  "not-oge"({ o }, dugme) { notOge = notOge === o ? null : o; if (notOge) odakIste = dugme.id.replace("oge-", dugme.querySelector(".etiket.eksik") ? "tam-" : "puan-"); ciz(); },
+  "not-tam"({ ders, g, o }, dugme) { notAcik = ders; notGeri = null; notGrup = g; notOge = o; notGosterilen.add(ders); odakIste = dugme.id.replace("varsayim-", "tam-"); ciz(); },
   "not-grup-ekle"({ ders, g }) {
     let key = g; notYaz(ders, (k) => { if (k.gizli?.[g]) { const y = k.grup?.[k.gizli[g]]; if (y?.adet != null) y.adet++; delete k.gizli[g]; return; } k.grup ??= {}; key ??= `g${siradakiNo(Object.keys(k.grup).filter((x) => /^g\d+$/.test(x)))}`; k.grup[key] = g?.startsWith("t:") ? {} : g ? { adet: 1 } : { ad: "", adet: 1 }; }); notGrup = key; notOge = null;
     odakIste = `${g ? "agirlik" : "ad"}-${ders}-${notGruplari(ders).gruplar.findIndex((x) => x.key === key)}`; ciz();
@@ -780,13 +787,14 @@ Object.assign(EYLEMLER, {
   "not-sec"({ ders, u, sec }) { const x = notGruplari(ders).gruplar.flatMap((g) => g.uyusmazlar).find((y) => y.key === u); notYaz(ders, (k) => { k.secim ??= {}; if (sec) k.secim[u] = { sec, imza: x.imza }; else delete k.secim[u]; }); uyusmazOdak(x, sec); ciz(); },
   "not-geri"() { const { id, eski } = notGeri; notYaz(id, (k) => { for (const x of Object.keys(k)) delete k[x]; Object.assign(k, eski); }); odakIste = `not-ac-${id}`; ciz(); },
 });
+const varsayimMetni = (o) => (varsayildi(o) ? " | kaç üzerinden olduğu yazmıyor, 100 sayıldı" : "");
 // Düz metne: hesaplanan puanlar. Resmî not değil, ağırlıkların bir kısmını öğrenci yazıyor.
 const puanMetni = (ders) => dersler().filter((d) => !ders || d.id === ders).flatMap((d) => {
   const c = notHesabi(d.id); if (!c.gruplar.length) return [];
   return [`- ${d.kod} ${d.ad} | Orb hesabı (resmî not değil) | ${c.gruplar.some(secilmedi) ? "hesaplanmadı, önce uyuşmayan değer seçilmeli" : `kazanılan ${puanYaz(c.kazanilan)} | kaybedilen ${puanYaz(c.kayip)} | notlanmayan ${puanYaz(c.kalan)}`}${c.eksik.length ? ` | eksik: ${c.eksik.join(", ")}` : `${c.k.hedef != null ? ` | hedef ${puanYaz(c.k.hedef)}` : ""} | ${hedefSozu(c).s.replace(/<[^>]+>/g, "")}`}`,
-    ...c.gruplar.flatMap((g) => [`  - ${g.ad || "Adsız"} | ${grupAlt(g)}${g.hazir && g.notlu && !secilmedi(g) ? ` | ${puanYaz(g.toplam(0))} / ${puanYaz(g.notlanan)} puan` : ""}${c.k.tahmin?.[g.key] != null && g.acik ? ` | kendi tahmini ${sayi(c.k.tahmin[g.key])}` : ""}`,
+    ...c.gruplar.flatMap((g) => [`  - ${g.ad || "Adsız"} | ${grupAlt(g)}${g.sinav ? varsayimMetni(g.ogeler[0]) : ""}${g.hazir && g.notlu && !secilmedi(g) ? ` | ${puanYaz(g.toplam(0))} / ${puanYaz(g.notlanan)} puan` : ""}${c.k.tahmin?.[g.key] != null && g.acik ? ` | kendi tahmini ${sayi(c.k.tahmin[g.key])}` : ""}`,
       ...g.uyusmazlar.map((u) => `    - UYUŞMAZLIK | ${u.ad} | ${u.secenekler.map(([x, v]) => `${x === "kendi" ? "öğrencinin yazdığı" : SISTEMLER[x].de} ${v}`).join(" | ")} | ${u.secim ? `öğrenci ${u.secim === "kendi" ? "kendininkini" : `${SISTEMLER[u.secim].de}kini`} seçti` : "hangisinin geçerli olduğu seçilmedi"}`),
-      ...(g.sinav ? [] : g.ogeler.map((o) => `    - ${o.ad || "Adsız"} | ${notNo(o)}${o.ek || (o.bekliyor && o.puan != null) ? " | kendi yazdığı" : ""}${o.sabit != null ? ` | OBS’de ağırlığı %${sayi(o.sabit)}` : ""}${g.agirliksiz && o !== g.sabit ? ` | ${kucuk(AGIRLIKSIZ(g))}` : o.sayilmaz ? " | sayılmıyor" : g.hazir && o.oran != null ? ` | ${puanYaz(o.oran * o.deger)} / ${puanYaz(o.deger)} puan` : ""}`))])];
+      ...(g.sinav ? [] : g.ogeler.map((o) => `    - ${o.ad || "Adsız"} | ${notNo(o)}${varsayimMetni(o)}${o.ek || (o.bekliyor && o.puan != null) ? " | kendi yazdığı" : ""}${o.sabit != null ? ` | OBS’de ağırlığı %${sayi(o.sabit)}` : ""}${g.agirliksiz && o !== g.sabit ? ` | ${kucuk(AGIRLIKSIZ(g))}` : o.sayilmaz ? " | sayılmıyor" : g.hazir && o.oran != null ? ` | ${puanYaz(o.oran * o.deger)} / ${puanYaz(o.deger)} puan` : ""}`))])];
 });
 
 // Transkript: geçmiş, bu dönem ve plan aynı tabloda. Kurallar: Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği (5.6.2026, 33271), m. 17, 21, 23, 27 ve 30
