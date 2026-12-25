@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <color name="zemin">#f5f5f7</color><color name="murekkep">#1d1d1b</color>
+  <color name="zemin">#f5f5f7</color><color name="murekkep">#1d1d1b</color><color name="dolgu">#ececf0</color>
+  <color name="turuncu">#fe6b01</color><color name="simge">#191a1d</color>
   <style name="Orb" parent="android:Theme.DeviceDefault.DayNight">
     <item name="android:windowActionBar">false</item><item name="android:windowNoTitle">true</item>
     <item name="android:windowBackground">@color/zemin</item>

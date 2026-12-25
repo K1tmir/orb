@@ -4,31 +4,32 @@
 const svg = (yol) => new Html(`<svg viewBox="0 0 24 24" aria-hidden="true">${yol}</svg>`);
 // Logo: logo/svg/orb-horizontal-light.svg. Renkleri arayuz.css verir, koyu temada değişir. Adı yanındaki gizli yazıdan okunur.
 const LOGO = new Html(`<svg class="logo" viewBox="26 4 660.56 250" aria-hidden="true"><circle cx="128" cy="106" r="89.7" class="beyaz"/><path class="top" fill-rule="evenodd" d="M43.67 137.44Q73.37 130.48 97 118.2Q97 94 104.5 78 Q84 80 64 94 Q76 68 100 67.5 Q88 54 71 50.5 Q94 42 110 63.5 Q126 43 149 53.5 Q132 56 120.5 67.5 Q146 69 155 94.5 Q136 82 115.5 78 Q113.5 96 119 119.01Q152.21 136.63 213.88 132.92A90 90 0 1 0 43.67 137.44ZM63.61 191.45A107 107 0 0 0 192.39 191.45L202.88 230.41Q206 242 194 242H62Q50 242 53.12 230.41Z"/><path class="kum" fill-rule="evenodd" d="M49.19 149.46Q83.7 141.29 108 127Q141.33 150.33 207.98 147.28A90 90 0 0 1 200.05 159.93C183.17 160.94 171.19 163.47 156 166C132 170 116 158 84 164C112 172 128 184 156 184C162.75 184 168.96 183.46 175.09 182.7A90 90 0 0 1 49.19 149.46Z"/><path class="kum" fill-rule="evenodd" d="M156 72A20 20 0 1 1 196 72A20 20 0 1 1 156 72Z"/><path class="ad" fill-rule="evenodd" d="M248 125A85 85 0 1 1 418 125A85 85 0 1 1 248 125ZM278 125A55 55 0 1 1 388 125A55 55 0 1 1 278 125ZM438 208V90H468V96.46A61 61 0 0 1 536.56 100.93L518.09 124.57A31 31 0 0 0 468 149V208ZM552.56 208V42H582.56V96.46A61 61 0 1 1 582.56 201.54V208ZM582.56 149A31 31 0 1 1 644.56 149A31 31 0 1 1 582.56 149Z"/></svg>`);
+// d: dolu gövde. Ders simgelerinde ayrıca k (rozet renginde kesik çizgi) ve kd (rozet renginde delik) var; onlar yalnız rozetin içinde çalışır.
 const IKON = {
-  bugun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'),
-  mesajlar: svg('<rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m4.5 8 7.5 5.500L19.5 8"/>'),
-  takvim: svg('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
-  devamsizlik: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>'),
-  notlar: svg('<path d="M5 20v-7M12 20V4M19 20v-11"/>'),
-  dersler: svg('<path d="M12 6.500C10 5 7 4.5 4 4.800v13c3-.3 6 .2 8 1.7 2-1.5 5-2 8-1.700v-13c-3-.3-6 .2-8 1.700zM12 6.500v13"/>'),
-  ayarlar: svg('<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/>'),
-  uyari: svg('<path d="M12 4 3 19.500h18zM12 10v4.500M12 17v.2"/>'),
-  yildiz: svg('<path d="m12 4 2.5 5.100 5.500.800-4 3.900 1 5.500-5-2.600-5 2.600 1-5.500-4-3.900 5.500-.800z"/>'),
-  onay: svg('<path d="m7 12.5 3.5 3.500L17 9"/>'),
-  genel: svg('<path d="M4 13h4l1.5 2.500h5L16 13h4M4 13l2.5-7h11L20 13v5.500H4z"/>'),
-  kisiler: svg('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.500c.6-3.500 3.300-5.500 7-5.500s6.400 2 7 5.500"/>'),
-  ogrenci: svg('<path d="m3 9.500 9-4.500 9 4.500-9 4.500zM7 11.800V16c1.300 1.300 3 2 5 2s3.700-.7 5-2v-4.200"/>'),
-  kampus: svg('<path d="M9 17.500V6l10-2v11.500"/><circle cx="6.5" cy="17.5" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/>'),
-  okul: svg('<path d="M4 10v4h3l9 4.500v-13L7 10zM19 10v4M8 14.500l1 5"/>'),
-  dis: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.500 12h17M12 3.500c-5 5-5 12 0 17 5-5 5-12 0-17z"/>'),
-  sessizde: svg('<path d="M9 5.200A5.500 5.500 0 0 1 17.500 10v3.500M6.500 9.500V14L5 17h12M10 19.500h4M4.500 4.500l15 15"/>'),
-  zil: svg('<path d="M6.500 14v-4a5.500 5.500 0 0 1 11 0v4l1.500 3H5zM10 19.500h4"/>'),
-  yenile: svg('<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300L19.500 9M19.500 4.500V9H15"/>'),
-  tema: svg('<path d="M19.500 14.500A8 8 0 1 1 9.500 4.500a6.500 6.500 0 0 0 10 10z"/>'),
-  bulut: svg('<path d="M7 18.500a4 4 0 0 1-.5-8 5.500 5.500 0 0 1 10.600-1A4.500 4.500 0 0 1 17 18.500z"/>'),
-  kes: svg('<path d="M10 6.500 11.500 5a4.200 4.200 0 0 1 6 6L16 12.500M14 17.500 12.500 19a4.200 4.200 0 0 1-6-6L8 11.500M4.500 4.500l15 15"/>'),
-  yukle: svg('<path d="M12 15.500v-11M7.500 9 12 4.500 16.500 9M5 19.500h14"/>'),
-  metin: svg('<path d="M6 3.500h8l4.500 4.500v12.500H6zM14 3.500V8h4.500M9 12.500h6.500M9 16h6.500"/>'),
+  bugun: svg('<circle class="d" cx="12" cy="12" r="3.500"/><path d="M12 2.800v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M5.500 18.500l1.400-1.400M17.100 6.900l1.400-1.400"/>'),
+  mesajlar: svg('<rect x="3" y="5" width="18" height="14" rx="3"/><path class="d" d="M4.500 6.500h15L12 12.500z"/>'),
+  takvim: svg('<rect x="3.500" y="5" width="17" height="16" rx="3"/><path class="d" d="M4.500 6.500h15V9h-15z"/><path d="M8 3v3M16 3v3"/>'),
+  devamsizlik: svg('<circle class="d" cx="9.500" cy="7.500" r="3"/><path class="d" d="M3.500 20c0-4 2.300-6 6-6 1.500 0 2.800.3 3.800 1v5z"/><path d="M15.500 11.500l2.200 2.200 4-4.500"/>'),
+  notlar: svg('<path stroke-width="3.600" d="M5 19v-5M12 19V5M19 19v-9"/>'),
+  dersler: svg('<path d="M12 6.500C14 5 17 4.500 21 4.800v13.400c-4-.3-7 .2-9 1.800"/><path class="d" d="M12 6.500C10 5 7 4.500 3 4.800v13.400c4-.3 7 .2 9 1.800z"/>'),
+  ayarlar: svg('<path d="M3 7.500h18M3 16.500h18"/><circle class="d" cx="15.500" cy="7.500" r="2.200"/><circle class="d" cx="8.500" cy="16.500" r="2.200"/>'),
+  uyari: svg('<path d="M12 4 3 20h18z"/><path d="M12 10v4M12 16.900v.1"/>'),
+  yildiz: svg('<path d="m12 3.500 2.650 5.360 5.910.860-4.280 4.170 1.010 5.890L12 17l-5.290 2.780 1.010-5.890-4.280-4.170 5.910-.860z"/>'),
+  onay: svg('<path stroke-width="2.400" d="m6 12.500 4 4L18 8"/>'),
+  genel: svg('<path d="M3.500 13.500 6.500 5h11l3 8.500"/><path class="d" d="M3.500 13.500H8.500L10 16h4l1.500-2.500h5V19h-17z"/>'),
+  kisiler: svg('<circle class="d" cx="12" cy="7.500" r="3.500"/><path class="d" d="M5 20c0-4 2.800-6 7-6s7 2 7 6z"/>'),
+  ogrenci: svg('<rect x="2.800" y="5" width="18.400" height="14" rx="3"/><circle class="d" cx="8.500" cy="10" r="1.300"/><path class="d" d="M6.500 15.500c0-1.500.700-2 2-2s2 .5 2 2z"/><path d="M14.500 10h3M14.500 14h3"/>'),
+  kampus: svg('<path d="M3 6.500h18v3.200a2.400 2.400 0 0 0 0 4.600v3.200H3v-3.200a2.400 2.400 0 0 0 0-4.600z"/><path class="d" d="m12 9 .9 1.900 2.100.300-1.500 1.500.350 2.100L12 13.800l-1.850 1 .350-2.100L9 11.200l2.100-.300z"/>'),
+  okul: svg('<path class="d" d="M4 9.500h4L17 5v13l-9-4.500H4z"/><path d="M8 15l1.200 5M20.500 9.500v4"/>'),
+  dis: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4" ry="9"/>'),
+  sessizde: svg('<path class="d" d="M6.500 11v3L5 17h9.500zM10.500 5.200A5.500 5.500 0 0 1 17.500 10.500v3.500z"/><path d="M10.500 20.500h3M4 4l16 16"/>'),
+  zil: svg('<path class="d" d="M6.500 14v-3.500a5.500 5.500 0 0 1 11 0V14l1.500 3H5z"/><path d="M10.500 20.500h3M12 3v1.500"/>'),
+  yenile: svg('<path d="M20 12a8 8 0 1 1-2.500-5.800L20 8.500M20 3.500v5h-5"/>'),
+  tema: svg('<path class="d" d="M19.800 14.500A8.300 8.300 0 1 1 9.500 4.200a6.700 6.700 0 0 0 10.300 10.300z"/>'),
+  bulut: svg('<path d="M7 19a4.500 4.500 0 0 1-.6-8.950 6 6 0 0 1 11.500-.9A5 5 0 0 1 17 19z"/>'),
+  kes: svg('<path d="M10 6.500l1.500-1.500a4.250 4.250 0 0 1 6 6L16 12.500M14 17.500 12.500 19a4.250 4.250 0 0 1-6-6L8 11.500M4 4l16 16"/>'),
+  yukle: svg('<path d="M12 15.500V4M7 8.800l5-5 5 5M4.500 20.500h15"/>'),
+  metin: svg('<path d="M5.500 3.500H14l4.500 4.500v12.500h-13z"/><path class="d" d="M14 3.500V8h4.500z"/><path d="M9 12.500h6M9 16.500h6"/>'),
 };
 // Simge dersin kodundan bulunur (dersler.js), renk listedeki sırasından.
 const DERS_RENKLERI = ["#167ab6", "#12806f", "#a8467e", "#c23f4f", "#5b7f2b", "#96690a", "#7659b8", "#56697c"];
@@ -65,8 +66,8 @@ const durumlar = () => h`<section class="durumlar"><h2><a href="#ayarlar" id="du
 
 // Telefonda sağ üstte: her sistemin simgesi. Çevrimiçiyse yeşil noktalı, değilse soluk ve üstü çizili. Dokununca nedeni ve giriş bağlantısıyla Ayarlar.
 const SISTEM_IKON = {
-  ieulearn: svg('<path d="M12 5 2.500 9.500 12 14l9.500-4.500zM6.500 11.500V16c1.500 1.500 3.500 2 5.500 2s4-.5 5.500-2v-4.500"/>'), obs: svg('<rect x="4.5" y="4" width="15" height="16" rx="3"/><path d="M8.500 9h7M8.500 12.500h7M8.500 16h4"/>'),
-  panopto: svg('<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m10.500 9.500 4 2.500-4 2.500z"/>'), webmail: IKON.mesajlar, sinav: svg('<path d="m5 19 1-4L16 5l3 3L9 18zM14 7l3 3"/>'),
+  ieulearn: svg('<path class="d" d="M12 5.500 2.800 9.700 12 14l9.200-4.300z"/><path d="M6 14v3.200c1.700 1.500 3.700 2.100 6 2.100s4.300-.6 6-2.100V14"/>'), obs: svg('<path class="d" d="M12 3.800 3.500 8.500h17z"/><path d="M6 12v5.500M12 12v5.500M18 12v5.500M3.500 21h17"/>'),
+  panopto: svg('<rect x="2.800" y="5" width="18.400" height="14" rx="3"/><path class="d" d="M10.500 9.700v4.600l3.800-2.300z"/>'), webmail: IKON.mesajlar, sinav: svg('<rect x="4.500" y="3.500" width="15" height="17.500" rx="3"/><path d="M8 9.500l1.500 1.500L12.500 8M8 16h8M15.500 9.500h.500"/>'),
 };
 const sistemSimgeleri = () => { const l = Object.keys(SISTEMLER).map(durumBilgisi).filter((d) => okuma.sistem[d.id] === "guncel" || d.sorunlu); return h`<a href="#ayarlar" id="sistem-simgeleri" title="Bağlı sistemler">${l.map((d) => { const acik = okuma.sistem[d.id] === "guncel"; return h`<span class="sistem" data-acik="${String(acik)}">${SISTEM_IKON[d.id]}<span class="gizli">${d.ad}: ${acik ? "çevrimiçi" : kucuk(d.etiket)}. </span></span>`; })}</a>`; };
 
@@ -131,8 +132,8 @@ EYLEMLER["tarih-sec"] = ({ id, sec }) => { const u = tarihUyusmazlari().find((x)
 const uyusmazlar = () => dersler().flatMap((d) => { const y = yokUyusmazligi(d, devamsizlik(d.id)); return [...tarihUyusmazlari(d.id).map((u) => ({ ...u, yer: "takvim" })), ...(y ? [{ ...y, yer: "devamsizlik" }] : []), ...notGruplari(d.id).gruplar.flatMap((g) => g.uyusmazlar).map((u) => ({ ...u, yer: "notlar" }))].filter((u) => !u.secim).map((u) => ({ ...u, ders: d })); });
 const uyusmazSay = (yer) => { const n = uyusmazlar().filter((u) => !yer || u.yer === yer).length; return n > 0 && h` <b class="uyusmaz-say">${n}<span class="gizli"> uyuşmazlık, seçmen gerekiyor</span></b>`; };
 // Ana ekranda not görünmez: notlarda yalnızca neyin uyuşmadığı yazar.
-const uyusmazListesi = () => { const l = uyusmazlar(); return l.length > 0 && h`<section class="uyusmaz genel" aria-labelledby="uyusmaz-baslik"><h2 id="uyusmaz-baslik">${IKON.uyari}Bilgiler uyuşmuyor, geçerli olanı seç</h2><ul>${l.map((u) => h`<li>${rozet(u.ders.id)}<span><strong>${u.ders.kisa}</strong>, ${u.ad}${u.yer !== "notlar" && `, ${u.secenekler.map(kaynakDegeri).join(", ")}`}</span><a class="dugme" href="#${u.yer}" id="git-${u.id}" data-eylem="uyusmaz-git" data-odak="${u.id}-${u.secenekler[0][0]}" aria-label="${u.ders.kisa} ${u.ad}: hangisinin geçerli olduğunu seç">Seç</a></li>`)}</ul></section>`; };
-EYLEMLER["uyusmaz-git"] = ({ odak }, link) => { odakIste = odak; location.hash = link.getAttribute("href"); };
+const uyusmazListesi = () => { const l = uyusmazlar(); return l.length > 0 && h`<section class="uyusmaz genel" aria-labelledby="uyusmaz-baslik"><h2 id="uyusmaz-baslik">${IKON.uyari}Bilgiler uyuşmuyor, geçerli olanı seç</h2><ul>${l.map((u) => h`<li>${rozet(u.ders.id)}<span><strong>${u.ders.kisa}</strong>, ${u.ad}${u.yer !== "notlar" && `, ${u.secenekler.map(kaynakDegeri).join(", ")}`}</span><a class="dugme" href="#${u.yer}" id="git-${u.id}" data-eylem="uyusmaz-git" data-id="${u.ders.id}" data-odak="${u.id}-${u.secenekler[0][0]}" aria-label="${u.ders.kisa} ${u.ad}: hangisinin geçerli olduğunu seç">Seç</a></li>`)}</ul></section>`; };
+EYLEMLER["uyusmaz-git"] = ({ odak, id }, link) => { odakIste = odak; notGosterilen.add(id); location.hash = link.getAttribute("href"); };
 
 // ---------- Bugün ----------
 function sayfaBugun() {
@@ -188,7 +189,7 @@ function sayfaMesajlar(...parca) {
       ${once && liste.length > 0 && !liste.some((m) => m.ders === once.id) && h`<section class="kart grup" aria-label="${once.ad}"><header>${rozet(once.id)}<h2>${once.kisa}</h2></header>${bos(["ieulearn", "webmail"], "Bekleyen mesaj yok.")}</section>`}
       ${liste.length ? gruplu(liste).sort((a, b) => (b.grup === once) - (a.grup === once)).map(({ grup: g, liste: l }, i, hepsi) => h`${once && g !== once && hepsi[i - 1]?.grup === (hepsi[0].grup === once ? once : undefined) && h`<h2 class="ara-baslik">Diğer mesajlar, ${liste.filter((m) => m.ders !== once.id).length}</h2>`}<section class="kart grup" aria-label="${g.ad}">${kutu(MESAJ_KUTUSU + g.id, k === "ara" || g === once || l.some((m) => m.id === acik?.id) || grupAcik(g), h`${rozet(g.id)}<h2>${g.kisa}</h2><small>${l.length}<span class="gizli"> mesaj</span></small>`, h`${l.length > 1 && ["yeni", "hepsi"].includes(k) && h`<button type="button" class="yazi" data-eylem="hepsi-bitti" data-ders="${g.id}" data-idler="${l.map((m) => m.id).join()}" aria-label="${g.kisa}: ${l.length} mesajın hepsini bitir">Hepsini bitir</button>`}${g.toplu && k === "hepsi" && !Object.hasOwn(durum.sessiz ?? {}, `grup:${g.id}`) && h`<button type="button" class="yazi" data-eylem="sessize" data-anahtar="grup:${g.id}" data-ad="${g.ad}" aria-label="${g.ad}: hepsini sessize al">Hepsini sessize al</button>`}
         <ul class="satirlar">${l.map(satir)}</ul>`)}</section>`) : bos(["ieulearn", "webmail"], k === "ara" ? "Eşleşen mesaj yok." : KLASOR[k]?.[2] ?? "Bekleyen mesaj yok.")}${k === "hepsi" && sessizKutusu(satir, acik?.id)}</div>
-    <div class="ayrinti" data-kaydir="${adres()}">${acik ? mesajOku(acik, yol) : h`<p class="bosluk">Okumak için bir mesaj seç</p>`}</div></div>`;
+    ${acik && h`<div class="ayrinti" data-kaydir="${adres()}">${mesajOku(acik, yol)}</div>`}</div>`;
 }
 // IEULearn mesajının listede yalnızca günü yazıyor.
 const mesajAni = ({ tarih: t, saatsiz }, tam) => (saatsiz ? gunEtiketi(t, tam ? uzunGun(t) : gunSozu(t)) : tam ? tamAn(t) : zaman(t));
@@ -267,7 +268,7 @@ const etkinlikSatiri = (e, acik, yol) => h`<li>${gunKutusu(e.bas)}<span class="g
 function etkinlikOku(e, yol) {
   const resim = e.afis && afisler[e.afis], isaretli = etkinlikIsaretli(e.id); if (e.afis && !resim) afisGetir(e.afis);
   return h`<article class="kart okuma etkinlik-oku" aria-labelledby="okuma-baslik"><p class="don"><a href="${yol}" data-geri data-odak="ac-${e.id}">Listeye dön</a></p>
-    ${resim ? h`<img class="afis" src="${resim}" alt="${e.ad} afişi">` : e.afis && !getirilemedi.has(e.afis) && h`<div class="afis"></div>`}
+    ${resim ? h`<button type="button" class="afis-ac" id="afis-ac" data-eylem="afis-ac" aria-label="${e.ad} afişini büyüt"><img class="afis" src="${resim}" alt="${e.ad} afişi"></button>` : e.afis && !getirilemedi.has(e.afis) && h`<div class="afis"></div>`}
     <h2 id="okuma-baslik" tabindex="-1">${e.ad}</h2><p class="ne-zaman">${etkinlikAni(e)}</p><p>${e.yer || "Yeri yazmıyor"}</p><p class="soluk">${kulupAdi(e.kulup)}</p>
     ${e.yok && h`<p class="kirmizi">Sitede artık yok ya da günü değişti. Takvimden çıkarınca buradan da kalkar.</p>`}
     <p class="dugmeler"><button type="button" class="dugme${isaretli ? " takvimde" : ""}" id="etkinlik-${e.id}" data-eylem="etkinlik" data-id="${e.id}" ${isaretli && h`title="Takvimden çıkar"`}>${isaretli ? h`${IKON.onay}Takvimde<span class="gizli">, çıkar</span>` : "Takvime ekle"}</button>${dis(KULUP_ADRES, "Kulüp sitesini aç", "dugme ikincil")}</p>
@@ -280,14 +281,30 @@ function sayfaKulupler(p, q) {
     const hal = okunuyor.has("kulup") ? null : sistem.kulup?.hal;
     return h`<p class="bos" role="status">${!hal ? "Kulüp etkinlikleri okunuyor…" : hal === "izin" ? "Tarayıcı Orb’un kulüp sitesini okumasına izin vermiyor. Araç çubuğundaki Orb düğmesine basınca sorulur." : h`Kulüp etkinlikleri okunamadı. ${dis(KULUP_ADRES, "Kulüp sitesi")} <button type="button" class="yazi" data-eylem="yenile">Tekrar dene</button>`}</p>`;
   }
+  afisleriGetir();
   const alfabe = (a, b) => a.localeCompare(b, "tr"), secilen = Object.keys(durum.kulup ?? {}).sort(alfabe), secim = !tumu && (kulupSecimi || !secilen.length), adlar = [...new Set([...KULUPLER, ...secilen])].sort(alfabe); // adı değişen kulübün seçimi kaldırılabilsin
   const benim = gorunenEtkinlikler(), hepsi = ETKINLIKLER.filter((e) => !gecti(e.bit)), l = tumu ? hepsi : benim, bosSozu = tumu ? "Kulüplerin yaklaşan etkinliği yok." : "Seçtiğin kulüplerin yaklaşan etkinliği yok.", acik = l.find((e) => e.id === id) ?? isaretliEtkinlikler().find((e) => e.id === id), gosterilen = acik ?? l[0]; // ay takviminden geçmiş bir etkinlik de açılabilir
-  return h`<div class="kulup-gecis">${secici("Hangi kulüpler", [["benim", "Senin kulüplerin", "#takvim/kulupler", benim.length], ["tumu", "Tüm kulüpler", "#takvim/kulupler/tumu", hepsi.length]], tumu ? "tumu" : "benim")}</div>
+  return h`<div class="kulup-gecis">${secici("Hangi kulüpler", [["benim", "Senin kulüplerin", "#takvim/kulupler", benim.length], ["tumu", "Tüm etkinlikler", "#takvim/kulupler/tumu", hepsi.length]], tumu ? "tumu" : "benim")}</div>
     ${!tumu && secilen.length > 0 && h`<div class="kulup-cipler"><button type="button" id="kulup-duzenle" data-eylem="kulup-duzenle" aria-expanded="${String(secim)}">${secim ? "Bitti" : "Kulüpleri düzenle"}</button><ul aria-label="Seçtiğin kulüpler">${secilen.map((ad) => h`<li>${kulupKisa(ad)}</li>`)}</ul></div>`}
     ${secim && h`<section class="kart kulup-kart" aria-labelledby="kulup-baslik"><h2 id="kulup-baslik">Kulüp seç</h2><p class="soluk">Yalnızca seçtiklerinin etkinlikleri görünür.</p><label class="gizli" for="kulup-ara">Kulüp ara</label><input type="search" id="kulup-ara" placeholder="Kulüp ara" value="${kulupSozu}"><ul class="kulup-sec">${adlar.map((ad, i) => h`<li ${!kulupUyar(ad) && h`hidden`}><label><input type="checkbox" id="kulup-${i}" data-kulup="${ad}" ${kulupSecili(ad) && h`checked`}> <span>${kulupAdi(ad)}</span></label></li>`)}</ul></section>`}
     ${gosterilen ? h`<div class="ikili kulup-ikili${acik ? " okurken" : ""}"><div class="liste"><section class="kart" aria-label="Yaklaşan etkinlikler">${l.length ? h`<ul class="satirlar">${l.map((e) => etkinlikSatiri(e, gosterilen, yol))}</ul>` : h`<p class="bos">${bosSozu}</p>`}</section><p class="soluk kulup-okuma">Son okuma ${zaman(KULUP_OKUMA)}</p></div>
       <div class="ayrinti" data-kaydir="${gosterilen.id}">${etkinlikOku(gosterilen, yol)}</div></div>` : (tumu || secilen.length > 0) && h`<section class="kart"><p class="bos">${bosSozu} Son okuma ${zaman(KULUP_OKUMA)}.</p></section>`}`;
 }
+// Afiş tam ekranda: dokununca o nokta yakınlaşır, yine dokununca sığar. Telefonun geri tuşu da kapatsın diye geçmişe bir adım eklenir.
+const afisPenceresi = document.createElement("dialog"); afisPenceresi.id = "afis-pencere"; document.body.append(afisPenceresi);
+EYLEMLER["afis-ac"] = (_, e) => {
+  const { src, alt } = e.querySelector("img"); afisPenceresi.setAttribute("aria-label", alt);
+  afisPenceresi.innerHTML = h`<button type="button" class="dugme ikincil" data-eylem="afis-kapat">Kapat</button><div><button type="button" id="afis-yakin" aria-pressed="false" aria-label="Yakınlaştır"><img src="${src}" alt="${alt}"></button></div>`;
+  afisPenceresi.showModal(); history.pushState("afis", "");
+};
+EYLEMLER["afis-kapat"] = () => afisPenceresi.close();
+afisPenceresi.addEventListener("click", ({ target, clientX, clientY, detail }) => {
+  const b = target.closest("#afis-yakin"), kutu = afisPenceresi.querySelector("div"); if (!b) return target === kutu && afisPenceresi.close();
+  const r = b.getBoundingClientRect(), x = detail ? (clientX - r.x) / r.width : 0.5, y = detail ? (clientY - r.y) / r.height : 0.5; // klavyeyle ortası
+  b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); kutu.scrollTo(b.offsetWidth * x - kutu.clientWidth / 2, b.offsetHeight * y - kutu.clientHeight / 2);
+});
+afisPenceresi.addEventListener("close", () => { if (history.state === "afis") history.back(); document.getElementById("afis-ac")?.focus({ preventScroll: true }); });
+addEventListener("popstate", () => { if (afisPenceresi.open) afisPenceresi.close(); });
 EYLEMLER["kulup-duzenle"] = (_, e) => { kulupSecimi = e.getAttribute("aria-expanded") !== "true"; kulupSozu = ""; odakIste = e.id; ciz(); };
 EYLEMLER.etkinlik = ({ id }, e) => { const x = ETKINLIKLER?.find((y) => y.id === id); degistir((d) => { if (etkinlikIsaretli(id)) delete d.etkinlik[id]; else if (x) (d.etkinlik ??= {})[id] = { ad: x.ad, kulup: x.kulup, bas: x.bas, bit: x.bit, yer: x.yer }; }); odakIste = x ? e.id : "baslik"; ciz(); };
 document.addEventListener("change", ({ target: e }) => { if ("kulup" in e.dataset) { const ad = e.dataset.kulup, yer = e.closest("ul").scrollTop; kulupSecimi = true; degistir((d) => { if (e.checked) (d.kulup ??= {})[ad] = 1; else delete d.kulup[ad]; }); odakIste = e.id; ciz(); kok.querySelector(".kulup-sec").scrollTop = yer; } }); // uzun listede yerinde kalsın
@@ -344,7 +361,7 @@ addEventListener("hashchange", () => { if (!adres().startsWith("takvim")) ayGunu
 function ayTablosu(ilk, acik, secili) {
   const bas = gunEkle(ilk, -((ilk.getDay() + 6) % 7)), haftalar = [], ad = buyuk(ayYil(ilk));
   for (let g = bas; g <= ilk || g.getMonth() === ilk.getMonth(); g = gunEkle(g, 7)) haftalar.push([0, 1, 2, 3, 4, 5, 6].map((i) => gunEkle(g, i)));
-  return h`<ul class="renkler" aria-label="Renkler">${RENKLER.filter(([, s]) => s !== "etkinlik" || Object.keys(durum.etkinlik ?? {}).length).map(([ad, s]) => h`<li><i class="${s}" aria-hidden="true"></i>${ad}</li>`)}</ul>${tablo(ad, haftalar[0].map((g, n) => h`<span class="ay-uzun">${buyuk(gunAdi(g))}</span><span class="ay-kisa" aria-hidden="true">${AY_GUN_KISA[n]}</span>`), haftalar.map((w) => h`<tr>${w.map((g) => {
+  return h`<ul class="renkler" aria-label="Renkler">${RENKLER.filter(([, s]) => s !== "etkinlik" || Object.keys(durum.etkinlik ?? {}).length).map(([ad, s]) => h`<li><i class="${s}" aria-hidden="true"></i>${ad}</li>`)}<li class="nokta-rengi">Gri bitti, kırmızı gecikti</li></ul>${tablo(ad, haftalar[0].map((g, n) => h`<span class="ay-uzun">${buyuk(gunAdi(g))}</span><span class="ay-kisa" aria-hidden="true">${AY_GUN_KISA[n]}</span>`), haftalar.map((w) => h`<tr>${w.map((g) => {
     if (g.getMonth() !== ilk.getMonth()) return h`<td></td>`;
     const l = gununIsleri(g, { dersSaatleri: false }), sinif = [gunFarki(g) === 0 && "bugun", l.some((i) => i.tur === "Sınav") && "sinav-gunu", l.some((i) => i.tur === "Takvim" && SINAV_DONEMI.test(i.ad)) ? "donem-gunu" : tatilBasi(isoGun(g)) && "tatil"].filter(Boolean).join(" ");
     return h`<td class="${sinif}"><span class="gun-no">${gunEtiketi(g, g.getDate())}${gunFarki(g) === 0 && h`<span class="gizli"> bugün</span>`}</span>${tatilBasi(isoGun(g)) && h`<span class="tatil-adi">Resmî tatil</span>`}${l.map((i) => ayOlayi(i, g, acik))}${ayGunDugmesi(g, secili)}</td>`;
@@ -619,7 +636,7 @@ const grupPuan = (g) => (secilmedi(g) ? SECILMEDI : g.hazir && g.notlu ? pay(g.t
 const ogePuan = (g, o) => (o.secilmedi ? SECILMEDI : g.agirliksiz && o !== g.sabit ? AGIRLIKSIZ(g) : o.oran == null ? (g.hazir ? `Bekliyor / ${puanYaz(o.deger)}` : "Bekliyor") : o.sayilmaz ? "Sayılmıyor" : g.hazir ? pay(o.oran * o.deger, o.deger) : "");
 const grupEtiket = (g) => h`${g.uyusmaz && !g.uyusmaz.secim ? "" : g.disarida ? h`<span class="etiket">Hesaba girmiyor</span>` : g.agirlik == null ? h`<span class="etiket eksik">Ağırlık yok</span>` : h`<span class="etiket">%${sayi(g.agirlik)}</span>`}${g.agirliksiz ? !g.obsTam && h`<span class="etiket eksik">Ağırlık eksik</span>` : g.adet == null ? g.agirlik != null && h`<span class="etiket eksik">Adet yok</span>` : g.sinav ? g.notlu > 0 && h`<small>${notNo(g.ogeler[0])}</small>` : g.paysiz ? h`<span class="etiket eksik">Pay eksik</span>` : g.adetTahmin ? g.agirlik != null && h`<span class="etiket eksik">${g.n} tane mi?</span>` : g.n > 1 && h`<small><span class="gizli">notlanan </span>${g.notlu}/${g.n}</small>`}`;
 const obsAgirligi = (o) => o.sabit != null && h`<small>OBS’de %${sayi(o.sabit)}</small>`;
-const OK = svg('<path d="m9.5 6 6 6-6 6"/>');
+const OK = svg('<path d="m9.500 6 6 6-6 6"/>');
 function toplamSozu(c, duzen) {
   const n = topla(c.gruplar, (g) => g.agirlik ?? 0), fark = n - 100;
   if (Math.abs(fark) > 0.05) return h`<span>Ağırlıklar %${puanYaz(n)}</span><strong class="${fark > 0 ? "kirmizi" : ""}">${puanYaz(Math.abs(fark))} ${fark > 0 ? "fazla" : "eksik"}</strong>`;
@@ -628,10 +645,11 @@ function toplamSozu(c, duzen) {
 
 const notUyusmaz = (d, g) => g.uyusmazlar.map((u) => uyusmazKutusu(u, h`data-eylem="not-sec" data-ders="${d.id}" data-u="${u.key}"`));
 // data-cikti: yazarken yalnızca bu parçalar yenilenir, yazılan alan yerinde kalır.
+const notGosterilen = new Set(); // telefonda açılmış dersler. Geniş ekranda hepsi açık, düğmesi görünmez (arayuz.css)
 function dersNotlari(d, ad) { // ad: dersin kendi sayfasında başlık dersin adını yinelemesin
-  const c = notHesabi(d.id), { obs, gruplar, k } = c, duzen = notAcik === d.id;
+  const c = notHesabi(d.id), { obs, gruplar, k } = c, duzen = notAcik === d.id, katlanir = !ad && !duzen && gruplar.length > 0, kapali = katlanir && !notGosterilen.has(d.id);
   const satirlar = [c.ham.length > 0 && ["OBS notu, hesaba katılmadı", c.ham.join(", ")], obs?.ort != null && ["OBS ortalaması", sayi(obs.ort, 2)], obs?.harf && ["Harf notu", obs.harf]].filter(Boolean);
-  return h`<section class="kart notu" data-ders="${d.id}" data-not-kart="${d.id}"><header>${!ad && rozet(d.id)}<h2>${ad ?? d.kisa}</h2><span data-cikti="geri">${notGeri?.id === d.id && h`<button type="button" class="yazi" id="not-geri" data-eylem="not-geri">Geri al</button>`}</span><button type="button" class="yazi" id="not-ac-${d.id}" data-eylem="not-duzenle" data-ders="${d.id}" aria-expanded="${String(duzen)}" aria-label="${d.kisa}: ${duzen ? "düzenlemeyi bitir" : "ağırlıkları ve notları düzenle"}">${duzen ? "Tamam" : "Düzenle"}</button></header>
+  return h`<section class="kart notu${kapali ? " kapali" : ""}" data-ders="${d.id}" data-not-kart="${d.id}"><header>${!ad && rozet(d.id)}<h2>${ad ?? d.kisa}</h2><span data-cikti="geri">${notGeri?.id === d.id && h`<button type="button" class="yazi" id="not-geri" data-eylem="not-geri">Geri al</button>`}</span><button type="button" class="yazi" id="not-ac-${d.id}" data-eylem="not-duzenle" data-ders="${d.id}" aria-expanded="${String(duzen)}" aria-label="${d.kisa}: ${duzen ? "düzenlemeyi bitir" : "ağırlıkları ve notları düzenle"}">${duzen ? "Tamam" : "Düzenle"}</button>${katlanir && h`<button type="button" class="not-ac-kapa" id="not-goster-${d.id}" data-eylem="not-goster" data-id="${d.id}" aria-expanded="${String(!kapali)}" aria-label="${d.kisa}: notlar">${OK}</button>`}</header>
     <div data-cikti="ozet">${gruplar.some(secilmedi) ? h`<p class="kirmizi"><strong>${HESAPSIZ}</strong></p>` : c.W > 0 && h`<p class="toplam-puan"><strong>${puanYaz(c.kazanilan)}</strong> puan</p><span class="cubuk paylar" aria-hidden="true"><i style="width:${Math.min(100, c.kazanilan)}%"></i><i class="kayip" style="width:${Math.min(100, c.kayip)}%"></i></span><p class="soluk">${puanYaz(c.kayip)} kayıp, ${puanYaz(c.kalan)} bekliyor</p>`}</div>
     ${gruplar.length ? h`<ul class="gruplar">${gruplar.map((g, i) => (duzen ? grupDuzenle(d, g, i, gruplar) : h`<li><div class="grup-bas"><strong>${g.ad || "Adsız"}</strong>${grupEtiket(g)}<span class="puan">${grupPuan(g)}</span></div>${notUyusmaz(d, g)}
       ${!g.sinav && g.ogeler.length > 0 && !(g.n === 1 && g.ogeler[0].yer && g.ogeler[0].puan == null) && h`<ul>${g.ogeler.map((o) => h`<li><span>${o.kisa}</span>${obsAgirligi(o)}${g.farkli && g.hazir && h`<small class="yuzde">%${puanYaz((100 * o.deger) / (g.agirlik || 1))}</small>`}${o.puan != null && h`<small>${notNo(o)}</small>`}<span class="puan">${ogePuan(g, o)}</span></li>`)}</ul>`}</li>`))}</ul>` : !duzen && bos(["ieulearn", "obs"], "Not girilmemiş.")}
@@ -709,7 +727,8 @@ const okulNotuVar = (id, g) => (AGIRLIK_LEARN[id] ?? []).some((x) => [notGrubu(x
 const geriAlinir = (id, f) => { const eski = structuredClone(notKaydi(id)); notYaz(id, f); notGeri = { id, eski }; odakIste = "not-geri"; ciz(); };
 Object.assign(EYLEMLER, {
   // Açılınca ilk eksik grup açık gelir.
-  "not-duzenle"({ ders }) { notAcik = notAcik === ders ? null : ders; notGeri = notOge = null; notGrup = notAcik && (notGruplari(ders).gruplar.find((g) => !g.hazir || (g.agirliksiz && !g.obsTam))?.key ?? null); ciz(); },
+  "not-goster"({ id }) { if (!notGosterilen.delete(id)) notGosterilen.add(id); ciz(); },
+  "not-duzenle"({ ders }) { notGosterilen.add(ders); notAcik = notAcik === ders ? null : ders; notGeri = notOge = null; notGrup = notAcik && (notGruplari(ders).gruplar.find((g) => !g.hazir || (g.agirliksiz && !g.obsTam))?.key ?? null); ciz(); },
   "not-grup"({ g }) { notGrup = notGrup === g ? null : g; notOge = null; ciz(); },
   "not-oge"({ o }, dugme) { notOge = notOge === o ? null : o; if (notOge) odakIste = dugme.id.replace("oge-", "puan-"); ciz(); },
   "not-grup-ekle"({ ders, g }) {
@@ -847,8 +866,8 @@ function transkriptSatiri({ d, ana, a }, p) {
   const ek = [a.baska?.kod ?? d.kod, a.harf === "W" && "dersten çekildin", { I: "notun eksik, harfe çevrilecek", P: "başarılı devam, ders sürüyor" }[a.gecici], a.disi, d.yersiz && "müfredattaki yeri OBS’de yazmıyor", d.okunamadi && "OBS’deki notu okunamadı", d.es && (d.es === d.kod ? "ana dalla ortak" : `ana dalda ${d.es}`), !burada(a) && OTEKINDE, eskidi && `${kisaDonem(sonResmi.donem)} döneminde ${a.baska ? `yerine ${ana.kod} alındı` : "tekrar"}`, a.tur === "tekrar" && "not yükseltme", alindi && resmi.length > 1 && !eskidi && (onceki.baska ? `${onceki.baska.kod} yerine` : "tekrar"), a.tur === "plan" && !d.es && a.donem !== d.sira && `müfredatta ${kisaDonem(d.sira)}`].filter(Boolean).join(", ");
   return h`<tr class="${gecersiz ? "eskidi" : ""}"><th scope="row">${a.baska?.ad ?? d.ad}<small>${ek}</small>${bekleyen.length > 0 && a.tur !== "tekrar" && h`<small class="kirmizi">${bekleyen.join(", ")} için önkoşul, sırası uymuyor</small>`}</th>
     ${hucre("Önkoşul", eksik.length ? h`<strong class="kirmizi">${eksik.join(". ")}</strong>` : onkosulYazi(d) || bosHucre, `onkosul${onkosulYazi(d) ? "" : " bos-hucre"}`)}
-    ${hucre("Not", a.tur === "eski" ? (a.harf ?? a.gecici ? h`<strong>${a.harf ?? a.gecici}</strong>` : bosHucre) : !p ? a.gecici ?? "Sürüyor" : a.tur === "tekrar" ? a.harf ? h`<strong>${a.harf}</strong>` : "Seçilmedi" : notSec(ana, y.harf, "not", !y.harf && a.harf ? `${a.harf}, toplu` : "Not seç"))}
-    ${hucre("Katsayı", notlu ? sayi(KATSAYI[a.harf], 1) : bosHucre, "sayi")}${hucre("AKTS", alinisAktsi(d, a) ?? bosHucre, "sayi")}${hucre("Kredi", (d.es ? null : a.kredi) ?? d.kredi ?? bosHucre, "sayi")}${hucre("Puan", notlu ? sayi(KATSAYI[a.harf] * alinisAktsi(d, a), 1) : bosHucre, "sayi")}
+    ${hucre("Not", a.tur === "eski" ? (a.harf ?? a.gecici ? h`<strong>${a.harf ?? a.gecici}</strong>` : bosHucre) : !p ? a.gecici ?? "Sürüyor" : a.tur === "tekrar" ? a.harf ? h`<strong>${a.harf}</strong>` : "Seçilmedi" : notSec(ana, y.harf, "not", !y.harf && a.harf ? `${a.harf}, toplu` : "Not seç"), !p && !a.harf && !a.gecici ? "bos-hucre" : "")}
+    ${hucre("Katsayı", notlu ? sayi(KATSAYI[a.harf], 1) : bosHucre, `sayi${notlu ? "" : " bos-hucre"}`)}${hucre("AKTS", alinisAktsi(d, a) ?? bosHucre, "sayi")}${hucre("Kredi", (d.es ? null : a.kredi) ?? d.kredi ?? bosHucre, "sayi")}${hucre("Puan", notlu ? sayi(KATSAYI[a.harf] * alinisAktsi(d, a), 1) : bosHucre, `sayi${notlu ? "" : " bos-hucre"}`)}
     ${p && h`${hucre("Ortalamaya etkisi", gecersiz ? h`<span class="soluk">Sayılmıyor</span>` : a.tur === "eski" && notlu ? h`<span class="soluk">Ortalamada</span>` : etkiYaz(etki(d, a, p)), "sayi etki")}
     ${hucre("Değiştir", a.tur === "plan" ? donemSec(ana, a.donem, "donem") : tekrarlanir && !t ? h`<button type="button" class="yazi" id="tekrar-${id}" data-eylem="plan-tekrar" data-kod="${ana.kod}" aria-label="${d.ad}: tekrar almayı dene">Tekrar al</button>` : "")}`}</tr>
     ${p && tekrarlanir && t && h`<tr class="tekrar"><td colspan="${SUTUNLAR.length}"><div><span>Tekrar</span>${notSec(ana, t.harf, "tnot", "Not seç")}${donemSec(ana, tekrari.donem, "tdonem")}<span>${t.harf ? h`Ortalamaya etkisi <strong>${etkiYaz(etki(d, tekrari, p))}</strong>` : "Etkisini görmek için not seç"}</span><span>${buyuk(kisaDonem(tekrari.donem))} toplamı: ${yukSozu(yuk(tekrari.donem, p), aktsSiniri(tekrari.donem, p))}</span><button type="button" class="yazi" data-eylem="plan-tekrar" data-kod="${ana.kod}" aria-label="${d.ad}: tekrarı kaldır">Kaldır</button></div></td></tr>`}`;
@@ -1013,7 +1032,7 @@ document.addEventListener("click", ({ target }) => {
   const id = key.slice(MESAJ_KUTUSU.length); degistir((d) => { d.kapaliGrup = [...(d.kapaliGrup ?? []).filter((x) => x !== id), ...(e.open !== !!grupBul(id).kapali ? [id] : [])]; });
 });
 const grupAcik = (g) => !!durum.kapaliGrup?.includes(g.id) === !!g.kapali; // kapaliGrup geldiği halden çevrilenleri tutar: kapalı gelen grup listedeyse açıktır
-const DOSYA = svg('<path d="M13.5 3.500H7a1.5 1.5 0 0 0-1.500 1.500v14A1.5 1.5 0 0 0 7 20.500h10a1.5 1.5 0 0 0 1.500-1.500V8.500zM13.500 3.500v5h5"/>'), OYNAT = svg('<path d="M8 5.500v13l10.500-6.500z"/>'), INDIR = svg('<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 19.500h14"/>');
+const DOSYA = svg('<path d="M5.500 3.500H14l4.500 4.500v12.500h-13z"/><path class="d" d="M14 3.500V8h4.500z"/>'), OYNAT = svg('<path class="d" d="M8 5.500v13l10.500-6.500z"/>'), INDIR = svg('<path d="M12 4v11.500M7 10.700l5 5 5-5M4.500 20.500h15"/>');
 const dersSayfasi = (id) => (dersBul(id).ie ? `https://learn.ieu.edu.tr/student/courses/${dersBul(id).ie}#unitplan` : SISTEMLER.ieulearn.adres);
 const yeniYazisi = (id, x) => dersteYeni(id, x) && h`, <strong>yeni</strong>`;
 const notlari = (l) => l.map((a) => h`<div class="hoca-notu">${a.yer && h`<strong>${a.yer}</strong>`}${metin(a.metin)}${a.eksik && h`<small>Bu bölüm okunamadı. ${dis(a.eksik, "IEULearn’de aç")}</small>`}</div>`); // hocanın bölüme ya da klasöre yazdıkları

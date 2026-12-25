@@ -21,3 +21,6 @@ let girisler = []; const girisleriOku = async () => { girisler = await yerliGiri
 const girisKarti = () => ayarGrubu("Kayıtlı girişler", girisler.length ? girisler.map((id) => h`<li>${ayarIci(SISTEM_IKON[id], SISTEMLER[id].ad)}<span class="tuslar"><button type="button" class="dugme ikincil" id="giris-sil-${id}" data-eylem="giris-sil" data-id="${id}">Sil<span class="gizli"> ${SISTEMLER[id].ad} girişini</span></button></span></li>`) : h`<li class="soz"><p>Kayıtlı giriş yok. Bir sisteme girince Orb kaydetmek ister misin diye sorar.</p></li>`, h`<p>Yalnızca bu telefonda, şifrelenmiş durur. OBS’nin güvenlik kodunu yine sen yazarsın.</p>`);
 EYLEMLER["giris-sil"] = async ({ id }) => { await yerliGirisSil(id); await girisleriOku(); bildir(`${SISTEMLER[id].ad} girişi silindi.`); };
 girisleriOku();
+// Seçilen tema (temaUygula, ortak.js) telefonun çubuklarına ve okul sayfalarının üstündeki şeride de geçer: açılışta, Ayarlar'da ve senkronla değişince.
+let gidenTema; const temaGonder = () => { const { tema } = document.documentElement.dataset; if (tema && tema !== gidenTema) { gidenTema = tema; yerliTema(tema).catch(() => {}); } };
+new MutationObserver(temaGonder).observe(document.documentElement, { attributeFilter: ["data-tema"] }); temaGonder();

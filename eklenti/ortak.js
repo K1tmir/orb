@@ -260,7 +260,7 @@ function bildir(metin, geri) {
   const kutu = document.getElementById("bildirim");
   kutu.innerHTML = h`<p>${metin}</p>${geri && h`<button type="button" data-eylem="geri-al">Geri al</button>`}`;
   clearTimeout(bildirimSaati);
-  bildirimSaati = setTimeout(() => { if (!kutu.contains(document.activeElement)) kutu.innerHTML = ""; }, 12000);
+  bildirimSaati = setTimeout(() => { if (!kutu.contains(document.activeElement)) kutu.innerHTML = ""; }, metin.length < 40 ? 5000 : 12000); // uzun metin okunabilsin
 }
 
 // Sıkıştırmadan zip: ders dosyaları (pdf, pptx, docx) zaten sıkışık. dosyalar: [{ yol, bayt }]. shortcut: zip64 yok, toplam 4 GB'ı geçmemeli.
@@ -299,7 +299,7 @@ const EYLEMLER = {
     const m = mesajBul(id), liste = satirlar().map((e) => e.dataset.mesaj), i = liste.indexOf(id);
     const sonraki = liste[i + 1] ?? liste[i - 1] ?? null, listeden = !!dugme.closest("[data-mesaj]");
     degistir((d) => d.biten.push(id));
-    bildir(`“${m.baslik}” ${eskiMail(m) ? "bitti sayıldı. 30 günden eski olduğu için yalnızca aramada çıkar." : "Bitenler’e taşındı."} ${SISTEMLER[m.sistem].de} bir şey değişmedi.`, () => degistir((d) => { d.biten = d.biten.filter((x) => x !== id); }));
+    bildir(eskiMail(m) ? "Bitti, artık yalnızca aramada." : "Bitenler’e taşındı.", () => degistir((d) => { d.biten = d.biten.filter((x) => x !== id); }));
     bittiSonrasi(id, sonraki, listeden);
   },
   "hepsi-bitti"({ ders, idler }) {
@@ -310,7 +310,7 @@ const EYLEMLER = {
   },
   sessize({ anahtar, ad }) { degistir((d) => { (d.sessiz ??= {})[anahtar] = ad; }); bildir(`${ad} sessizde. Mailleri Bekleyen’in sonundaki Sessizde’de durur, Webmail’de bir şey değişmedi.`, () => degistir((d) => { delete d.sessiz?.[anahtar]; })); ciz(); (document.getElementById("ses") ?? document.getElementById("baslik"))?.focus(); },
   "sesi-ac"({ anahtar }) { const ad = durum.sessiz[anahtar]; degistir((d) => { delete d.sessiz[anahtar]; }); bildir(`${ad} artık sessizde değil.`, () => degistir((d) => { (d.sessiz ??= {})[anahtar] = ad; })); ciz(); (document.getElementById("ses") ?? document.getElementById("baslik"))?.focus(); },
-  "geri-koy"({ id }) { degistir((d) => { d.biten = d.biten.filter((x) => x !== id); }); bildir(`“${mesajBul(id).baslik}” ${eskiMail(mesajBul(id)) ? "artık bitti sayılmıyor" : "listeye geri kondu"}.`); ciz(); document.getElementById("baslik")?.focus(); },
+  "geri-koy"({ id }) { degistir((d) => { d.biten = d.biten.filter((x) => x !== id); }); bildir(eskiMail(mesajBul(id)) ? "Artık bitti sayılmıyor." : "Listeye geri kondu."); ciz(); document.getElementById("baslik")?.focus(); },
   "geri-al"() { geriAl?.(); bildir("Geri alındı."); ciz(); document.getElementById("baslik")?.focus(); },
   // saatler: "ders@an,ders@an". Hepsi işaretliyse kaldırır, değilse hepsini işaretler.
   saat({ saatler }) { const l = saatler.split(",").map((x) => x.split("@")); yoklamaYaz(l, !l.every(([d, an]) => kacan(d, [an]).length)); },

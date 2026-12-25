@@ -38,7 +38,7 @@ const KAYNAKLAR = {
   // Herkese açık sayfalar, oturumsuz
   takvim: () => ["https://www.ieu.edu.tr/tr/akademik-takvim", { credentials: "omit" }],
   kulupEtkinlikleri: () => ["https://club.ieu.edu.tr/etkinlikler", { credentials: "omit", sure: 60000 }], // geçmişiyle birlikte 2,5 MB
-  afis: ({ yol }) => { const u = new URL(yol, "https://club.ieu.edu.tr"); if (u.origin !== "https://club.ieu.edu.tr" || !u.pathname.startsWith("/demo1/media/event-documents/") || /%2f|%5c/i.test(u.pathname)) throw new Error("afiş değil"); return [u.origin + u.pathname, { credentials: "omit", sure: 60000, resim: 960 }]; },
+  afis: ({ yol }) => { const u = new URL(yol, "https://club.ieu.edu.tr"); if (u.origin !== "https://club.ieu.edu.tr" || !u.pathname.startsWith("/demo1/media/event-documents/") || /%2f|%5c/i.test(u.pathname)) throw new Error("afiş değil"); return [u.origin + u.pathname, { credentials: "omit", sure: 60000, resim: 1200 }]; },
   kulupler: ({ sayfa }) => [`https://club.ieu.edu.tr/ogrenci-kulupleri?page=${no(sayfa)}`, { ...PARCA, credentials: "omit" }],
   izlence: ({ kod, yeni }) => { if (!/^\p{Lu}{2,8} \d{3,4}\p{Lu}?$/u.test(kod)) throw new Error("ders kodu değil"); return [`https://ects.ieu.edu.tr/new/syllabus${yeni ? "_v2" : ""}.php?course_code=${encodeURIComponent(kod)}&lang=tr`, { credentials: "omit" }]; },
 };

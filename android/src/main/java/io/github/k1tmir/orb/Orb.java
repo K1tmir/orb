@@ -1,13 +1,18 @@
 package io.github.k1tmir.orb;
 
 import android.app.Activity;
+import android.app.UiModeManager;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.content.IntentSender;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
@@ -33,6 +38,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.webkit.JavaScriptReplyProxy;
@@ -96,6 +102,9 @@ public final class Orb extends Activity {
   private WebChromeClient.CustomViewCallback tamEkranBitti;
   private LinearLayout okulKutusu;
   private TextView okulAdi;
+  private Button don;
+  private ProgressBar ilerleme;
+  private String tema; // Ayarlar'daki seçim: otomatik, acik, koyu
   private WebView arayuz, obs, okul, sessiz;
   private Runnable sessizBitti;
   private String tarayici;
@@ -110,6 +119,7 @@ public final class Orb extends Activity {
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
       TextView t = new TextView(this); t.setText("Orb için Android System WebView’in güncellenmesi gerekiyor. Play Store’dan güncelleyip yeniden aç."); t.setPadding(48, 160, 48, 48); t.setTextSize(18); setContentView(t); return;
     }
+    tema = getPreferences(MODE_PRIVATE).getString("tema", "otomatik");
     setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC); // ses tuşları videonun sesini değiştirsin
     kur();
   }
@@ -136,15 +146,40 @@ public final class Orb extends Activity {
     });
     WebViewCompat.addWebMessageListener(arayuz, "yerli", Set.of(KOKEN), (v, m, koken, anaCerceve, cevap) -> { if (anaCerceve) al(m.getData(), cevap); });
 
-    okulAdi = new TextView(this); okulAdi.setTextColor(getColor(R.color.murekkep)); okulAdi.setSingleLine(true); okulAdi.setEllipsize(android.text.TextUtils.TruncateAt.START);
-    Button don = new Button(this); don.setText("Orb’a dön"); don.setAllCaps(false); don.setOnClickListener((v) -> don());
+    okulAdi = new TextView(this); okulAdi.setSingleLine(true); okulAdi.setEllipsize(android.text.TextUtils.TruncateAt.START);
+    don = new Button(this); don.setText("Orb’a dön"); don.setAllCaps(false); don.setOnClickListener((v) -> don());
     LinearLayout serit = new LinearLayout(this); serit.setGravity(Gravity.CENTER_VERTICAL); int p = Math.round(12 * getResources().getDisplayMetrics().density); serit.setPadding(p, 0, p, 0);
     serit.addView(okulAdi, new LinearLayout.LayoutParams(0, -2, 1)); serit.addView(don);
+    ilerleme = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); ilerleme.setContentDescription("Sayfa yükleniyor"); ilerleme.setVisibility(View.INVISIBLE);
+    ilerleme.setProgressTintList(ColorStateList.valueOf(getColor(R.color.turuncu))); ilerleme.setIndeterminateTintList(ColorStateList.valueOf(getColor(R.color.turuncu)));
     sayfalar = new FrameLayout(this);
-    okulKutusu = new LinearLayout(this); okulKutusu.setOrientation(LinearLayout.VERTICAL); okulKutusu.setBackgroundColor(getColor(R.color.zemin)); okulKutusu.addView(serit); okulKutusu.addView(sayfalar, new LinearLayout.LayoutParams(-1, 0, 1)); okulKutusu.setVisibility(View.GONE);
-    kok.addView(arayuz); kok.addView(okulKutusu); setContentView(kok);
+    okulKutusu = new LinearLayout(this); okulKutusu.setOrientation(LinearLayout.VERTICAL); okulKutusu.addView(serit); okulKutusu.addView(ilerleme, new LinearLayout.LayoutParams(-1, p / 3)); okulKutusu.addView(sayfalar, new LinearLayout.LayoutParams(-1, 0, 1)); okulKutusu.setVisibility(View.GONE);
+    kok.addView(arayuz); kok.addView(okulKutusu); setContentView(kok); boya();
     arayuz.loadUrl(KOKEN + "/orb/index.html");
   }
+
+  // ---------- Tema ----------
+  /** Seçilen temanın renkleri. Otomatikte telefonunki. */
+  private Context temali() {
+    Configuration c = new Configuration(getResources().getConfiguration());
+    if (!tema.equals("otomatik")) c.uiMode = c.uiMode & ~Configuration.UI_MODE_NIGHT_MASK | (tema.equals("koyu") ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
+    return createConfigurationContext(c);
+  }
+  @SuppressWarnings("deprecation") private void boya() { // çubuk renkleri Android 14 ve öncesinde geçerli, sonrasında arkadaki kok görünür
+    Context t = temali(); int zemin = t.getColor(R.color.zemin), murekkep = t.getColor(R.color.murekkep), acikMi = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+    kok.setBackgroundColor(zemin); okulKutusu.setBackgroundColor(zemin); okulAdi.setTextColor(murekkep); don.setTextColor(murekkep); don.setBackgroundTintList(ColorStateList.valueOf(t.getColor(R.color.dolgu)));
+    arayuz.setBackgroundColor(zemin);
+    getWindow().setStatusBarColor(zemin); getWindow().setNavigationBarColor(zemin);
+    boolean koyu = (t.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    getWindow().getInsetsController().setSystemBarsAppearance(koyu ? 0 : acikMi, acikMi);
+  }
+  private void temaSec(String x) {
+    tema = x; getPreferences(MODE_PRIVATE).edit().putString("tema", x).apply();
+    // Android 12 ve sonrası seçimi kendisi de saklar: açılış ekranı, sorular ve okul sayfaları da uyar. AUTO burada "telefonu izle" demek.
+    if (Build.VERSION.SDK_INT >= 31) getSystemService(UiModeManager.class).setApplicationNightMode(x.equals("koyu") ? UiModeManager.MODE_NIGHT_YES : x.equals("acik") ? UiModeManager.MODE_NIGHT_NO : UiModeManager.MODE_NIGHT_AUTO);
+    boya();
+  }
+  @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); if (okulKutusu != null) boya(); }
 
   // ---------- Köprü ----------
   private interface Is { Object yap() throws Exception; }
@@ -174,6 +209,7 @@ public final class Orb extends Activity {
           ContentValues d = new ContentValues(); d.put(MediaStore.Downloads.IS_PENDING, 0); getContentResolver().update(Uri.parse(yer), d, null, null); return ad;
         });
         case "ac" -> { ac(Uri.parse(i.getString("adres"))); cevapla(cevap, no, null, null); }
+        case "tema" -> { String x = i.getString("tema"); if (Set.of("otomatik", "acik", "koyu").contains(x)) { temaSec(x); cevapla(cevap, no, null, null); } else cevapla(cevap, no, null, "bilinmeyen tema"); }
         case "panoptoBagla" -> panoptoBagla(() -> cevapla(cevap, no, null, null));
         case "obsAdresi" -> cevapla(cevap, no, obs != null && OBS.equals(Uri.parse(String.valueOf(obs.getUrl())).getHost()) ? obs.getUrl() : null, null);
         case "obsGoster" -> { if (obs == null || !i.isNull("adres")) ac(Uri.parse(i.optString("adres"))); else goster(obs); cevapla(cevap, no, null, null); }
@@ -256,7 +292,7 @@ public final class Orb extends Activity {
   private WebView okulGorunumu() { return okul != null ? okul : (okul = okulSayfasi()); }
 
   private WebView okulSayfasi() {
-    WebView w = gorunum(); WebSettings a = w.getSettings(); a.setUserAgentString(tarayici);
+    WebView w = gorunum(); w.setBackgroundColor(android.graphics.Color.WHITE); WebSettings a = w.getSettings(); a.setUserAgentString(tarayici); // zemin yazmayan sayfa koyu temada okunur kalsın
     a.setMediaPlaybackRequiresUserGesture(false); // kayda dokunulunca başlasın: Panopto videoyu yükledikten sonra başlatıyor, o an dokunma sayılmıyor
     a.setUseWideViewPort(true); a.setLoadWithOverviewMode(true); a.setBuiltInZoomControls(true); a.setDisplayZoomControls(false);
     w.setWebViewClient(new Istemci() {
@@ -267,7 +303,7 @@ public final class Orb extends Activity {
         if (i.isForMainFrame() && i.hasGesture()) ac(i.getUrl()); return true;
       }
       @Override public void onReceivedHttpError(WebView v, WebResourceRequest i, WebResourceResponse r) { if (v == okul && PANOPTO.equals(Uri.parse(String.valueOf(v.getUrl())).getHost())) videoHatasi("HTTP " + r.getStatusCode() + " " + i.getUrl()); }
-      @Override public void onReceivedError(WebView v, WebResourceRequest i, WebResourceError h) { if (v == okul && PANOPTO.equals(Uri.parse(String.valueOf(v.getUrl())).getHost())) videoHatasi(h.getDescription() + " " + i.getUrl()); }
+      @Override public void onReceivedError(WebView v, WebResourceRequest i, WebResourceError h) { if (i.isForMainFrame() && v.getVisibility() == View.VISIBLE) ilerleme.setVisibility(View.INVISIBLE); if (v == okul && PANOPTO.equals(Uri.parse(String.valueOf(v.getUrl())).getHost())) videoHatasi(h.getDescription() + " " + i.getUrl()); }
       @Override public void doUpdateVisitedHistory(WebView v, String url, boolean yeniden) { if (v.getVisibility() == View.VISIBLE) okulAdi.setText(Uri.parse(url).getHost()); }
       @Override public void onPageFinished(WebView v, String url) {
         CookieManager.getInstance().flush(); if (v != sessiz) v.evaluateJavascript("(" + GIRIS + ")(null)", (x) -> girisBak(v, Uri.parse(url).getHost(), x));
@@ -343,9 +379,14 @@ public final class Orb extends Activity {
   private boolean oynaticiMi() { return oynatici(Uri.parse(String.valueOf(okul.getUrl()))); }
   private void okuluKapat() { WebView w = okul; okul = null; tamEkranKapat(); sayfalar.removeView(w); w.destroy(); }
 
+  /** Çubuk yalnızca görünen okul sayfasını izler. Sunucu cevap verene kadar yüzde artmaz: o sırada çubuk akar. */
+  private void ilerle(WebView w) {
+    if (w.getParent() != sayfalar || w.getVisibility() != View.VISIBLE) return;
+    int p = w.getProgress(); ilerleme.setIndeterminate(p <= 10); ilerleme.setProgress(p); ilerleme.setVisibility(p < 100 ? View.VISIBLE : View.INVISIBLE);
+  }
   private void goster(WebView w) {
     for (int i = 0; i < sayfalar.getChildCount(); i++) sayfalar.getChildAt(i).setVisibility(sayfalar.getChildAt(i) == w ? View.VISIBLE : View.INVISIBLE);
-    okulAdi.setText(w.getUrl() == null ? "" : Uri.parse(w.getUrl()).getHost()); okulKutusu.setVisibility(View.VISIBLE); arayuz.setVisibility(View.INVISIBLE); w.requestFocus();
+    okulAdi.setText(w.getUrl() == null ? "" : Uri.parse(w.getUrl()).getHost()); okulKutusu.setVisibility(View.VISIBLE); arayuz.setVisibility(View.INVISIBLE); ilerle(w); w.requestFocus();
   }
   /** Oynatıcının durumu teknik rapora: yalnızca video öğelerinin hali ve sayfanın hataları. */
   private static final String VIDEO_HALI = """
@@ -370,8 +411,8 @@ public final class Orb extends Activity {
   private WebView gorunum() {
     WebView w = new WebView(this); WebSettings a = w.getSettings();
     a.setJavaScriptEnabled(true); a.setDomStorageEnabled(true); a.setAllowFileAccess(false); a.setAllowContentAccess(false); a.setSupportMultipleWindows(false); a.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-    w.setBackgroundColor(getColor(R.color.zemin));
     w.setWebChromeClient(new WebChromeClient() {
+      @Override public void onProgressChanged(WebView v, int p) { ilerle(v); }
       @Override public void onShowCustomView(View v, CustomViewCallback bitti) { tamEkranAc(v, bitti); }
       @Override public boolean onConsoleMessage(ConsoleMessage m) {
         if (w == okul && m.messageLevel() == ConsoleMessage.MessageLevel.ERROR && PANOPTO.equals(Uri.parse(String.valueOf(w.getUrl())).getHost())) runOnUiThread(() -> videoHatasi(m.message()));

@@ -1,419 +1,445 @@
 // OKULUN GERÇEK DERS LİSTESİ, uydurma değil: https://ects.ieu.edu.tr herkese açık AKTS kataloğundaki bütün programların müfredat sayfalarından, 23.12.2026'da okundu.
 // Şimdiki ve eski müfredatlar birlikte. Kişisel veri yok.
-// Simgeleri Sonnet çizdi. Hangi derse hangisinin geleceğini Haiku yalnızca dersin adına bakarak seçti, 33 ad sonradan elle düzeltildi. Listede olmayan ders "kitap" alır.
+// Simgeleri 25.12.2026'da Sonnet yeniden çizdi: dolu gövde, en çok beş parça, 18 pikselde okunur (sınıflar arayuz.css'te: d dolu, k ve kd rozet renginde kesik). Dersleri de Sonnet yeniden eşleştirdi. Yalnızca dersin adına bakıldı. Listede olmayan ders "kitap" alır.
 const DERS_SIMGELERI = {
-  "turev": "<path d=\"M17 5c-1-2-4-2.500-4.500 1L11.500 18c-.5 3.500-3.500 3-4.500 1\"/>", // Kalkülüs, türev-integral, mühendislik matematiği, analitik yöntemler, kompleks analiz (Analiz dersleri: sonsuzluk; temel/mesleki matematik: abakus)
-  "matris": "<path d=\"M7 4H4v16h3M17 4h3v16h-3\"/><path d=\"M9 9h.01M15 9h.01M9 15h.01M15 15h.01M12 12h.01\"/>", // Cebir (genel), kodlama teorisinin cebirsel konuları
-  "can-egrisi": "<path d=\"M3.5 18c5 0 5-11.5 8.5-11.500S15.5 18 20.5 18\"/>", // Olasılık ve istatistik (birlikte), aktüerya, Aktüerya, rastgele değişkenler ve dağılımlar, istatistiki karar teorisi, parametrik olmayan istatistik, kapula ve diğer ileri istatistik konuları (olasılık: galton; stokastik süreçler: rastgele-yuruyus; genel istatistik: histogram)
-  "kume": "<circle cx=\"9\" cy=\"12\" r=\"6\"/><circle cx=\"15\" cy=\"12\" r=\"6\"/>", // Ayrık matematik, mantık, küme teorisi, soyut matematik, sayılar teorisi, hesaplama kuramı ve otomata
-  "geometri": "<path d=\"M4 19h16L4 5z\"/><path d=\"M4 15h4v4\"/>", // Geometri, topoloji, analitik ve cebirsel geometri, mimari geometri, fraktallar, ölçü teorisi
-  "optimizasyon": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 12h.01\"/>", // Genel optimizasyon dersleri, optimizasyonda özel konular, çok amaçlı ve bulanık eniyileme, yönetim bilimi
-  "sayisal": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8.5 7.500h7M8.5 12.500h.01M12 12.500h.01M15.5 12.500h.01M8.5 17h.01M12 17h.01M15.5 17h.01\"/>", // Sayısal/nümerik analiz ve yöntemler, hesaplamalı bilim, MATLAB, finansta sayısal hesap
-  "atom": "<circle cx=\"12\" cy=\"12\" r=\"1.2\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.7\" transform=\"rotate(45 12 12)\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.7\" transform=\"rotate(-45 12 12)\"/>", // Temel ve genel fizik: Fizik I-II, istatistiksel fizik, biyofizik
-  "erlen": "<path d=\"M9 3.500h6M10 4v5l-5 9c-.8 1.500.2 3 1.8 3h10.400c1.600 0 2.6-1.500 1.800-3l-5-9V4M7.500 15h9\"/>", // Kimya: genel, temel ve organik kimya ile laboratuvarları, biyokimya, protein kimyası, madde ve enerji denklikleri
-  "dna": "<path d=\"M7 3c0 8 10 10 10 18M17 3c0 8-10 10-10 18M8.500 6h7M8.500 18h7\"/>", // Moleküler biyoloji (genel), biyoenformatik, genomik ve proteomik, transgenik organizmalar, moleküler biyofizik
-  "hucre": "<path d=\"M12 3.500c5 0 9 3 8.500 8.500s-4 8.500-9 8.500-8.500-3.500-8-9 3.500-8 8.500-8z\"/><circle cx=\"13.500\" cy=\"10.500\" r=\"3\"/><path d=\"M8 15h.01\"/>", // Biyoloji ve hücre: genel biyoloji, hücre ve doku mühendisliği, kök hücre, hücre sinyali ve ölümü, biyomalzeme, biyomühendislik temelleri
-  "mikrop": "<circle cx=\"12\" cy=\"12\" r=\"4.500\"/><path d=\"M12 7.500V4M15.900 9.800 19 8M15.900 14.200 19 16M12 16.500V20M8.100 14.200 5 16M8.100 9.800 5 8M12 3.500h.01M19.500 7.700h.01M19.500 16.300h.01M12 20.500h.01M4.500 16.300h.01M4.500 7.700h.01M11 11h.01M13.500 13h.01\"/>", // Enfeksiyon hastalıkları ve korunma, immünoloji ve bağışıklık, immünolojik yöntemler, parazitoloji, tropikal tıp, yaşlılık ve enfeksiyon
-  "kod": "<path d=\"m8 7-5 5 5 5M16 7l5 5-5 5M14 5l-4 14\"/>", // Programlama dilleri, kodlama, ileri dil konuları, bilgisayar mühendisliğine giriş
-  "agac-yapisi": "<circle cx=\"12\" cy=\"6\" r=\"2.2\"/><circle cx=\"6.5\" cy=\"17\" r=\"2.2\"/><circle cx=\"17.5\" cy=\"17\" r=\"2.2\"/><path d=\"M11 8 7.5 15M13 8l3.5 7\"/>", // Veri yapıları, algoritma tasarımı ve analizi
-  "veritabani": "<ellipse cx=\"12\" cy=\"6.5\" rx=\"6.5\" ry=\"2.5\"/><path d=\"M5.5 6.500v11c0 1.4 2.9 2.5 6.5 2.500s6.5-1.1 6.5-2.500v-11M5.5 12c0 1.4 2.9 2.5 6.5 2.500s6.5-1.1 6.5-2.5\"/>", // Veritabanı, SQL, veri depolama, dosyalama ve arşiv, büyük veri altyapısı
-  "ag": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"15\" y=\"16\" width=\"6\" height=\"5\" rx=\"1\"/><path d=\"M12 8v4M6 16v-4h12v4\"/>", // Bilgisayar ağları, dağıtık sistemler, ağ bilimi ve sosyal ağ analizi, nesnelerin interneti, bulut bilişim
-  "terminal": "<rect x=\"3\" y=\"4.500\" width=\"18\" height=\"15\" rx=\"2\"/><path d=\"m7 9 3 3-3 3M13 15h4\"/>", // İşletim sistemleri, Linux ve kabuk, sistem programlama, yazılım kurulumu ve sunucu yönetimi
-  "yapay-zeka": "<path d=\"M10 4c1 5 2 6 7 7-5 1-6 2-7 7-1-5-2-6-7-7 5-1 6-2 7-7zM18 15c.4 2 1 2.600 3 3-2 .4-2.600 1-3 3-.4-2-1-2.600-3-3 2-.4 2.600-1 3-3z\"/>", // Yapay zeka (genel), akıllı ve uzman sistemler, örüntü tanıma, yapay zeka uygulamaları
-  "yazilim": "<path d=\"m12 3 9 4.500-9 4.500-9-4.500zM3 12l9 4.500 9-4.500M3 16.500 12 21l9-4.500\"/>", // Yazılım mühendisliği kavramları ve ilkeleri, yazılım mimarisi, yazılım proje yönetimi ve ölçümü
-  "web": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><ellipse cx=\"12\" cy=\"12\" rx=\"4\" ry=\"9\"/><path d=\"M3 12h18\"/>", // Web tasarımı ve programlama, internet programcılığı ve yayıncılığı, web servisleri, mobil uygulama geliştirme
-  "kilit": "<rect x=\"5\" y=\"10.500\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2\"/>", // Siber ve bilgi güvenliği, kriptografi, şifreleme, kişisel verilerin korunması, unutulma hakkı
-  "islemci": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"1.500\"/><rect x=\"10\" y=\"10\" width=\"4\" height=\"4\"/><path d=\"M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3\"/>", // Bilgisayar mimarisi ve donanım, mikroişlemci, mikrodenetleyici, gömülü sistem (mantık tasarımı/FPGA: mantik-kapisi; VLSI: transistor)
-  "oyun": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"11\" rx=\"5.500\"/><path d=\"M7 12.500h4M9 10.500v4M15 11.500h.01M17 13.500h.01\"/>", // Oyun tasarımı, geliştirme ve programlama
-  "resim": "<rect x=\"3\" y=\"4.500\" width=\"18\" height=\"15\" rx=\"2\"/><circle cx=\"8.500\" cy=\"9.500\" r=\"1.500\"/><path d=\"m5 19 9-8 7 6\"/>", // Görüntü işleme, bilgisayar grafiği ve bilgisayarla görme, görsel kültür ve görsel okuma (uzaktan algılama: uydu)
-  "sacilim": "<path d=\"M4 4v16h16\"/><path d=\"m8 16 11-9M9 10h.01M13 7h.01M12 15h.01M17 13h.01\"/>", // Ekonometri, regresyon, veri analizi ve analitiği, nicel yöntemler, veri okuryazarlığı; Yapısal eşitlik modelleri, çok düzeyli modelleme, çok değişkenli analiz, sosyal bilimlerde niceliksel yöntemler
-  "klavye": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M7 10h.01M10.300 10h.01M13.700 10h.01M17 10h.01M8 14.500h8\"/>", // Klavye kullanımı, ofis programları, büro yönetimi yazılımları, bilgisayar okuryazarlığı
-  "devre": "<rect x=\"6.500\" y=\"7.500\" width=\"11\" height=\"9\" rx=\"3\"/><path d=\"M3 12h3.500M17.500 12H21M10.300 7.500v9M13.700 7.500v9\"/>", // Elektrik-elektronik devreleri (genel/seçilmiş konular), veri çeviriciler, biyomedikal devreler
-  "simsek": "<path d=\"M13.500 3 5 13.500h6L10.500 21 19 10.500h-6z\"/>", // Elektrik enerjisi üretimi, iletimi ve dağıtımı, güç sistemleri, yüksek gerilim
-  "anten": "<path d=\"m8 21 4-11 4 11M9.500 17h5M12 10h.01M8.500 13.500a5 5 0 0 1 0-7M15.500 13.500a5 5 0 0 0 0-7M5.500 16a9 9 0 0 1 0-12M18.500 16a9 9 0 0 0 0-12\"/>", // Haberleşme, kablosuz iletişim, antenler, telekomünikasyon
-  "sinyal": "<path d=\"M3 12h2l2-5 3 12 3-15 3 13 2-5h3\"/>", // İşaret/sinyal işleme, sinyaller ve sistemler, dalgalar
-  "robot": "<rect x=\"4\" y=\"8\" width=\"16\" height=\"12\" rx=\"3\"/><path d=\"M12 8V4M9 13v1M15 13v1M10 17h4\"/><circle cx=\"12\" cy=\"3.800\" r=\".8\"/>", // Robotik, mekatronik, otonom sistemler, otomasyon
-  "disli": "<path d=\"M18.4 10.4L20.9 10.6L20.9 13.4L18.4 13.6L17.7 15.4L19.3 17.3L17.3 19.3L15.4 17.7L13.6 18.4L13.4 20.9L10.6 20.9L10.4 18.4L8.6 17.7L6.7 19.3L4.7 17.3L6.3 15.4L5.6 13.6L3.1 13.4L3.1 10.6L5.6 10.4L6.3 8.6L4.7 6.7L6.7 4.7L8.6 6.3L10.4 5.6L10.6 3.1L13.4 3.1L13.6 5.6L15.4 6.3L17.3 4.7L19.3 6.7L17.7 8.6z\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/>", // Makine mühendisliği (genel), makine dinamiği, ileri dinamik, teçhizat, tasarım mühendisliği
-  "alev": "<path d=\"M12 3c1 4 6.500 6 6.500 11.500a6.500 6.500 0 0 1-13 0c0-3 1.500-5 3-6 0 2 1 3 2 3.500C10 9 10.500 6 12 3z\"/>", // Yanma, yangın, ısıl enerji, fırın ısısı, doğalgaz, kinetik
-  "damla": "<path d=\"M12 3.500c3 4 6.500 7.500 6.500 11a6.500 6.500 0 0 1-13 0c0-3.500 3.500-7 6.500-11z\"/><path d=\"M9 14.500a3 3 0 0 0 3 3\"/>", // Akışkanlar mekaniği, akarsu ve yeraltı suyu taşınımı, gözenekli ortamlar
-  "kiris": "<path d=\"M3 18h18M3 18 7.5 7h9L21 18M7.5 7l4.5 11 4.5-11\"/>", // Yapı analizi ve yapı statiği, dinamik, strüktür, yapı sağlığı, çelik yapılar
-  "malzeme": "<path d=\"m12 3 8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9\"/>", // Malzeme bilimi ve bilgisi, metalurji, kompozit, polimer ve ambalaj malzemeleri
-  "fabrika": "<path d=\"M3 20V10l6 4v-4l6 4V5h4.500l1.500 15z\"/>", // Endüstri mühendisliğine giriş, tesis planlaması, endüstriyel bilişim, teknoloji ve işlemler yönetimi (üretim sistemleri: konveyor; benzetim/kuyruk: kuyruk; imalat teknolojisi: matkap; endüstriyel organizasyon: satranc)
-  "kalite": "<circle cx=\"12\" cy=\"9\" r=\"6\"/><path d=\"m9.500 9 2 2 3-4M8.500 14 7 21l5-2.500 5 2.500-1.500-7\"/>", // Kalite yönetimi ve güvencesi, standartlar, akreditasyon
-  "bina": "<path d=\"M4 21V9l8-6 8 6v12M3 21h18M9.500 21v-6h5v6\"/>", // Mimarlık genel: bina bilgisi, mimarlık dersleri (özel simgesi olmayanlar). Tasarım stüdyosu: kat-plani; girişler: t-cetveli; yapım: iskele; çatı/yalıtım: cati; konut: kapi; modern akımlar: modern-villa
-  "vinc": "<path d=\"M7 21V3h2l11 5H7M17 8v5M4 21h9\"/><rect x=\"15\" y=\"13\" width=\"4\" height=\"4\"/>", // İnşaat ve yapım yönetimi, şantiye, inşaat makineleri, kaldırma araçları, metraj ve keşif
-  "tugla": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"1\"/><path d=\"M3 9.700h18M3 14.300h18M9 5v4.700M15 9.700v4.600M9 14.300V19\"/>", // Betonarme dışı yapı elemanları, kâgir ve geleneksel yapım, yapım teknikleri, onarım-güçlendirme
-  "dag": "<path d=\"m3 19 6.500-12 4 7 2.500-4 5 9z\"/>", // Zemin mekaniği, temel inşaatı, jeoloji, maden, coğrafya
-  "pergel": "<circle cx=\"12\" cy=\"5\" r=\"2\"/><path d=\"M11 6.800 6 20M13 6.800 18 20M8.500 14c2 1.500 5 1.500 7 0\"/>", // Teknik resim ve elle teknik çizim, eskiz, tasarım söylemi (bilgisayar destekli çizim/CAD: cizim-ekrani; ürün tasarım stüdyosu: su-isiticisi)
-  "sutun": "<path d=\"M6 4h12M7 8h10M9 8v10M15 8v10M12 8v10M7 18h10M5 21h14\"/>", // Mimarlık tarihi, tarihi yapılar, rölöve, arkeoloji
-  "koltuk": "<path d=\"M6 11V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4M6 17H3v-5a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H6M5 17v3M19 17v3\"/>", // İç mimarlık (genel), iç mimarlık stüdyoları, iç mekan tasarım tarihi ve detayları, iç mekan tekstilleri
-  "ampul": "<path d=\"M9 17c0-3-3.500-4-3.500-7.500a6.500 6.500 0 0 1 13 0c0 3.500-3.500 4.500-3.500 7.500zM9.500 21h5\"/>", // Yaratıcılık, yaratıcı düşünce, inovasyon ve yenilik (aydınlatma için: lambader)
-  "sehir": "<path d=\"M3 21V10h6v11M9 21V3h7v18M16 21v-8h5v8M3 21h18M12 7h1M12 11h1M12 15h1\"/>", // Şehir sosyolojisi, yerel yönetimler, kentleşme ve toplum (kentsel tasarım: sokak-lambasi; kent analizi ve imar: harita; mekân kuramları: oda-kosesi)
-  "yaprak": "<path d=\"M5 19C3 10 10 4 20 4c0 10-6 17-15 15zM4 20c3-6 6-8 11-10\"/>", // Çevre, ekoloji, sürdürülebilirlik, peyzaj, doğa, tarım, çevre hukuku ve politikaları
-  "ucak": "<path d=\"M12 3c1 0 1.500 1 1.500 2.500V9l7.500 4.500V16l-7.500-2.500V18l2.500 2v1L12 20l-4 1v-1l2.500-2v-4.500L3 16v-2.500L10.500 9V5.500C10.500 4 11 3 12 3z\"/>", // Havacılık yönetimi (genel), havayolu yönetimi, hava hukuku ve güvenliği, hava araçları
-  "roket": "<path d=\"M12 3c4 3 5 8 3.500 13h-7C7 11 8 6 12 3zM8.500 12 5 15.500V20l4-2.500M15.500 12l3.500 3.500V20l-4-2.500M12 18.500V21\"/><circle cx=\"12\" cy=\"9.500\" r=\"1.500\"/>", // Uzay mühendisliği, uzay araçları, roket ve itki sistemleri
-  "gemi": "<path d=\"M3.5 13h17l-3 5.500h-11zM12 13V3l6 7h-6M3 20c2-1.500 4-1.500 6 0s4 1.500 6 0 4-1.500 6 0\"/>", // Denizcilik, gemi ve yat tasarımı, deniz taşımacılığı ve deniz hukuku, liman
-  "terazi": "<path d=\"M12 4v16M8 20h8M5.5 7h13M5.5 7 3 13h5zM18.5 7 16 13h5z\"/>", // Hukuk (genel), hukuka giriş ve temel ilkeler, hukuk felsefesi ve sosyolojisi, Anglo-Sakson ve karşılaştırmalı hukuk, hukukta araştırma, sağlık ve medya hukuku, özel dal simgesi olmayan hukuk dersleri
-  "tokmak": "<rect x=\"8.500\" y=\"3.500\" width=\"6\" height=\"9.500\" rx=\"1\" transform=\"rotate(-45 11.500 8.250)\"/><path d=\"M9.400 10.400 3.500 16.300M12 20.500h8.500\"/>", // Medeni usul (muhakeme) ve yargılama hukuku, idari yargı dışındaki dava usulleri, milletlerarası usul hukuku
-  "parmak-izi": "<path d=\"M5.500 7c3-4.500 10-4.500 13 0M4 16c-1-10 7-9 8-9 5 0 8 3 8 9M8 19.500C9.500 16 8 11 12 11s3.500 4 4 9M12 15c0 2.500-.5 4.500-1.500 6\"/>", // Ceza hukuku genel ve özel hükümler, adli tıp, uluslararası ceza hukuku
-  "meclis": "<path d=\"M3 21h18M5 18v-6M9.500 18v-6M14.500 18v-6M19 18v-6M3 9h18M5 9c1-7 13-7 14 0M12 3v1\"/>", // Kamu hukuku (genel), devlet, kamu yönetimi, düzenleyici ve denetleyici kurumlar
-  "sozlesme": "<path d=\"M6 3h9l4 4v14H6zM14.500 3v5H19M9 17c1.500-4 2.500-4 3 0 1-2 2-2 4 0M9 11h3\"/>", // Borçlar hukuku, sözleşmeler, noterlik, genel işlem şartları, sağlık mevzuatı
-  "anahtar": "<circle cx=\"7\" cy=\"12\" r=\"4\"/><path d=\"M11 12h10M17 12v4M21 12v3\"/>", // Eşya hukuku, mülkiyet, medeni hukuk, kişiler hukuku
-  "canta": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M8.500 8V5h7v3M3 13h18\"/>", // Ticaret hukuku ve ticari işletme hukuku (genel), ticaret sicili, ortaklıklar hukuku (genel), işletmecilik, işletmeye giriş ve yönetimi, iş ortamı
-  "fikir-hakki": "<path d=\"M9.500 14c1-2.500 0-4-.5-5.500a3.200 3.200 0 1 1 6 0c-.5 1.500-1.500 3-.5 5.500M5 14h14v3.500H5zM5 20.500h14\"/>", // Fikri mülkiyet, patent, marka hukuku, telif
-  "insan-haklari": "<circle cx=\"12\" cy=\"5.300\" r=\"2.200\"/><path d=\"m4 9 8 2.500L20 9M12 11.500V15l-4 6M12 15l4 6\"/>", // İnsan hakları hukuku ve sözleşmeleri, temel ve sosyal haklar, hasta hakları, insancıl hukuk, bireysel başvuru, geçiş dönemi adaleti
-  "vergi": "<path d=\"M6 3h12v18l-2-1.500-2 1.500-2-1.500-2 1.500-2-1.500L6 21zM9 15l6-7M9.500 8.500h.01M14.500 14.500h.01\"/>", // Vergi hukuku ve mevzuatı, kamu maliyesi, mali mevzuat, gümrük vergileri
-  "arz-talep": "<path d=\"M5 5c2 7 6 11 14 13M5 18C13 16 17 12 19 5\"/>", // Mikroekonomi, iktisat (genel), ekonomiye giriş ve ilkeleri, politik ekonomi, matematiksel iktisat, iktisadi düşünceler tarihi
-  "buyume": "<path d=\"M4 20v-5M9.500 20v-8M15 20v-6M20.500 20v-11M4 10l5.500-4 5.500 2.500 5-5M16.500 3.500H20V7\"/>", // Makroekonomi teorisi ve ilkeleri, dünya, bölgesel, uluslararası ve Türkiye ekonomisi (büyüme ve kalkınma: agac)
-  "hesap-defteri": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"1.500\"/><path d=\"M12 4v16M3 9h18M6 13h3M6 16.500h3M15 13h3\"/>", // Muhasebe: genel, finansal, orta düzey, ileri ve yönetim muhasebesi, muhasebe teorisi ve semineri, muhasebe standartları (raporlama/tablo analizi: mali-rapor; bilgisayarlı muhasebe: bilgisayarli-muhasebe)
-  "mum-grafik": "<path d=\"M6 4v4M6 16v3M12 7v3M12 17v4M18 3v3M18 13v4\"/><rect x=\"4\" y=\"8\" width=\"4\" height=\"8\"/><rect x=\"10\" y=\"10\" width=\"4\" height=\"7\"/><rect x=\"16\" y=\"6\" width=\"4\" height=\"7\"/>", // Finans (genel), finans ekonomisi, finansal matematik ve modelleme, yatırım analizi, portföy, türev ürünler, sermaye piyasası hukuku
-  "banka": "<rect x=\"3\" y=\"3.500\" width=\"18\" height=\"15\" rx=\"2\"/><circle cx=\"10\" cy=\"11\" r=\"3.500\"/><path d=\"M13.500 11H17M17 8.500v5M6 18.500V21M18 18.500V21\"/>", // Banka ve bankacılık, kredi, finansal kurumlar ve düzenlemeleri
-  "semsiye": "<path d=\"M3 12a9 9 0 0 1 18 0zM12 12v6.500a2.500 2.500 0 0 1-5 0\"/>", // Sigortacılık, emeklilik, sosyal güvenlik, aktüeryal teminat
-  "zar": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3.5\"/><path d=\"M8.500 8.500v.01M15.500 8.500v.01M12 12v.01M8.500 15.500v.01M15.500 15.500v.01\"/>", // Risk analizi ve yönetimi, acil durum planı, tehlikeli maddeler
-  "megafon": "<path d=\"M4 10v4h3l11 5V5L7 10zM7 14l1.500 6h3L10 15M21 10v4\"/>", // Pazarlama (genel), pazarlama yönetimi, pazarlama iletişimi, halkla ilişkiler amaçlı pazarlama, iletişim kampanyası
-  "sepet": "<path d=\"M3 4h2.500l2.500 11h10l2.500-8H6.500\"/><circle cx=\"9\" cy=\"19.500\" r=\"1.200\"/><circle cx=\"17\" cy=\"19.500\" r=\"1.200\"/>", // Satın alma, satış işlemleri, dağıtım kanalları, tüketici davranışı, tüketici hukuku
-  "insan-kaynaklari": "<circle cx=\"9\" cy=\"8\" r=\"3.500\"/><path d=\"M3 20c0-8 12-8 12 0M15.500 5a3.500 3.500 0 0 1 0 6M18 14.500c2 1 3 3 3 5.500\"/>", // Örgütsel davranış, örgüt kuramları, yönetim ve organizasyon, ekip ve grup dinamikleri, kurum kültürü
-  "pano-plan": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M3 9h18M7 13h6M10 17h7\"/>", // Proje yönetimi ve hazırlama, takım projesi, proje bütçeleme, stratejik planlama; Etkinlik, kongre ve fuar yönetimi, kampanya planlaması, planlama
-  "lojistik": "<path d=\"M3 6h11v11H3zM14 10h4l3 3.500V17h-7\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/>", // Lojistiğe giriş, genel lojistik yönetimi ve ilkeleri, vaka çalışmaları, güncel konular (uluslararası/intermodal: konteyner; demiryolu: tren; karayolu ve ulaştırma: otoyol; planlama ve modelleme: rota; operasyon ve atölye: forklift)
-  "koli": "<rect x=\"3\" y=\"12\" width=\"8\" height=\"8\"/><rect x=\"13\" y=\"12\" width=\"8\" height=\"8\"/><rect x=\"8\" y=\"4\" width=\"8\" height=\"8\"/>", // Ambalaj, etiketleme, paketleme, elle taşıma
-  "dis-ticaret": "<path d=\"M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4\"/>", // Uluslararası ticaret ve dış ticaret (genel), Incoterms, ticari belgeler, uluslararası ticaret ve işletmecilik, çok uluslu şirketler
-  "stetoskop": "<path d=\"M4.500 3v5a5 5 0 0 0 10 0V3M9.500 13v3.500a4.500 4.500 0 0 0 9 0v-2\"/><circle cx=\"18.500\" cy=\"12\" r=\"2.500\"/>", // Tıbbın Bilimsel Temelleri I-VI, aile hekimliği intörnlüğü, fiziksel tanı, genitoüriner tıp, romatolojik hastalıklar, tıbbi konular
-  "hemsire": "<path d=\"M4 9c4-5 12-5 16 0l-2 9H6zM12 9.500v5M9.500 12h5\"/>", // Hemşireliğin genel dersleri: esasları, yönetimi, araştırması, profesyonellik, onkoloji ve kültürlerarası hemşirelik (kronik hastalıklar hariç)
-  "hap": "<rect x=\"2.500\" y=\"8.500\" width=\"19\" height=\"7\" rx=\"3.500\" transform=\"rotate(-45 12 12)\"/><path d=\"m9.500 9.500 5 5\"/>", // Farmakoloji, toksikoloji ile farmakoloji, ilaç-besin etkileşimi, psikofarmakoloji, ilaç geliştirme ve ruhsatlandırma
-  "kemik": "<path d=\"M8.500 13.500 13.500 8.500c-1-2 0-4.500 2-4.500 1.500 0 2 1 2 2.500 1.500 0 2.500.5 2.500 2 0 2-2.500 3-4.500 2l-5 5c1 2 0 4.500-2 4.500-1.500 0-2-1-2-2.500C5 17.500 4 17 4 15.500c0-2 2.500-3 4.500-2z\"/>", // Anatomi, kas-iskelet ve hareket sistemi hastalıkları, biyomekanik, ortopedik ve romatolojik rehabilitasyon, ortez ve protez
-  "kalp": "<path d=\"M12 20C6 16 3 12.500 3 9a4.500 4.500 0 0 1 9-1.500A4.500 4.500 0 0 1 21 9c0 3.500-3 7-9 11z\"/><path d=\"M6 12h3l1.500-2.500 2.500 5 1.500-2.500h3.500\"/>", // Kalp, dolaşım ve fizyoloji: EKG, fizyoloji, vücudun işlevsel organizasyonu, sağlığın değerlendirilmesi, sağlığın temelleri ve işlevsel temelleri
-  "beyin": "<path d=\"M12 5c-2-3-7-1.500-6 2-3 1-3 6 0 7-1 4 4 6.500 6 4 2 2.500 7 0 6-4 3-1 3-6 0-7 1-3.500-4-5-6-2zM12 5v13\"/>", // Nöroloji ve nörolojik hastalıklar, nöropsikoloji ve nöropsikolojik değerlendirme, nöropsikiyatri, nörolojik rehabilitasyon, hemisferik asimetriler, nöroekonomi
-  "egzersiz": "<path d=\"M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10\"/>", // Fizyoterapi ve rehabilitasyonun genel dersleri: temelleri, egzersiz prensipleri, klinik problem çözme, kanıta dayalı ve özel konular, dala özgü olmayan rehabilitasyon
-  "nester": "<path d=\"M3 21 12 12M12 12l6.500-8.500c2.500 1.500 3 5 1 7.500L15 15z\"/>", // Cerrahi ve cerrahi hemşireliği, cerrahi birimler hemşireliği, genel cerrahi
-  "ambulans": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M9 6V3.500h6V6M12 9.500v7M8.500 13h7\"/>", // Acil tıp ve intörnlüğü, ilk yardım eğitimi (yara bakımı değil), paramediklerin yasal sorumlulukları gibi genel acil dersleri
-  "rontgen": "<circle cx=\"12\" cy=\"12\" r=\"1.800\"/><path d=\"M9.700 8 7.300 4.300C4.800 6 3.500 8.700 3.500 11.500H8c0-1.500.7-2.700 1.700-3.500zM14.300 8l2.400-3.700c2.500 1.700 3.8 4.400 3.800 7.200H16c0-1.500-.7-2.700-1.700-3.500zM9.700 16l-2.400 3.700c2.800 1.800 6.600 1.800 9.400 0L14.300 16c-1.400.9-3.200.9-4.600 0z\"/>", // Radyoloji ve radyoterapi: radyolojik anatomi ve terminoloji, radyoterapi, nükleer tıp, radyoloji tarihi ve kalitesi, radyasyon fiziği
-  "goz": "<path d=\"M3 12c2.500-4.500 5.500-6.500 9-6.500s6.500 2 9 6.500c-2.500 4.500-5.500 6.500-9 6.500S5.500 16.500 3 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", // Göz anatomisi ve fizyolojisi, göz hastalıkları, duyu sistemi hastalıkları, görsel algı ve gözlem
-  "bebek": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 5c-2 0-2-2.500 1-2M9 12v.5M15 12v.5M9.500 16c1.500 1.500 3.500 1.500 5 0\"/>", // Çocuk sağlığı ve hemşireliği, pediatri, doğum, kadın sağlığı, üreme ve infertilite, pediyatrik rehabilitasyon (çocuk beslenmesi değil)
-  "baston": "<circle cx=\"11\" cy=\"5\" r=\"2\"/><path d=\"M10.500 9C8 10 7 13 7.500 15L6 21M8 15l4 2 1 4M10 10.500l3 3h4M17.500 13.500V21\"/>", // Geriatri ve gerontoloji, yaşlanma, yaşlanan toplum, geriatri hemşireliği, geriatrik rehabilitasyon, yaşlılarda kronik hastalıklar
-  "elma": "<path d=\"M12 8c-3-2.500-8-1-8 4.500 0 4 3 8.500 5.500 8.500 1 0 1.500-.5 2.500-.5s1.500.5 2.500.5c2.500 0 5.500-4.500 5.500-8.500 0-5.500-5-7-8-4.500zM12 8c0-3 1.500-4.500 4-5\"/>", // Beslenme ve diyetetik (genel): beslenme ilkeleri ve laboratuvarı, beslenme bilimleri, antropoloji ve beslenme, beslenme etiği ve hukuku, yaşlılarda beslenme
-  "halk-sagligi": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"17\" rx=\"1.500\"/><path d=\"M12 7v6M9 10h6M10 21v-4h4v4\"/>", // Halk ve toplum sağlığı, epidemiyoloji, sağlık hizmetleri ve yönetimi, hastane, küresel sağlık, halk sağlığı hemşireliği
-  "cihaz": "<path d=\"M9 3l5 3-4 8-5-3zM13 9c7 0 7 11-1 11M5 20h14M7 17h8\"/>", // Tıbbi cihazlar, biyomedikal enstrümantasyon ve mühendislik, laboratuvar aletleri, biyosensörler, sensörler
-  "zihin": "<path d=\"M6 21v-4c-3-3-3.500-9 0-12s10-3 12.500 1.500L20.500 12H18v4.500h-4V21M8.500 10.500c1-3 3-3 3.500 0s2.500 3 3.500 0\"/>", // Yalnızca psikolojinin genel dersleri: endüstriyel psikoloji, davranış bilimleri, davranış sorunları ve uyum, başka özel simgesi olmayan psikoloji dersleri
-  "terapi": "<circle cx=\"10\" cy=\"6.500\" r=\"2.500\"/><path d=\"M3 7c1 5 3 8 7 8h11v3H6c-2 0-3-5-3-11zM7 18v3M19 18v3\"/>", // Psikoterapi kuramları ve psikoterapilere giriş, klinik psikoloji, aile ve çift terapileri, psikososyal rehabilitasyon, psikiyatri (başka özel simgesi yoksa)
-  "toplum": "<circle cx=\"12\" cy=\"6\" r=\"2.800\"/><circle cx=\"5.500\" cy=\"11\" r=\"2.200\"/><circle cx=\"18.500\" cy=\"11\" r=\"2.200\"/><path d=\"M7.500 21v-3c0-6 9-6 9 0v3M3 20v-2c0-2 1-3 3-3M21 20v-2c0-2-1-3-3-3\"/>", // Sosyolojiye giriş, genel sosyoloji dersleri, sosyolojide seçilmiş konular, sosyal bilimin ilkeleri, insan ve toplum (tabakalaşma, göç, kır, iş, tüketim, teknoloji, kuram, demografi konuları kendi simgelerine gider)
-  "cinsiyet": "<circle cx=\"11\" cy=\"11\" r=\"4.500\"/><path d=\"M14.2 7.800 19 3M15 3h4v4M11 15.500V21M8.500 18.500h5\"/>", // Toplumsal cinsiyet, kadın çalışmaları, cinsellik, aile ve evlilik
-  "sandik": "<path d=\"M4 12h16v9H4zM8 12V3h8v9M10 7.500l1.500 1.500 3-3M8 16h8\"/>", // Siyaset bilimi (genel), Türk siyasal hayatı, karşılaştırmalı siyaset, seçim, demokrasi, kamuoyu ve seçmen davranışı, siyaset sosyolojisi
-  "kure": "<circle cx=\"11.500\" cy=\"10\" r=\"5.500\"/><path d=\"M17.500 4a8.500 8.500 0 0 1-12 12M11.500 18.500V21M7.500 21h8\"/>", // Uluslararası ilişkiler (giriş, teori, güncel konular), küreselleşme, dünya sistemi, uluslararası hukuk (dış politika ve diplomasi: capraz-bayrak; güvenlik: kale; örgütler: defne)
-  "yildizlar": "<path d=\"M20.5 12.0h.01M18.0 18.0h.01M12.0 20.5h.01M6.0 18.0h.01M3.5 12.0h.01M6.0 6.0h.01M12.0 3.5h.01M18.0 6.0h.01\"/><path d=\"M12.0 7.2L13.2 10.4L16.6 10.5L13.9 12.6L14.8 15.9L12.0 14.0L9.2 15.9L10.1 12.6L7.4 10.5L10.8 10.4z\"/>", // Avrupa Birliği hukuku, ekonomisi, siyaseti, tarihi ve kurumları, AB politikaları (yönetişim ve politika yapımı: dumen; bütünleşme kuramları, dış ilişkiler, komşuluk, Türkiye-AB: kopru)
-  "dusunur": "<path d=\"M8 15.500a4 4 0 0 1-.8-7.900A5 5 0 0 1 16.500 6.800a4.400 4.400 0 0 1 .5 8.700z\"/><circle cx=\"7.500\" cy=\"19.300\" r=\"1.200\"/>", // Felsefe, eleştirel düşünme, düşünce tarihi, bilim ve zihin felsefesi
-  "kum-saati": "<path d=\"M6 3h12M6 21h12M7.500 3c0 5 3 6.500 4.500 9 1.500-2.500 4.500-4 4.500-9M7.500 21c0-5 3-6.500 4.500-9 1.500 2.500 4.500 4 4.500 9M10 18h4\"/>", // Tarih: siyasi, diplomasi dışı genel tarih, ekonomi tarihi, Avrupa ve Osmanlı siyasi tarihi
-  "mezun-kep": "<path d=\"M3 9.500 12 5l9 4.500-9 4.500zM6.500 11.500v5c3 3 8 3 11 0v-5M21 9.500V15\"/>", // Eğitim bilimleri (genel), okul yönetimi, eğitim ve toplum, program geliştirme (sınıf içi ve öğretim yöntemi: yazi-tahtasi; okul öncesi/özel eğitim: halka-oyuncak; eğitim teknolojisi: tablet-kalem)
-  "klaket": "<path d=\"M3.500 10h17v10h-17zM3.500 10 3 6.500l16.500-3 .7 3.800zM8 5.600l3 3.200M13.500 4.600l3 3.200\"/>", // Sinema ve film yapımı (genel), sinematografi ve mizansen (yönetmenlik/yapımcılık: yonetmen-koltugu; film stüdyoları: film-kamerasi; belgesel: durbun; ulusal sinemalar: sinema-bileti)
-  "kamera": "<path d=\"M3 8h4l2-3h6l2 3h4v12H3z\"/><circle cx=\"12\" cy=\"13.500\" r=\"3.500\"/>", // Fotoğraf ve görüntü yönetmenliği, sinematografi
-  "video": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2.500\"/><path d=\"m10 8.500 6 3.500-6 3.500z\"/>", // Video, multimedya, hareketli grafik (görsel hikâyeleştirme: cizgi-roman)
-  "mikrofon": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7\"/>", // Radyo, podcast, yayıncılık, ses yapımı ve tasarımı, diksiyon
-  "gazete": "<path d=\"M4 4h13v16H5a2 2 0 0 1-2-2V9h1M17 8h4v10a2 2 0 0 1-4 0M7 8h6v4H7zM7 16h6\"/>", // Gazetecilik, habercilik, editörlük, süreli yayın
-  "halkla-iliskiler": "<path d=\"M3 4h12v9H8l-4 3v-3H3zM18 9h3v9h-1v3l-4-3h-6v-2\"/>", // İletişim (genel), halkla ilişkiler, kişilerarası, kurumsal ve kültürlerarası iletişim, ikna (işaret dili: isaret-dili; protokol: kravat)
-  "kalem": "<path d=\"m5 19 1-4L16 5l3 3L9 18zM14 7l3 3\"/>", // Yazma ve yazılı anlatım, bilimsel ve mesleki metin yazımı, reklam ve halkla ilişkiler yazımı
-  "tipografi": "<path d=\"m12 3 6 8.500-3 7H9l-3-7zM12 3v8M9 21h6\"/><circle cx=\"12\" cy=\"12.500\" r=\"1.500\"/>", // Tipografi, grafik tasarım tarihi, ambalaj tasarımı, grafik tasarım (genel) (temel tasarım: uc-sekil; bilgisayar destekli grafik: bezier; baskı/yayın: yazici; infografi: infografik)
-  "palet": "<path d=\"M12 3a9 9 0 1 0 0 18c2 0 2.500-1.500 1.500-3s0-3 2-3H18c2 0 3-1.500 3-3 0-5-4-9-9-9z\"/><path d=\"M7.500 11h.01M10 7.500h.01M15 7.500h.01M8 15.500h.01\"/>", // Resim, desen, illüstrasyon, renk kuramı, sanat stüdyosu (portfolyo için: portfolyo; moda çizimi: kroki; kil ve alçı: maket-bicagi)
-  "muzik": "<path d=\"M9 18V5l11-2v13M9 9l11-2\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"17\" cy=\"16\" r=\"3\"/>", // Müzik ve besteciler, müzik tasarımı, tiyatro, drama, dans, sahne sanatları
-  "elbise": "<path d=\"M8.500 3v3.500L10 10l-5 11h14l-5-11 1.500-3.500V3M8.500 6.500c2 2 5 2 7 0M10 10h4\"/>", // Giysi ve moda tasarımı (genel), moda tasarımına giriş, yenilikçi moda çalışmaları, moda yarışması (koleksiyon stüdyosu: manken; ayakkabı/aksesuar: topuklu; erkek/üniforma: gomlek; tarih/kostüm: silindir-sapka; çizim: kroki)
-  "iplik": "<path d=\"M6 4h12M6 20h12M8 4v16M16 4v16M8 9l8-2M8 13l8-2M8 17l8-2M16 15c5 0 5 5 3 6\"/>", // Tekstil, kumaş, lif sanatı, boyama ve baskı
-  "tencere": "<path d=\"M5 11h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 11h18M9 7.500c-1.500-1.500 1.500-2.500 0-4.500M15 7.500c-1.500-1.500 1.500-2.500 0-4.500\"/>", // Genel yemek pişirme: mutfak bilgisayar uygulamaları, mutfak hesaplamaları, fermantasyon, vejetaryen dışındaki genel mutfak uygulamaları
-  "pasta": "<path d=\"M4 21v-8h16v8zM3 21h18M4 16c2 2 4 2 5.500 0 1.5 2 3.500 2 5 0 1.500 2 3.500 2 5.500 0M12 13V9M12 3.500c2 2 1.500 3.500 0 3.500s-2-1.500 0-3.500z\"/>", // Pastacılık 1-2 ve ileri pastacılık (temel hamur işleri, ekmek, şeker ve çikolata değil)
-  "kadeh": "<path d=\"M7 3h10c1 6-1 10-5 10S6 9 7 3zM12 13v8M8 21h8M7 7.500h10\"/>", // İçecek, şarap bilimi, fermantasyon, duyusal analiz, bar
-  "servis": "<path d=\"M3 16h18M5 16a7 7 0 0 1 14 0M12 9V6M10 5.500h4M5 19.500h14\"/>", // Yiyecek-içecek servisi ve işletmeciliği, restoran, ikram, ziyafet, kabin servisi
-  "bavul": "<rect x=\"6\" y=\"7\" width=\"12\" height=\"12.500\" rx=\"2\"/><path d=\"M9.500 7V3.500h5V7M9.500 10.500V16M14.500 10.500V16M8.500 19.500V21M15.500 19.500V21\"/>", // Turizm (genel), turizm ekonomisi, mevzuatı, hukuku ve pazarlaması
-  "staj": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M9 3h6v4H9z\"/><circle cx=\"12\" cy=\"12\" r=\"2.200\"/><path d=\"M8 18c1-4 7-4 8 0\"/>", // Staj, intörnlük, mesleki uygulama, saha çalışması, klinik eğitim
-  "tez": "<rect x=\"6\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M3.500 7.500h5M3.500 12h5M3.500 16.500h5M12 8h4.500M12 12h4.500\"/>", // Tez, tez önerisi, yeterlik sınavı
-  "bitirme": "<path d=\"M5 21V4M5 4h14l-3 4.500 3 4.500H5\"/>", // Bitirme/mezuniyet/dönem projesi, capstone
-  "seminer": "<path d=\"M3 4h18M4.500 4v11h15V4M12 15v3M8 21l4-3 4 3M8 11l2.500-3 2.500 2 3-3\"/>", // Seminer, sunum teknikleri, konferans, güncel konular
-  "arastirma": "<circle cx=\"10.500\" cy=\"10.500\" r=\"6.500\"/><path d=\"m15.500 15.500 5 5\"/>", // Araştırma yöntemleri, araştırma projesi, inceleme, analiz ve eleştiri, denetim
-  "etik": "<path d=\"M12 11C9 9 8 7.500 8 5.800 8 3 11 2.500 12 5c1-2.500 4-2 4 .8 0 1.700-1 3.200-4 5.200zM3 15h4l2-1h4.500a1.500 1.500 0 0 1 0 3H11M14.500 16.500l3.500-2c2-1 3.500 1 2 2L14 21H8l-2-1.500H3\"/>", // Etik, meslek etiği, değerler, toplumsal bilinç, gönül ve sorumluluk
-  "dil": "<path d=\"M3 12c3-4 5.500-7.500 9-4.500 3.500-3 6 .5 9 4.500-3 4-6 6-9 6s-6-2-9-6zM3 12c6 2 12 2 18 0\"/>", // Yabancı dil (Almanca, Fransızca, Çince, Japonca vb.), Türk dili, dil ve toplum (turizm dili: palmiye)
-  "konusma": "<path d=\"M4 4h16v12H11l-5 4.500V16H4zM8 10h.01M12 10h.01M16 10h.01\"/>", // İngilizce (genel ve mesleki), İngilizce konuşma, dinleme ve iletişim becerileri (havacılık: balon-ucak; akademik: balon-kep; turizm: palmiye; hitabet ve sunma: kursu-konusmaci)
-  "ceviri": "<rect x=\"3\" y=\"3\" width=\"8\" height=\"8\" rx=\"1.500\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"8\" rx=\"1.500\"/><path d=\"M14 6h4v4M15.500 8 18 10.500 20.500 8M10 18H6v-4M3.500 16 6 13.500 8.500 16\"/>", // Genel çeviri dersleri: çeviriye giriş, yazılı çeviri, çeviri yöntemleri ve projesi, çevirmenlikte okuma-yazma (altyazı: altyazi; edebi: divit; bilgisayar/yapay zekâ: ceviri-bilgisayari; kültür: kopru; kuram/tarih: parsomen)
-  "okuma": "<path d=\"M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14\"/>", // Okuma ve anlama, eleştirel ve akademik okuma, metin inceleme (edebiyat ve biçembilim için: divit)
-  "pusula": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m16 8-2.500 5.500L8 16l2.500-5.500z\"/>", // Oryantasyon, kariyer planlama, koçluk, rehberlik, kişisel gelişim, mesleki farkındalık
-  "baret": "<path d=\"M3 17h18M5 17v-2a7 7 0 0 1 4.500-6.500V6h5v2.500A7 7 0 0 1 19 15v2M9.500 8.500V12M14.500 8.500V12\"/>", // İş sağlığı ve güvenliği (genel), İSG mühendisliği, hukuku, yönetim sistemleri, yapı işlerinde İSG, iş kazaları, denetim
-  "is-hukuku": "<path d=\"M3 6v9h3M21 6v9h-3M3 7h5l4 1.500L16 7h5M12 8.500 8.500 12c.5 2 2.500 2 4.500 0l5 3.500c0 2-1.500 2.500-3 2-1 2-3 2-4 1.500-1.500 1-3 .5-5-1.500L6 15\"/>", // Bireysel iş hukuku, iş sözleşmesi, sosyal güvenlik dışındaki çalışma ilişkileri, çalışma hukuku ve ekonomisi (toplu iş ve sendika: yumruk)
-  "kupa": "<path d=\"M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4.500 3.500 4.500M17 6h3c0 3-1 4.500-3.500 4.500M12 14v4M8 21h8l-1.500-3h-5z\"/>", // Spor, beden eğitimi ve vücut geliştirme, spor hukuku, çocuk ve spor
-  "secmeli": "<path d=\"M4 6l1.500 1.500L8.500 4.500M4 12.500 5.500 14l3-3M12 6h8M12 12.500h8M12 19h8\"/><circle cx=\"5.500\" cy=\"19\" r=\"1.500\"/>", // Seçmeli ders yer tutucuları, alan dersi, ders havuzu
-  "kitap": "<path d=\"M6 17.500h13V3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12v-3.500\"/>", // Yalnızca başka hiçbir simge uymuyorsa: genel ders (nötr)
-  "marka": "<path d=\"M6 3h12v18l-6-4.500L6 21z\"/><path d=\"M12 6.500v5M9.800 7.800l4.400 2.500M14.200 7.800 9.800 10.300\"/>", // Marka yönetimi, marka iletişimi, markalaşma
-  "reklam": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"13\" rx=\"1\"/><path d=\"M8 16v5M16 16v5M12 6l1.2 2.3 2.3 1.2-2.3 1.2L12 13l-1.2-2.3-2.3-1.2 2.3-1.2z\"/>", // Reklamcılık, reklam yönetimi ve analizi
-  "dijital-pazarlama": "<path d=\"m10 10 11 4-5 2-2 5zM10 3v3M3 10h3M5 5l2 2M15 5l-2 2M5 15l2-2\"/>", // Dijital pazarlama, içerik pazarlaması, dijital medya planlama ve stratejileri, medya satın alma
-  "magaza": "<path d=\"M4 9 5.500 4h13L20 9c0 3-4 3-4 0 0 3-4 3-4 0 0 3-4 3-4 0 0 3-4 3-4 0zM5 13v8h14v-8M10 21v-5h4v5\"/>", // Perakende, mağazacılık, mağaza tasarımı ve yönetimi
-  "e-ticaret": "<path d=\"M5 14V5h14v9M3 18h18l-2-4H5zM10 8h4v3h-4z\"/>", // Elektronik ticaret, e-iş
-  "sozlu-ceviri": "<path d=\"M4 17v-5a8 8 0 0 1 16 0v5\"/><rect x=\"4\" y=\"13\" width=\"3.500\" height=\"7\" rx=\"1.500\"/><rect x=\"16.500\" y=\"13\" width=\"3.500\" height=\"7\" rx=\"1.500\"/>", // Sözlü ve ardıl çeviri (eşzamanlı ve konferans çevirmenliği: ceviri-kabini; toplum çevirmenliği: kopru)
-  "metin-cevirisi": "<path d=\"M5 3h9l5 5v3M14 3v5h5M5 3v18h5M8 9h2M8 13h3M13 15h8l-2.500-2.500M21 18.500h-8l2.500 2.500\"/>", // Alan metinleri çevirisi: hukuk, ekonomi, tıp, medya, teknik ve özel amaçlı yazılı çeviri
-  "sosyal-medya": "<path d=\"M7 10v11H3V10zM7 10l4-7c2 0 3 1.500 2.500 3.500L13 9h6c1.500 0 2.500 1 2 2.500l-2 8c-.3 1-1 1.500-2 1.500H7\"/>", // Sosyal medya, yeni medya uygulamaları, dijital iletişim
-  "musteri": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 14.500c2 3 6 3 8 0M9 9v1.500M15 9v1.500\"/>", // Müşteri ilişkileri ve müşteri hizmetleri
-  "filiz": "<path d=\"M12 21v-9M12 14C11 9 8 7 3 7c0 5 3 7 9 7zM12 12c0-5 3-8 9-8 0 5-3 8-9 8zM7 21h10\"/>", // Gelişim psikolojisi, bilişsel ve çocuk gelişimi, ergenlik
-  "sosyal-psikoloji": "<circle cx=\"7\" cy=\"8\" r=\"3.500\"/><circle cx=\"17\" cy=\"8\" r=\"3.500\"/><path d=\"M3 20c0-7 8-7 8 0M13 20c0-7 8-7 8 0\"/>", // Sosyal psikoloji, sosyal biliş, tutum, kültürler arası psikoloji
-  "psikometri": "<path d=\"M3 17a9 9 0 0 1 18 0zM12 16l4-5M6.500 13.500h.01M9 10.800h.01M17.500 13.500h.01M12 10h.01\"/>", // Psikometri, psikolojik testler, ölçek geliştirme ve uyarlama
-  "testi": "<path d=\"M9 3h6M10 3v3c-7 3-6 12-2 15h8c4-3 5-12-2-15V3M6 12h12\"/>", // Antropoloji, kültür çalışmaları, popüler kültür, kültürel miras
-  "el": "<path d=\"M9 13V6a1.500 1.500 0 0 1 3 0v5-7a1.500 1.500 0 0 1 3 0v7-5.500a1.500 1.500 0 0 1 3 0V14c0 5-2 7-5 7-3.500 0-4-2-7.500-7 0-2 2-2 3.500 1\"/>", // Toplumsal hareketler, katılım, gönüllülük, sosyal sorumluluk
-  "diyet": "<path d=\"M4 3v5a2.500 2.500 0 0 0 5 0V3M6.500 3v18M17.500 21V3c-3 1-4 5-4 10h4\"/>", // Yetişkin klinik beslenmesi, tıbbi beslenme tedavisi, alerji ve yeme davranışı bozuklukları, metabolizma hastalıkları, enteral-parenteral beslenme
-  "kavanoz": "<rect x=\"7\" y=\"3\" width=\"10\" height=\"4\" rx=\"1\"/><path d=\"M8 7c-2 1-2.500 2-2.500 4v7a3 3 0 0 0 3 3h7a3 3 0 0 0 3-3v-7c0-2-.5-3-2.500-4M5.500 12h13M5.500 17h13\"/>", // Gıda kimyası, besin kimyası, katkı maddeleri, fonksiyonel besinler, besin toksikolojisi, gıda proses tasarımı
-  "pasta-grafik": "<path d=\"M10 4a8.500 8.500 0 1 0 9.500 10H10zM14 3v7h7a7.500 7.500 0 0 0-7-7z\"/>", // Maliyet muhasebesi, maliyet analizi ve yönetimi
-  "kalkan-onay": "<path d=\"M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6zM8.500 11.500l2.500 2.500 4.500-5\"/>", // Denetim, güvence, iç kontrol, adli muhasebe
-  "kemer": "<path d=\"M3 21h18M5 21V10a7 7 0 0 1 14 0v11M9 21V11a3 3 0 0 1 6 0v10\"/>", // Mimarlık kuramı ve eleştirisi, klasik tarih-kuram dersleri, bellek ve mimarlık (modern/çağdaş mimarlık ve akımlar için: modern-villa)
-  "hukuk-ingilizcesi": "<path d=\"M12 3c5 0 9 3.500 9 8.500S17 20 12 20c-1.500 0-3-.3-4-.8L3.500 21 5 16.500c-1.300-1.400-2-3-2-5C3 6.500 7 3 12 3zM12 7v9M8 9h8M8 9l-1.500 4h3zM16 9l-1.500 4h3z\"/>", // Hukuk İngilizcesi
-  "tip-ingilizcesi": "<path d=\"M3 4h18v13H11l-5 4v-4H3zM12 7v7M8.500 10.500h7\"/>", // Tıbbi, klinik ve sağlık alanı İngilizcesi
-  "aski": "<path d=\"M12 10V9c3 0 3-5 0-5-1.500 0-2.500 1-2.500 2M12 10l9 6.500v2H3v-2z\"/>", // Moda yönetimi, moda satın alma, satış planlama, trend ve moda editörlüğü
-  "makas": "<circle cx=\"6.500\" cy=\"17.500\" r=\"3\"/><circle cx=\"17.500\" cy=\"17.500\" r=\"3\"/><path d=\"M8.500 15.500 18 3M15.500 15.500 6 3\"/>", // Kalıp hazırlama, dikim, giysi oluşturma
-  "film-makarasi": "<circle cx=\"11.500\" cy=\"11.500\" r=\"8.500\"/><path d=\"M11.500 7.500h.01M11.500 15.500h.01M7.500 11.500h.01M15.500 11.500h.01M11.500 20c3 1 6 .5 9.500-1\"/>", // Sinema kuramı, film analizi ve eleştirisi, film seminerleri (hareketli görüntü tarihi ve pratiği: projektor; belgesel: durbun; deneysel: uc-boyut-gozlugu)
-  "ziplayan-top": "<circle cx=\"17\" cy=\"7\" r=\"3.500\"/><path d=\"M3 9c4 0 5 5 5 11 1-6 3-9 6-10M3 21h18\"/>", // Animasyon ve canlandırma
-  "piramit": "<path d=\"M12 3 3 17l9 4 9-4zM12 3v18\"/>", // 3 boyutlu modelleme ve 3B animasyon, yapı bilgi modellemesi (fiziksel maket yapımı için: maket-bicagi)
-  "kurgu": "<path d=\"M3 6h9M16 6h5M3 12h3M10 12h11M3 18h11M18 18h3M14 3v18\"/>", // Kurgu ve post-prodüksiyon
-  "ruzgar": "<path d=\"M12 9V3M14 12.500l5 3M10 12.500l-5 3M12 13v8M9 21h6\"/><circle cx=\"12\" cy=\"11\" r=\"2\"/>", // Yenilenebilir enerji: rüzgar, güneş, biyoenerji
-  "varil": "<path d=\"M7 3h10c3 6 3 12 0 18H7C4 15 4 9 7 3zM5.500 8.500h13M5.500 15.500h13\"/>", // Enerji politikaları, enerji hukuku, enerji jeopolitiği
-  "saat": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l4 2\"/>", // Çizelgeleme, sıralama, üretim planlama, kapasite
-  "depo": "<path d=\"M3 21V9l9-5 9 5v12M7 21v-9h10v9M7 15h10M7 18h10\"/>", // Depo, stok ve envanter yönetimi
-  "zincir": "<path d=\"M10 14 14 10M9 11l-4 4a3 3 0 0 0 4 4l4-4M15 13l4-4a3 3 0 0 0-4-4l-4 4\"/>", // Tedarik zinciri yönetimi, stratejileri, yapısı, analizi ve uygulamaları (bilgi sistemleri ve standartlar: barkod)
-  "arayuz": "<path d=\"M10 21 8.500 17 5 13.500c-1-1.500 1-3 2.500-1.500L9 13.500V5a2 2 0 0 1 4 0v6l5 1c1.500.3 2 1.500 1.800 3L19 21\"/>", // Kullanıcı arayüzü ve deneyimi, etkileşim tasarımı, insan-bilgisayar etkileşimi
-  "surgu": "<path d=\"M6 3v4M6 13v8M12 3v10M12 19v2M18 3v2M18 11v10\"/><circle cx=\"6\" cy=\"10\" r=\"2.500\"/><circle cx=\"12\" cy=\"16\" r=\"2.500\"/><circle cx=\"18\" cy=\"8\" r=\"2.500\"/>", // Kontrol sistemleri, otomatik kontrol, sistem dinamiği
-  "yapboz": "<path d=\"M4 8h5c-2-6 6-6 4 0h5v4c5-2 5 6 0 4v5H4z\"/>", // Dilbilim, söylem analizi, sözcükbilim, göstergebilim, dil edinimi (karşılaştırmalı dilbilgisi: iki-sutun)
-  "ingiliz-anahtari": "<path d=\"M14 4a5 5 0 0 0-3 7l-7 7 2.500 2.500 7-7a5 5 0 0 0 6.500-6l-3 3-3.500-1L12.500 6l3-2.500z\" transform=\"translate(.5 0)\"/>", // Mesleki beceri laboratuvarı, temel ve teknik uygulamalar, atölye
-  "kurukafa": "<path d=\"M7 17c-6-4-4-14 5-14s11 10 5 14v4H7zM10 21v-2M14 21v-2\"/><circle cx=\"8.500\" cy=\"11.500\" r=\"1.500\"/><circle cx=\"15.500\" cy=\"11.500\" r=\"1.500\"/>", // Tehlikeli maddeler, toksikoloji, zehirli kimyasallar
-  "siren": "<path d=\"M7 17v-5a5 5 0 0 1 10 0v5M4 17h16v4H4zM12 3v1M4 6l1.500 1.500M20 6l-1.500 1.500\"/>", // Acil durum yönetimi, afet planları, acil durum risk analizi
-  "televizyon": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"m7 3 5 5 5-5\"/>", // Medya çalışmaları, kitle iletişimi, televizyon yayıncılığı ve türleri
-  "dosya": "<path d=\"M3 5h6l2 3h10v12H3zM12 11v6M9 14h6\"/>", // Tıbbi dokümantasyon, tıbbi sekreterlik, tıbbi terminoloji ve bilişim
-  "embriyo": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"9.500\" cy=\"10\" r=\"2.800\"/><circle cx=\"15\" cy=\"10.500\" r=\"2.800\"/><circle cx=\"12\" cy=\"15\" r=\"2.800\"/>", // Embriyoloji, fertilizasyon, plasenta, üreme sistemi, gelişim biyolojisi
-  "molekul": "<path d=\"m8 4 4.500 2.600v5.200L8 14.400l-4.500-2.600V6.600zM12.500 11.800 17 9.200l3.500 2.600v5.200L16 19.600l-3.500-2.600z\"/>", // Nanoteknoloji, nanomalzeme, moleküler yapı
-  "gezegen": "<circle cx=\"12\" cy=\"12\" r=\"5\"/><path d=\"M7.500 10C3 11 2 14 4 15c3 1.500 13-2 16-5 2-2 0-3-3.500-2.500\"/>", // Astrofizik, görelilik, yörünge mekaniği, uzay ortamı
-  "sarmal": "<path d=\"M12 12c2 0 2 3 0 3.500-3 .5-5-2-4-5 1.500-4 7-4 9-1 2.500 4 0 10-5 10.500-5 .5-9-3-9-8s4-9 9-9c4 0 7 2 8.500 5\"/>", // Diferansiyel ve integral denklemler, dinamik sistemler, kaos
-  "yol-ayrimi": "<path d=\"M12 21v-8L5 6M12 13l7-7M4 10V5h5M15 5h5v5\"/>", // Karar teorisi, karar verme teknikleri
-  "para-kesesi": "<path d=\"M9 8 7 3h10l-2 5M9 8h6c8 7 7 13 0 13H9c-7 0-8-6 0-13z\"/><circle cx=\"12\" cy=\"14.500\" r=\"2.500\"/>", // İşletme finansmanı, finansal yönetim
-  "kursu": "<path d=\"M4 9h16l-2 4H6zM8 13l1 8h6l1-8M6 21h12M12 9V6l4-3\"/>", // Siyasi düşünce tarihi ve siyaset teorisi, siyaset felsefesi
-  "konum": "<path d=\"M12 21c-5-5-7-8-7-11a7 7 0 0 1 14 0c0 3-2 6-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.500\"/>", // Bölge çalışmaları (Balkan, Kafkasya, Ortadoğu), bölgesel siyaset
-  "iklim": "<circle cx=\"8\" cy=\"8.500\" r=\"3\"/><path d=\"M8 3.500v.01M3 8.500h.01M4.500 5h.01M11.500 5h.01M10 20a4 4 0 0 1 0-8 5 5 0 0 1 8.500 1 3.500 3.500 0 0 1-.5 7z\"/>", // İklim değişikliği, iklim hukuku, meteoroloji
-  "geri-donusum": "<path d=\"M5 10a7.500 7.500 0 0 1 13-3M19 3v4.500h-4.500M19 14a7.500 7.500 0 0 1-13 3M5 21v-4.500h4.500\"/>", // Geri dönüşüm, atık yönetimi, yaşam döngüsü analizi, tersine lojistik
-  "kule": "<path d=\"M5 5h14l-3 6H8zM12 3v2M9.500 11 9 21M14.500 11l.5 10M6 21h12\"/>", // Havalimanı, terminal ve yer hizmetleri, hava trafik
-  "cerceve": "<path d=\"m8 7 4-4 4 4\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"14\" rx=\"1\"/><rect x=\"7.500\" y=\"11\" width=\"9\" height=\"6\"/>", // Sanat tarihi, sanat kuramı, sergileme, güzel sanatlar
-  "sandalye": "<path d=\"M7 3v9M17 3v9M7 7h10M5 12h14v3.500H5zM7 15.500V21M17 15.500V21\"/>", // Mobilya tasarımı ve tarihi (imalat ve üretim: testere; panel mobilya, donatı ve konstrüksiyon: dolap)
-  "asci-sapkasi": "<path d=\"M7 15c-5-1-4.500-9 1.500-8C8 2 16 2 15.500 7c6-1 6.500 7 1.500 8v6H7zM7 17.500h10\"/>", // Gastronomi kültürü: gastronomiye giriş, tarih, terminoloji, turizm, etik, eğilimler, dünya mutfağı (başka özel simgesi yoksa)
-  "bocek": "<rect x=\"8\" y=\"8\" width=\"8\" height=\"12\" rx=\"4\"/><path d=\"M9.500 8.500a2.500 2.500 0 0 1 5 0M8 12H3M16 12h5M8 16l-4 3M16 16l4 3M8.500 9 5 6M15.500 9 19 6\"/>", // Yazılım testi, sınama, doğrulama ve bakım
-  "mala": "<path d=\"M3 20 8 8l7 8zM11.500 12 15 8.500\"/><rect x=\"14\" y=\"4.500\" width=\"7\" height=\"3.500\" rx=\"1.700\" transform=\"rotate(-45 17.500 6.250)\"/>", // Restorasyon, konservasyon, koruma-onarım
-  "deprem": "<path d=\"M3 12l4 0 2-6 3 13 3-15 2 8h4M3 21h18\"/>", // Deprem mühendisliği, depreme dayanıklı tasarım
-  "miknatis": "<path d=\"M4 4h5v8a3 3 0 0 0 6 0V4h5v8a8 8 0 0 1-16 0zM4 8h5M15 8h5\"/>", // Elektromanyetik teori ve dalgalar
-  "cetvel": "<path d=\"M3 15.500 15.500 3 21 8.500 8.500 21zM7 11.500l2 2M10 8.500l2 2M13 5.500l2 2\"/>", // Ölçme tekniği, enstrümantasyon, metraj
-  "yuva": "<path d=\"M4 21V10l8-7 8 7v11zM12 18c-6-3.5-4-9 0-5.5 4-3.5 6 2 0 5.5z\"/>", // Aile hukuku, aile mahkemeleri, evlilik ve aile, aile eğitimi ve sosyolojisi
-  "galton": "<circle cx=\"12\" cy=\"4\" r=\"1.4\"/><circle cx=\"8.5\" cy=\"10\" r=\"1.4\"/><circle cx=\"15.5\" cy=\"10\" r=\"1.4\"/><circle cx=\"5\" cy=\"16\" r=\"1.4\"/><circle cx=\"12\" cy=\"16\" r=\"1.4\"/><circle cx=\"19\" cy=\"16\" r=\"1.4\"/><path d=\"M3 21h18\"/>", // Olasılık teorisi, mühendisler için olasılık
-  "rastgele-yuruyus": "<path d=\"M4 15l3-7 3 4 3-7 3 11 3-5\"/><circle cx=\"3.5\" cy=\"17.5\" r=\"1.5\"/><circle cx=\"20\" cy=\"8.5\" r=\"1.5\"/><path d=\"M3 21h18\"/>", // Stokastik ve rassal süreçler, finansta stokastik süreçler, olasılıksal sistem analizi
-  "histogram": "<path d=\"M3 3v18h18M6 21v-6h4v6M10 21V7h4v14M14 21V11h4v10\"/>", // İstatistik (genel), istatistiğe giriş, uygulamalı istatistik ve istatistiksel analiz, mühendislik ve işletme istatistiği, biyoistatistik
-  "konveyor": "<rect x=\"2\" y=\"15\" width=\"20\" height=\"6\" rx=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"0.6\"/><circle cx=\"12\" cy=\"18\" r=\"0.6\"/><circle cx=\"18\" cy=\"18\" r=\"0.6\"/><rect x=\"5\" y=\"7\" width=\"6\" height=\"8\"/><rect x=\"14\" y=\"10\" width=\"5\" height=\"5\"/>", // Üretim ve imalat sistemleri, üretim sistemleri analizi, üretim yönetimi, yalın ve ileri üretim
-  "kuyruk": "<circle cx=\"5\" cy=\"8\" r=\"2\"/><path d=\"M2 17v-1a3 3 0 0 1 6 0v1\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><path d=\"M9 17v-1a3 3 0 0 1 6 0v1\"/><path d=\"M19 4v17M2 21h13\"/>", // Benzetim/simülasyon, kuyruk sistemleri, rassal modeller, sistem modelleme
-  "matkap": "<rect x=\"7\" y=\"2\" width=\"10\" height=\"6\" rx=\"1.5\"/><path d=\"M10 8v3h4V8M10 11v7l2 2 2-2v-7M10 14l4-1.500M10 17.500l4-1.500M4 22h16\"/>", // İmalat teknolojileri ve imalat mühendisliği, takım tezgahları, bilgisayar destekli üretim, üretim teknolojileri
-  "satranc": "<path d=\"M8 18c0-4 5-5 4.500-8L8 12l-2-2.500L11 5V3l3 2c4 2 4 8 2 13z\"/><rect x=\"5\" y=\"18\" width=\"14\" height=\"3\" rx=\"1\"/>", // Oyun kuramı/teorisi, endüstriyel organizasyon, stratejik etkileşim; Strateji ve rekabet: rekabet hukuku, stratejik yönetim, pazarlama stratejisi, jeopolitik, dış politika analizi
-  "konteyner": "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"1\"/><path d=\"M6 9.500v5M10 9.500v5M14 9.500v5M18 9.500v5\"/>", // Küresel, uluslararası ve intermodal lojistik ve taşımacılık, uluslararası fiziksel dağıtım
-  "tren": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"14\" rx=\"4\"/><path d=\"M5 10h14M8 21l2-4M16 21l-2-4\"/><circle cx=\"9\" cy=\"13.5\" r=\"0.6\"/><circle cx=\"15\" cy=\"13.5\" r=\"0.6\"/>", // Demiryolu taşımacılığı, kentsel lojistik ve toplu ulaşım, intermodal dışı raylı sistemler
-  "otoyol": "<path d=\"M8 3L3 21M16 3l5 18M12 4v3M12 10.500v3M12 17v3\"/>", // Karayolu yük taşımacılığı, ulaştırma mühendisliği, taşımacılık yönetimi ve yasal çerçevesi, taşıma hukuku
-  "rota": "<circle cx=\"5\" cy=\"19\" r=\"2.5\"/><circle cx=\"19\" cy=\"5\" r=\"2.5\"/><path d=\"M7.500 19H16a3.500 3.500 0 0 0 0-7H8a3.500 3.500 0 0 1 0-7h8.500\"/>", // Lojistik planlama ve modelleme, lojistik sistem tasarımı, dağıtım güzergahı planlama
-  "barkod": "<path d=\"M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8v8M10.500 8v8M13.500 8v8M17 8v8\"/>", // Tedarik zinciri ve lojistik bilgi sistemleri, kaynak planlama tabanlı yönetim, lojistik dokümantasyonu, tedarik zinciri standartları
-  "sarkac": "<path d=\"M3 3h18M8 3v12M12 3v12M16 3l4 10\"/><circle cx=\"8\" cy=\"17.5\" r=\"2.3\"/><circle cx=\"12.5\" cy=\"17.5\" r=\"2.3\"/><circle cx=\"20\" cy=\"15.5\" r=\"2\"/>", // Analitik mekanik, fizik projeleri, fizikte deneysel, matematiksel ve sayısal yöntemler
-  "kuantum": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"3.5\"/><path d=\"M12 12l4.500-6\"/><circle cx=\"17\" cy=\"5.5\" r=\"1.2\"/><circle cx=\"12\" cy=\"12\" r=\"0.6\"/>", // Kuantum mekaniği, açık kuantum sistemleri, kuantum hesaplama ve enformasyon
-  "hizlandirici": "<circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M13.500 10.500C15 7 17 5 21 4M10 12c-4-1-6 1-7 6M12.500 14c2 2 2 5 0 8M10.500 10.500L4 4M14 13l7 4\"/>", // Nükleer ve parçacık fiziği, hızlandırıcı ve detektör fiziği
-  "prizma": "<path d=\"M11 4l8 15H3zM2 13l6-2M15 11l7-2M16.500 14l5.500 0M17.500 17l4.500 2\"/>", // Optik ve modern fizik, kuantum optiği, fotonik; Fizik ve geometrik optik, görme optiği, optik aletler, fotonik ve lazer, optik mühendisliği, biyomedikal optik, kontakt lens
-  "kristal": "<path d=\"M9 2l4 4v13l-4 3-4-3V6zM9 2v20M13 12l3-3 4 3v7l-4 3-3-3\"/>", // Katı hal ve yoğun madde fiziği, süperiletkenlik, kristal yapı, malzeme karakterizasyonu, inorganik malzemeler
-  "kazma": "<path d=\"M5 8c5-6 12-5 15 2M13.500 4.500L4 20M15 16h6v5h-6zM15 16l2-2h4\"/>", // Veri madenciliği, büyük veri, veri bilimi
-  "zaman-serisi": "<path d=\"M3 3v18h18M3 12l3-4 3 6 3-8 3 7 3-4 3 3M7 21v-2M12 21v-2M17 21v-2\"/>", // Zaman serileri analizi, ekonometrik zaman serisi, zaman skalaları, tekrarlı ölçümler, dinamik analiz
-  "uml": "<rect x=\"3\" y=\"3\" width=\"9\" height=\"9\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><path d=\"M3 7h9M12 6h5.500v8M15 11.500l2.500 2.500 2.500-2.500\"/>", // Sistem analizi ve tasarımı, yazılım belirtimi ve tasarımı, iş sistemleri analizi, yazılım mimarisi modelleme, nesne modelleme
-  "dallanma": "<circle cx=\"6\" cy=\"5\" r=\"2.5\"/><circle cx=\"6\" cy=\"19\" r=\"2.5\"/><circle cx=\"18\" cy=\"8\" r=\"2.5\"/><path d=\"M6 7.500v9M18 10.500c0 5-7 4-11.500 6.500\"/>", // Yazılım geliştirme uygulamaları, yazılım gelişimi ve bakımı, sürüm yönetimi, yeniden kod düzenleme
-  "pencere": "<rect x=\"3\" y=\"9\" width=\"13\" height=\"12\" rx=\"1.5\"/><path d=\"M3 13h13M8 9V4.500C8 4 8.500 3 9.500 3H20c.5 0 1 .5 1 1v10.500c0 1-.5 1.500-1.500 1.500H16M8 7h13\"/>", // Uygulama yazılımları ve yazılım paketleri, yazılım çerçevesi uygulamaları, görsel ve olay tabanlı programlama
-  "akis-semasi": "<rect x=\"8\" y=\"2\" width=\"8\" height=\"5\" rx=\"2.5\"/><path d=\"M12 7v2M12 9l4 3.500-4 3.500-4-3.500zM12 16v1M16 12.500h4v6h-4\"/><rect x=\"8\" y=\"17\" width=\"8\" height=\"5\" rx=\"1\"/>", // Algoritma ve programlamaya giriş, programlama temelleri, yapısal programlama, hesaplamalı düşünme
-  "nesne-bloklari": "<rect x=\"3\" y=\"3\" width=\"8\" height=\"8\" rx=\"1\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"8\" rx=\"1\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"8\" rx=\"1\"/><path d=\"M17 13l4.500 8h-9z\"/>", // Nesne yönelimli/tabanlı programlama, programlama paradigmaları, tasarım şablonları
-  "sinir-agi": "<circle cx=\"4\" cy=\"7\" r=\"2\"/><circle cx=\"4\" cy=\"17\" r=\"2\"/><circle cx=\"12\" cy=\"4\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"20\" r=\"2\"/><circle cx=\"20\" cy=\"12\" r=\"2\"/><path d=\"M6 6.500l4-2M6 8l4 3M6 16l4-3M6 17.500l4 2M14 5l5 5.500M14 12h4M14 19l5-5.500\"/>", // Sinir ağları, derin öğrenme, makine öğrenmesi
-  "kanat": "<path d=\"M3 13c0-4 5-5 9-4 4 1 7 3 10 5-6 0-19 2-19-1zM3 6c5-3 11-3 18 2M3 19c6 2 12 2 18 0\"/>", // Aerodinamik, uçuş mekaniği, uçuş kararlılığı ve kontrol, taşıt aerodinamiği
-  "drone": "<rect x=\"9\" y=\"9\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M9 9L6 6M15 9l3-3M9 15l-3 3M15 15l3 3\"/><circle cx=\"5\" cy=\"5\" r=\"2.5\"/><circle cx=\"19\" cy=\"5\" r=\"2.5\"/><circle cx=\"5\" cy=\"19\" r=\"2.5\"/><circle cx=\"19\" cy=\"19\" r=\"2.5\"/>", // İnsansız hava araçları, hava aracı tasarımı, otonom hava araçları
-  "bilet": "<path d=\"M2 7a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4zM15 8.500v2M15 13.500v2\"/>", // Havayolu rezervasyon ve bilet satışı, havayolu kargo ve operasyon planlama; Ülke ve dünya sinemaları: Türk, Hollywood, İspanyol, Latin Amerika, çağdaş küresel sinema; sinema ve toplum
-  "ucak-penceresi": "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"8\"/><rect x=\"8\" y=\"6\" width=\"8\" height=\"12\" rx=\"4\"/><path d=\"M8 11h8\"/>", // Kabin memurluğu, sivil havacılığa giriş, havacılık esasları ve genel uçak bilgisi, uçuş psikolojisi ve fizyolojisi
-  "sonsuzluk": "<path d=\"M12 12c-2-3-3.500-4-5.500-4a4 4 0 0 0 0 8c2 0 3.500-1 5.500-4s3.500-4 5.500-4a4 4 0 0 1 0 8c-2 0-3.500-1-5.500-4z\"/>", // Matematiksel analiz: Analiz I-II, ileri analiz, fonksiyonel analiz
-  "abakus": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"1\"/><path d=\"M3 9h18M3 15h18M7 7v4M11 7v4M13 13v4M17 13v4\"/>", // Temel, genel ve mesleki matematik: Matematik I-II, işletme matematiği, matematikte temel konular; Psikolojide niceliksel (sayısal/istatistiksel) yöntemler, bilgisayar uygulamalı niceliksel yöntemler, R programlama (psikoloji), sayısal biliş. Genel istatistik/olasılık dersleri değil
-  "sonlu-eleman": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\"/><path d=\"M12 4v16M4 12h16M4 20L20 4\"/>", // Sonlu elemanlar, hesaplamalı akışkanlar dinamiği/mekaniği, kısmi diferansiyel denklemlerin sayısal çözümü, matematiksel hesaplama ve simülasyon
-  "vektor": "<path d=\"M4 3v17h17M4 20L17 7M11 7h6v6M4 20l12-4M13 14l3 2-2 3\"/>", // Lineer/doğrusal cebir, matris analizi, mühendisler için doğrusal cebir
-  "simetri": "<path d=\"M12 3v3M12 10.500v3M12 18v3M8 6L3 18h5zM16 6l5 12h-5z\"/>", // Soyut cebir, grup ve temsil teorisi, değişmezlik teorisi, değişmeli cebir, sonlu cisimler
-  "cizge": "<circle cx=\"12\" cy=\"4\" r=\"2\"/><circle cx=\"4\" cy=\"10\" r=\"2\"/><circle cx=\"20\" cy=\"10\" r=\"2\"/><circle cx=\"7\" cy=\"20\" r=\"2\"/><circle cx=\"17\" cy=\"20\" r=\"2\"/><path d=\"M10.500 5.500L5.500 9M13.500 5.500l5 3.500M4.500 12l2 6M19.500 12l-2 6M9 20h6M6 10.500l10 8M18 10.500l-10 8\"/>", // Çizge ve grafik kuramı, kombinatorik
-  "uygun-bolge": "<path d=\"M3 3v18h18M7 17v-7l6-3 6 6-3 4z\"/><circle cx=\"13\" cy=\"7\" r=\"1.8\"/>", // Doğrusal, tamsayı ve matematiksel programlama, yöneylem araştırması
-  "cukur-egri": "<path d=\"M3 4c2 18 16 18 18 0\"/><circle cx=\"12\" cy=\"17.5\" r=\"2.2\"/><path d=\"M5 21.500h14\"/>", // Doğrusal olmayan, konveks ve dinamik optimizasyon, mühendislik optimizasyonu, optimal kontrol
-  "ag-akisi": "<rect x=\"2\" y=\"9\" width=\"5\" height=\"6\" rx=\"1\"/><circle cx=\"19\" cy=\"5\" r=\"3\"/><circle cx=\"19\" cy=\"19\" r=\"3\"/><path d=\"M7 10l8.500-4M12.500 5l3 1-1.500 3M7 14l8.500 4M14 15l1.500 3-3 1M19 8v8\"/>", // Ağ/şebeke optimizasyonu, ağ akışları
-  "labirent": "<path d=\"M9 3H3v18h18V3h-7M14 3v5M7 7v10h10V7h0M11 17v-6h3v3\"/>", // Sezgisel yöntemler, doğadan esinlenen eniyileme, kısıt programlama, kesikli, ayrık ve kombinatoryal optimizasyon; Öğrenme psikolojisi, davranışın deneysel analizi, deneysel psikoloji seçme konular, psikolojide bilgisayar destekli deney düzenleme
-  "transistor": "<circle cx=\"13\" cy=\"12\" r=\"9\"/><path d=\"M2 12h8M10 7v10M10 10l6-4v-3M10 14l6 4v3\"/>", // Analog elektronik, mikroelektronik aygıtlar, tümleşik devre ve VLSI tasarımı, biyomedikal elektronik
-  "diyot": "<path d=\"M2 12h5M17 12h5M7 6l10 6-10 6zM17 6v12\"/>", // Güç elektroniği, elektroniğe giriş, yarı iletken aygıtlar, enerji dönüştürücüler
-  "mantik-kapisi": "<path d=\"M7 5h5a7 7 0 0 1 0 14H7zM2 9h5M2 15h5M19 12h3\"/>", // Sayısal elektronik, mantık tasarımı, sayısal tasarım, FPGA ve donanım tasarım dili
-  "yuklu-kiris": "<rect x=\"2\" y=\"11\" width=\"20\" height=\"4\"/><path d=\"M12 2v8M9 7l3 3 3-3M5 16l-3 5h6zM19 16l-3 5h6z\"/>", // Statik, mukavemet, malzemelerin mekaniği
-  "yay": "<path d=\"M4 3h16M12 3v2l-4 1.500 8 3-8 3 8 3-4 1.500v1\"/><rect x=\"7\" y=\"17\" width=\"10\" height=\"5\" rx=\"1\"/>", // Mekanik titreşimler, titreşim analizi, yapı dinamiği
-  "filtre-egrisi": "<path d=\"M3 3v18h18M3 8h7c5 0 4 10 11 10M13 21V6\"/>", // Filtreler ve süzgeçler, uyarlanır filtreleme, sayısal işaret işleme, spektral analiz
-  "baraj": "<path d=\"M9 4h4l6 17H9zM2 9c2-1.500 3.500 1.500 7 0M2 14c2-1.500 3.500 1.500 7 0M2 21h20\"/>", // Hidrolik yapılar, hidroloji ve su kaynakları, hidromekanik
-  "vana": "<path d=\"M2 13v7M22 13v7M2 14.500h6M16 14.500h6M2 18.500h6M16 18.500h6M12 12V5M8 5h8\"/><circle cx=\"12\" cy=\"16.5\" r=\"4\"/>", // Su temini, iletimi ve dağıtımı, atık sular, hidrolik ve pnömatik devreler, boru akışı, kütle taşınımı
-  "uydu": "<path d=\"M9 12l3-3 3 3-3 3zM10.500 10.500L8 8M13.500 13.500L16 16M2 6l4-4 4 4-4 4zM14 18l4-4 4 4-4 4zM4 15a5 5 0 0 0 5 5M2 18\"/>", // Uydu haberleşmesi, uzay aracı iletişimi, uzaktan algılama
-  "radar": "<path d=\"M3 10a10 10 0 0 0 11 11zM8.500 15.500L13 11M6 18l-3 4h8M13 6a5 5 0 0 1 5 5M13 2a9 9 0 0 1 9 9\"/>", // Radar, sonar ve sismik işaret işleme, mikrodalga, sezim ve kestirim, RFID
-  "beton-mikseri": "<path d=\"M5 10l3-7 10 5-2 7a5 5 0 0 1-9 2 5 5 0 0 1-2-7zM6 9l11 5M9 18l-3 4M13 18l3 4M4 22h15\"/>", // Beton teknolojisi, betonarme, öngerilmeli ve prefabrik beton
-  "termometre": "<path d=\"M10 14.500V4a2 2 0 0 1 4 0v10.500a4.500 4.500 0 1 1-4 0zM12 9v8M18 5h3M18 9h3\"/>", // Termodinamik, ısı transferi, aktarım olayları, ısıl radyasyon; Hastalık bilgisi, fizyopatoloji, iç hastalıkları hemşireliği, dahili birimler hemşireliği, kronik hastalıklar
-  "civata": "<path d=\"M8 3h8l2 3-2 3H8L6 6zM9 9v11l3 2 3-2V9M9 13l6-1.500M9 16.500l6-1.500M9 20l6-1.500\"/>", // Makine elemanları, makine tasarımı, mekanik tasarım, hassas makine tasarımı
-  "ahsap": "<ellipse cx=\"6\" cy=\"12\" rx=\"3.5\" ry=\"7\"/><path d=\"M6 5h12c2 0 3.500 3 3.500 7s-1.500 7-3.500 7H6M6 10c1 1 1 3 0 4\"/>", // Ahşap ve geleneksel yapım malzemeleri, doğal taş dışı doğal yapı malzemeleri, mobilya malzemesi
-  "forklift": "<path d=\"M4 15V6h6l3 6v3M17 3v15h5M4 15h9\"/><circle cx=\"6\" cy=\"18\" r=\"2.5\"/><circle cx=\"13\" cy=\"18\" r=\"2.5\"/>", // Lojistik operasyonları yönetimi, lojistikte uygulamalı atölye, fiziksel elleçleme
-  "pil": "<rect x=\"3\" y=\"7\" width=\"16\" height=\"11\" rx=\"2\"/><path d=\"M21 11v3M6 12.500h4M8 10.500v4M12.500 12.500h4\"/>", // Elektrik devreleri ve devre analizi, elektrik-elektronik mühendisliğine giriş
-  "klima": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"9\" rx=\"2\"/><path d=\"M6 8.500h12M7 15c0 3-2 3-3 6M12 15v6M17 15c0 3 2 3 3 6\"/>", // Isıtma, havalandırma ve iklimlendirme, çevresel kontrol sistemleri, kurutma teknolojisi
-  "buyutec-sayfa": "<path d=\"M10 21H5V3h13v7M8 7h7M8 11h4\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"3.5\"/><path d=\"M18 18l3 3\"/>", // Yalnızca psikolojide araştırma yöntemleri, psikolojide ileri araştırma yöntemleri, psikolojide araştırma projesi geliştirme/uygulama/raporlama
-  "maske": "<path d=\"M4 4c5 2 11 2 16 0v7c0 6-4 10-8 10s-8-4-8-10z\"/><path d=\"M7.5 10h3M13.5 10h3M9 15c2 1.5 4 1.5 6 0\"/>", // Kişilik kuramları, bireysel farklılıklar, duygular (duygu psikolojisi)
-  "evrim-izi": "<path d=\"M9 21c-3 0-3-3-2-6s-1-9 4-9 4 5 3 7-1 2-1 4-1 4-4 4z\"/><circle cx=\"17.5\" cy=\"5\" r=\"1.3\"/><circle cx=\"19\" cy=\"9\" r=\"1\"/><circle cx=\"13\" cy=\"3\" r=\"1.2\"/>", // Evrimsel psikoloji, öğrenme ve bilişin evrimsel temelleri, davranışın evrimi; Göç: uluslararası göç sosyolojisi ve siyaseti
-  "bust": "<path d=\"M9 14c-2-1.5-3-3-3-5.5a6 6 0 0 1 12 0c0 2.500-1 4-3 5.5v2h-6z\"/><path d=\"M5 21v-2c0-2 2-3 4-3h6c2 0 4 1 4 3v2z\"/>", // Psikoloji tarihi (sistemler ve kuramlar), psikolojinin felsefi temelleri, psikolojiye giriş I-II, psikolojide okuma ve yazma
-  "imkansiz-kup": "<path d=\"M3 8h13v13H3zM8 3h13v13H8zM3 8l5-5M16 8l5-5M16 21l5-5M3 21l5-5\"/>", // Algı psikolojisi, algıda kuram ve uygulama, görsel algı ve yanılsamalar (psikoloji)
-  "noron": "<circle cx=\"8\" cy=\"8\" r=\"3\"/><path d=\"M8 5V2M6 3h4M5 8H2M3 6v4M6 10l-3 3M10 6l3-3M10 10l8 8M18 18l4-1M18 18l-1 4M18 18l3 3\"/>", // Sinirbilim, bilişsel sinirbilim, nöroanatomi, fizyolojik psikoloji, nörofizyolojik yaklaşımlar, biyopsikoloji; Beyin görüntüleme yöntemleri, biyopsikolojide fizyolojik süreçlerin ölçülmesi, davranışın biyofizyolojik temelleri, EEG
-  "hafiza-kartlari": "<rect x=\"3\" y=\"7\" width=\"11\" height=\"14\" rx=\"2\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5\"/><path d=\"M8.500 11l2 3-2 3-2-3z\"/>", // Bilişsel psikoloji, ileri bilişsel psikoloji, öğrenme ve bellek, karar vermenin psikolojisi
-  "sigara": "<rect x=\"2\" y=\"15\" width=\"20\" height=\"5\" rx=\"1\"/><path d=\"M16 15v5M18 12c0-3-4-2-4-5M21 11c0-4-3-3-3-7\"/>", // Bağımlılık, bağımlılıkla mücadele, madde kullanımı
-  "kirik-kalp": "<path d=\"M12 20C7 16 3 13 3 8.500a4.500 4.500 0 0 1 9-1.500 4.500 4.500 0 0 1 9 1.500C21 13 17 16 12 20z\"/><path d=\"M12 7l-2 4 4 2-2 4\"/>", // Psikolojik travma ve müdahale, travma psikolojisi, stresle başa çıkma
-  "yumak": "<circle cx=\"12\" cy=\"11\" r=\"8.5\"/><path d=\"M6 7c5 0 9 4 11 9M4 12c4 0 8 3 9 7M10 3c5 1 9 5 10 9\"/><path d=\"M12 19.5c0 3 5 2 9 2\"/>", // Bilişsel davranışçı terapi (BDT) kuramları
-  "bulut-simsek": "<path d=\"M7 15a4.500 4.500 0 0 1 0-9 6 6 0 0 1 11 1.500 3.800 3.800 0 0 1-1 7.500\"/><path d=\"M13 11l-3 5h4l-3 5\"/>", // Psikopatoloji, çocuk ve ergen psikopatolojisi, ileri psikopatoloji. Terapi ve danışmanlık değil
-  "iki-koltuk": "<path d=\"M3 5v10h6v6M3 15v6M21 5v10h-6v6M21 15v6\"/><path d=\"M10 7h4\"/>", // Psikolojik danışmanlık uygulamaları/ilkeleri/rehberlik, klinik gözlem ve görüşme, klinik öngörüşme, süpervizyon
-  "kafa-kalp": "<path d=\"M8 21v-4c-3-1.500-4-4-4-7a8 8 0 0 1 16 0l1.500 4H18v3h-4v4\"/><path d=\"M12 14l-3-3c-1.500-2 1-4 3-2 2-2 4.500 0 3 2z\"/>", // Ruh sağlığı ve hastalıkları hemşireliği, konsültasyon-liyezon psikiyatrisi hemşireliği, çocuk ruh sağlığı, sağlık psikolojisi, uygulamalı sağlık psikolojisi
-  "su-tedavi": "<circle cx=\"12\" cy=\"6\" r=\"2.5\"/><path d=\"M5 9c2 4 12 4 14 0\"/><path d=\"M2 16c2.500-2 4 2 6.500 0s4 2 6.500 0 4 2 7 0M2 21c2.500-2 4 2 6.500 0s4 2 6.500 0 4 2 7 0\"/>", // Hidroterapi ve balneoterapi, su içi fizik tedavi
-  "masaj": "<circle cx=\"4.5\" cy=\"13\" r=\"2\"/><path d=\"M8 15h13M3 19h18M5 19v2M19 19v2\"/><path d=\"M11 4l4 7M17 3l-1 8\"/><path d=\"M13 11h4\"/>", // Manuel terapi, ileri manuel teknikler, masaj teknikleri
-  "elektrot-ped": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"2\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"9\" rx=\"2\"/><path d=\"M6.500 12v3c0 4 5.500 2 5.500 6M17.500 12v3c0 4-5.500 2-5.500 6\"/>", // Elektrofiziksel ajanlar, elektroterapi, fizik tedavi yöntemleri ve prensipleri
-  "gonyometre": "<circle cx=\"7\" cy=\"17\" r=\"3\"/><path d=\"M9.500 15L20 6M10 17h12\"/><path d=\"M14 11.500c2 1.500 3 3 3 5.500\"/>", // Fizyoterapide ölçme ve değerlendirme, kinezyoloji, yüzeyel anatomi ve palpasyon
-  "kosu": "<circle cx=\"15\" cy=\"4.5\" r=\"2\"/><path d=\"M6 9l4-2 4 2 2 4h4M13 9l-3 6 4 3v4M10 15l-2 3H3\"/>", // Fiziksel aktivite ve sağlıklı yaşam, yaşlılarda fiziksel aktivite, egzersiz fizyolojisi, sağlığın geliştirilmesi ve projeleri
-  "lam": "<rect x=\"2\" y=\"7\" width=\"20\" height=\"10\" rx=\"1\"/><path d=\"M7 7v10\"/><circle cx=\"14.5\" cy=\"12\" r=\"2.5\"/>", // Patoloji, histoloji ve histolojik teknikler, ince yapı, doku incelemesi
-  "akciger": "<path d=\"M12 3v8M12 11l-3 3M12 11l3 3\"/><path d=\"M9 7C5 8 3 14 3 19c0 3 6 2 6-1v-7M15 7c4 1 6 7 6 12 0 3-6 2-6-1v-7\"/>", // Kardiyopulmoner hastalıklar, kardiyopulmoner rehabilitasyon, kardiyopulmoner tıp, solunum
-  "siringa": "<path d=\"M18 2l4 4M20 4l-3 3M14 5l5 5M16 7l-9 9H5v-4l9-9M7 17l-4 4M10 10l2 2\"/>", // Aşılar ve immün tedaviler, acil ilaç uygulamaları, akılcı ilaç kullanımı, enjeksiyon
-  "sabun-pompa": "<path d=\"M7 11h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM10 11V8h4v3M12 8V4M12 4H7v2\"/><path d=\"M10 16h4\"/>", // Hijyen ve sanitasyon, gıda ve personel hijyeni, sterilizasyon ve dezenfeksiyon
-  "petri": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><circle cx=\"15\" cy=\"13\" r=\"2.5\"/><circle cx=\"9\" cy=\"15.5\" r=\"1\"/><circle cx=\"14.5\" cy=\"7.5\" r=\"0.8\"/>", // Mikrobiyoloji (genel, tıbbi, gıda, endüstriyel), mikrobiyal biyofilm/genetik/biyoteknoloji, hücre kültürü
-  "mr-cihazi": "<rect x=\"10\" y=\"3\" width=\"12\" height=\"18\" rx=\"6\"/><circle cx=\"16\" cy=\"12\" r=\"2.5\"/><path d=\"M2 14h11.500M4 14v7M2 21h5M5 11h6\"/>", // Tıbbi görüntüleme, BT ve MR teknikleri, tıbbi görüntüleme analizi, fizyoterapide görüntüleme
-  "kursun-onluk": "<path d=\"M8 3L5 5v5l1 1v10h12V11l1-1V5l-3-2c0 5-8 5-8 0z\"/><path d=\"M9 13h6M9 17h6\"/>", // Radyasyon güvenliği ve korunma, radyasyon kazaları, radyobiyoloji, radyasyon iş ve çevre güvenliği
-  "defibrilator": "<rect x=\"3\" y=\"9\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"15\" y=\"9\" width=\"6\" height=\"5\" rx=\"1\"/><path d=\"M5 9V5h2v4M17 9V5h2v4M13 3l-3 5h4l-3 5M6 14c0 9 12 9 12 0\"/>", // Resüsitasyon, ileri yaşam desteği uygulamaları, yoğun bakım
-  "yara-bandi": "<rect x=\"2\" y=\"8\" width=\"20\" height=\"8\" rx=\"4\"/><path d=\"M8 8v8M16 8v8M11 11v0M13 11v0M11 13v0M13 13v0\"/>", // İlk yardım (ilk ve acil yardım dahil), yara bakımı, ostomi/stoma ve yara bakım hemşireliği, travma (acil)
-  "sedye": "<path d=\"M2 8h14l5-4M4 8v3h13V8M6 11l10 7M15 11L6 18\"/><circle cx=\"6\" cy=\"20\" r=\"1.5\"/><circle cx=\"16\" cy=\"20\" r=\"1.5\"/>", // Acil hasta bakımı, acil sağlık hizmetleri ve operasyonları, paramedik
-  "cerrah-maskesi": "<path d=\"M6 8c4-2 8-2 12 0v7c-4 4-8 4-12 0zM6 9C2 8 2 15 6 14M18 9c4-1 4 6 0 5M9 11h6M9 14h6\"/>", // Ameliyathane hemşireliği, anesteziyoloji, cerrahi ve anesteziyoloji (intörnlük dahil), transplantasyon
-  "optik-gozluk": "<circle cx=\"7\" cy=\"14\" r=\"4\"/><circle cx=\"17\" cy=\"14\" r=\"4\"/><path d=\"M11 13c.7-1 1.300-1 2 0M3 13l2-8h2M21 13l-2-8h-2\"/>", // Optisyenlik I-II-III, optisyenliğe giriş, optisyenlik paket program ve mesleki uygulamaları; Klasik ve çağdaş sosyoloji kuramları, sosyolojinin felsefi temelleri, modernite ve eleştirileri, iletişim kuramları
-  "koruyucu-gozluk": "<path d=\"M3 9c0-2 2-2 4-2h10c2 0 4 0 4 2v5c0 4-6 4-7 1-1-2-3-2-4 0-1 3-7 3-7-1zM3 11H2M21 11h1M6 10.500h3\"/>", // Kişisel koruyucu giysi ve donanımlar, makine ve teçhizat koruyucuları, laboratuvar güvenliği
-  "solunum-maskesi": "<path d=\"M12 3c-4 0-6 3-7 7l-2 5c2 4 5 6 9 6s7-2 9-6l-2-5c-1-4-3-7-7-7z\"/><circle cx=\"12\" cy=\"15\" r=\"3\"/><path d=\"M5 10l5 3M19 10l-5 3\"/>", // Endüstriyel hijyen, iş hijyeni, çalışma ortamı ve risk etmenleri, meslek hastalıkları, iş kollarına özel sağlık riskleri
-  "masa-basi": "<circle cx=\"8\" cy=\"5\" r=\"2\"/><path d=\"M7 9l-1 6h7v6M7 11h6M16 11h5v-6M14 14h8M19 14v7M3 9v12M3 17h7\"/>", // Ergonomi, insan faktörleri ve insan faktörleri mühendisliği, iş fizyolojisi, iş sağlığı psikolojisi
-  "madenci-lambasi": "<path d=\"M8 6c0-5 8-5 8 0M8 9v9M16 9v9M12 12c-2 2-2 4 0 4s2-2 0-4\"/><rect x=\"7\" y=\"6\" width=\"10\" height=\"3\" rx=\"1\"/><rect x=\"6\" y=\"18\" width=\"12\" height=\"3\" rx=\"1\"/>", // Maden işletmelerinde iş sağlığı ve güvenliği, madenlerde İSG, madencilikte güvenlik
-  "yangin-tupu": "<rect x=\"8\" y=\"9\" width=\"8\" height=\"12\" rx=\"3\"/><path d=\"M12 9V6M9 3l3 3h4M12 6H9c-3 0-4 2-4 6M8 15h8\"/>", // Acil durum emniyet kuralları, normal emniyet kuralları, acil durum planları, emniyet yönetim sistemi, yangın güvenliği
-  "tabldot": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"3\"/><path d=\"M13 5v14M2 12h11\"/><circle cx=\"17.5\" cy=\"12\" r=\"2\"/>", // Toplu beslenme sistemleri ve uygulaması, beslenme ve menü planlama, beslenme hizmetleri yönetimi
-  "mezura": "<circle cx=\"10\" cy=\"11\" r=\"8\"/><circle cx=\"10\" cy=\"11\" r=\"2.5\"/><path d=\"M10 19h12v-6h-4M14 19v-2M18 19v-2\"/>", // Beslenme durumunu saptama, beslenme epidemiyolojisi, sporcu beslenmesi, toplum sağlığında beslenme uygulaması
-  "havuc": "<path d=\"M14 7c3 1 4 4 2 6L4 21c-1 .500-1.500-.500-1-1l7-12c1-2 3-2 4-1zM15 8l5-5M15 8c0-3 0-4 1-6M16 9c3 0 4 0 6-1M7 13l3 2\"/>", // Vejetaryen mutfağı, sebze yemekleri, beslenme ve sağlıklı sebze temelli mutfak (genel beslenme ilkeleri ve menü planlama değil)
-  "biberon": "<path d=\"M7 10h10v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM8 10V8h8v2M10 8V5c0-4 4-4 4 0v3M7 14h4M7 17h4\"/>", // Ana-çocuk beslenmesi, çocuk beslenmesi, çocuk hastalıklarında beslenme, pediatrik klinik beslenme
-  "buzdolabi": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2\"/><path d=\"M5 10h14M8 6v1M8 13v3\"/>", // Gıdalarda raf ömrü, soğuk mutfak, gıda saklama, besin güvenliği, güvenli gıda
-  "bugday": "<path d=\"M12 22V8M12 3v3M12 10C9 10 7 8 7 5c3 0 5 2 5 5zM12 10c3 0 5-2 5-5-3 0-5 2-5 5zM12 16c-3 0-5-2-5-5 3 0 5 2 5 5zM12 16c3 0 5-2 5-5-3 0-5 2-5 5z\"/>", // Gıda bilimi, gıda teknolojisi, gıda üretiminde malzeme bilgisi ve satın alma, gıda sektöründe ürün geliştirme; Kır sosyolojisi, köy ve tarım toplumu, tarımsal ürünlerin ticareti ve ihracatı
-  "zeytin": "<path d=\"M3 4c7 0 12 3 14 8M9 5c0 3 2 4 5 3\"/><ellipse cx=\"8\" cy=\"15\" rx=\"4\" ry=\"5.500\"/><ellipse cx=\"17\" cy=\"17\" rx=\"3.500\" ry=\"4.500\"/>", // Zeytin, zeytinyağı ve mutfak kültürü, Ege mutfağı
-  "cubuk-kase": "<path d=\"M3 12h18c0 5-4 8-9 8s-9-3-9-8zM9 20v1h6v-1M9 12L20 2M13 12l9-6\"/>", // Asya mutfakları
-  "pizza": "<path d=\"M3 7c5-5 13-5 18 0L12 22zM5 10c4-3 10-3 14 0\"/><circle cx=\"10\" cy=\"13\" r=\"1\"/><circle cx=\"14\" cy=\"13\" r=\"1\"/>", // Bölgesel İtalyan mutfağı, Avrupa mutfakları, geleneksel Avrupa mutfağı, Amerika mutfakları
-  "cezve": "<path d=\"M6 8h11l-1 3c2 3 2 7 0 10H7c-2-3-2-7 0-10zM7 11h9M17 9l5-6M10 5c-1-1 1-2 0-3M14 5c-1-1 1-2 0-3\"/>", // Türk mutfağı ve mutfak kültürü, yöresel Türk mutfakları (tatlılar ve içecek dersleri hariç)
-  "satir": "<path d=\"M2 12l10-9 6 6-7 8c-4 0-7-2-9-5zM15 12l6 6-3 3-5-7\"/><circle cx=\"12.5\" cy=\"7.5\" r=\"1.2\"/>", // Mutfakla ilgili kavram ve beceriler, şarküteri, kesim ve doğrama becerileri
-  "tava": "<ellipse cx=\"9\" cy=\"14\" rx=\"7\" ry=\"6\"/><path d=\"M15 11l7-7M7 14a2.500 2 0 0 1 3-2\"/>", // Pişirme teknikleri, pişirme kimyası, gastronomide uygulama atölyeleri, ticari yiyecek üretimi
-  "cirpici": "<rect x=\"10\" y=\"2\" width=\"4\" height=\"7\" rx=\"2\"/><path d=\"M11 9C5 13 4 22 12 22s7-9 1-13M11.500 9c-4 5-3 13 .500 13s4.500-8 .500-13\"/>", // Temel pastacılık ve hamur işleri I-II (yalnızca temel dersler)
-  "ekmek": "<path d=\"M4 11C1 10 2 5 7 5h10c5 0 6 5 3 6v8H4zM9 9l-2 3M14 9l-2 3M18 9l-1 2\"/>", // Ekmek yapımı, ileri ekmekçilik, fırınlama teknikleri
-  "seker": "<circle cx=\"12\" cy=\"12\" r=\"5\"/><path d=\"M8.500 8.500L3 6v6l4 0M15.500 15.500L21 18v-6h-4M10 15c0-3 4-3 4-6\"/>", // Şeker süsleme ve şekerleme, çikolata, Osmanlı ve Türk tatlıları
-  "deney-tupleri": "<path d=\"M3 7h18M5 3v14a2 2 0 0 0 4 0V3M15 3v14a2 2 0 0 0 4 0V3M4 3h6M14 3h6M5 13h4M15 11h4M2 22h20\"/>", // Temel laboratuvar uygulamaları, klinik biyokimya, hormon biyokimyası, tıbbi laboratuvarda organizasyon/analitik süreçler, laboratuvar kimyası, hematoloji
-  "buret": "<path d=\"M3 22h12M5 22V2M5 6h9M14 2h4v12h-4zM16 14v3M14 6h2M14 10h2M13 22l2-3v-1h2v1l2 3z\"/>", // Analitik kimya, enstrümental analiz, biyomoleküllerin enstrümental analizi, enzim kinetiği
-  "biyoreaktor": "<rect x=\"5\" y=\"6\" width=\"14\" height=\"16\" rx=\"3\"/><path d=\"M12 2v13M8 15h8M5 10h3M10 2h4\"/><circle cx=\"9\" cy=\"19\" r=\"0.6\"/><circle cx=\"15\" cy=\"11\" r=\"0.6\"/>", // Biyoproses mühendisliği, biyoteknoloji, fermantasyon teknolojisi, biyomühendislik tasarımı
-  "kromozom": "<path d=\"M5 3c-2 2 4 7 4 9s-6 7-4 9 5-4 7-6M19 3c2 2-4 7-4 9s6 7 4 9-5-4-7-6M12 9C10 7 7 1 5 3M12 9c2-2 5-8 7-6M5 7l3-2M16 5l3 2M5 17l3 2M16 19l3-2\"/>", // Genetik (genel), kanser biyolojisi ve genetiği, epigenetik, gen kontrolü, preimplantasyon genetik tanı, beslenme ve genetik
-  "pipet": "<path d=\"M10 2h4M12 2v3M9 5h6v7l-2 3h-2l-2-3zM15 7h3v4M11 15l.500 4h1l.500-4M12 22v0\"/>", // Genetik mühendisliği teknikleri, PCR tabanlı moleküler tanı, moleküler biyolojik yöntemler, gen terapisi/tedavisi
-  "basamak": "<path d=\"M8 3v18M16 3v18M8 7h8M8 12h8M8 17h8\"/>", // Toplumsal tabakalaşma, statü, eşitsizlik, yoksulluk ve sosyal politika, refah
-  "nufus-piramidi": "<path d=\"M10 4h4M8 9.300h8M5.500 14.700h13M3 20h18\"/>", // Nüfusbilim (demografi), Türkiye'nin toplumsal yapısı, toplum üzerine nicel saha araştırmaları
-  "alisveris-torbasi": "<path d=\"M5 8h14l1 13H4zM8.500 11V7a3.500 3.500 0 0 1 7 0v4\"/>", // Tüketim sosyolojisi, tüketim kültürü, tüketici kimlikleri, reklam ve tüketici kültürü
-  "akilli-telefon": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2.5\"/><path d=\"M10.500 18h3\"/>", // Teknoloji ve toplum: teknoloji bağımlılığı, teknoloji ve değişen toplum, teknoloji iktisadı, uluslararası ilişkilerde bilim ve teknoloji
-  "kelebek": "<path d=\"M12 8v11M12 10C9 3 2 3 3 8c.5 3 3 4.500 9 4-7 0-7 8-3 8 2 0 3-2 3-5M12 10c3-7 10-7 9-2-.5 3-3 4.500-9 4 7 0 7 8 3 8-2 0-3-2-3-5M12 8L10 4M12 8l2-4\"/>", // Toplumsal değişim, dönüşüm ve gelişim: toplumsal değişim, devrimler tarihi, geçiş dönemleri
-  "tac": "<path d=\"M4 16L3 6l5.500 4L12 4l3.500 6L21 6l-1 10zM4 20h16\"/>", // Elitler, iktidar ilişkileri ve liderlik: statü ve iktidar, liderlik ve yöneticilik, liderlik ve yönetişim
-  "gozetim-kamerasi": "<path d=\"M3 8.500L6 3l15 7-2.500 5.500zM9 11.500L7.500 17H3M3 13.500V21\"/>", // Gözetim ve denetim toplumu: iktidar ve toplumsal kontrol, mağaza güvenliği
-  "anket": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"18\" rx=\"2\"/><rect x=\"9\" y=\"2\" width=\"6\" height=\"4\" rx=\"1\"/><circle cx=\"8.5\" cy=\"11\" r=\"0.6\"/><circle cx=\"8.5\" cy=\"16\" r=\"0.6\"/><path d=\"M12 11h4.500M12 16h4.500\"/>", // Anket ve saha araştırması: sosyoloji projesi, toplumsal araştırmalar, pazarlama ve tüketici araştırması, kamuoyu yoklaması
-  "kimlik-karti": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2.5\"/><circle cx=\"8\" cy=\"10\" r=\"2\"/><path d=\"M5 16c.5-3.500 5.500-3.500 6 0M14 10h5M14 14h4\"/>", // Kimlik, etnisite ve ırk, azınlıklar, milliyetçilik, vatandaşlık, çokkültürlülük
-  "tekerlekli-sandalye": "<circle cx=\"10\" cy=\"4\" r=\"1.8\"/><path d=\"M10 8v7h6l3 5h2M10 11h5M6.500 11.500a5.500 5.500 0 1 0 8 7\"/>", // Engellilik ve toplum, sosyal rehabilitasyon, erişilebilirlik, evrensel tasarım; Yaşlı bakım ilke ve uygulamaları, evde yaşlı bakım, fiziksel rehabilitasyon (yaşlı)
-  "ucurtma": "<path d=\"M14 2l6 6-6 9-6-9zM14 2v15M8 8h12M14 17c0 4-4 1-5 3s-3 2-5 1\"/>", // Çocuk konulu sosyal ve hukuki dersler: çocuk hakları ve koruma, çocuk hukuku, küresel dünyada çocuk, çocukla iletişim
-  "hakem-dudugu": "<circle cx=\"8.5\" cy=\"15\" r=\"6\"/><path d=\"M8.500 9H22v5h-7.800M11 5L9.500 2.500M15 5l1.500-2.500\"/><circle cx=\"8.5\" cy=\"15\" r=\"1.5\"/>", // Tahkim (hakemlik), alternatif uyuşmazlık çözümü, arabuluculuk, uluslararası ticari tahkim
-  "cuppe": "<path d=\"M9 2L5 5 2 16l4 1 1-5-2 10h14l-2-10 1 5 4-1-3-11-4-3-3 7zM12 9v13\"/>", // Avukatlık mesleği, farazi dava, mahkeme uygulamaları, hukuk klinikleri
-  "kirik-para": "<circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M13 2.500L9.500 9l5 4-4 8.500\"/>", // İcra ve iflas hukuku, iflas tasfiyesi, kamu icra ve alacak takibi
-  "kelepce": "<circle cx=\"7\" cy=\"16.5\" r=\"4.8\"/><circle cx=\"17\" cy=\"7.5\" r=\"4.8\"/><circle cx=\"10.8\" cy=\"10.8\" r=\"1.2\"/><circle cx=\"13.2\" cy=\"13.2\" r=\"1.2\"/>", // Ceza usul (muhakeme) hukuku, polis hukuku, yakalama, temel haklara müdahale tedbirleri; Adli psikoloji, adalet psikolojisi, hukuk ve psikoloji
-  "parmaklik": "<path d=\"M4 21V11a8 8 0 0 1 16 0v10M2 21h20M9.500 3.500V21M14.500 3.500V21M4 13h16\"/>", // İnfaz hukuku, cezaevi idaresi, hapis cezası
-  "hirsiz-maskesi": "<path d=\"M2 9c4-3 7-2 10-.5 3-1.500 6-2.500 10 .5 0 6-3 8-5.500 8-2 0-3-2.500-4.500-2.500S9.500 17 7.500 17C5 17 2 15 2 9z\"/><circle cx=\"7.5\" cy=\"12\" r=\"1.3\"/><circle cx=\"16.5\" cy=\"12\" r=\"1.3\"/>", // Kriminoloji, suç bilimi, suç sosyolojisi, belirli suç türleri (mali suçlar, devlete karşı suçlar, ekonomi ceza hukuku)
-  "koruma-kalkani": "<path d=\"M12 2l8 3v6c0 5.500-3.500 9-8 11-4.500-2-8-5.500-8-11V5zM12 16l-3.300-3.300c-2-2.200 1.300-5 3.300-2.500 2-2.500 5.300.3 3.300 2.500z\"/>", // Koruma hukuku: kadına yönelik ve cinsel şiddetle mücadele, cinsel suçlar, mobbinge (psikolojik taciz) karşı koruma, dezavantajlı grupların korunması
-  "olta": "<path d=\"M15 7v9a5.500 5.500 0 0 1-11 0v-4l3.500 3.500\"/><circle cx=\"15\" cy=\"4.5\" r=\"2.5\"/>", // Bilişim suçları, çevrimiçi suç araştırmaları, sosyal medyada işlenen suçlar, internet dolandırıcılığı
-  "tomar": "<path d=\"M19 17V5a2 2 0 0 0-2-2H4M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3M10 8h5M10 12h5\"/>", // Eski metinler ve hukuk/meslek tarihi: Roma hukuku, Türk hukuk tarihi, anayasa tarihi, halkla ilişkiler tarihi, reklamcılık tarihi; Çeviri tarihi, çeviri kuramı ve eleştirisi, edimbilim ve çeviri
-  "bilisim-hukuku": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4M12 6v8M7.500 7.500h9M5.800 11.500h3.400L7.500 7.800zM14.800 11.500h3.400l-1.700-3.700z\"/>", // Bilişim hukuku, internet hukuku, bilgi teknolojileri hukuku, yapay zeka hukuku
-  "pasaport": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2\"/><circle cx=\"12\" cy=\"10\" r=\"3.8\"/><path d=\"M8.200 10h7.600M12 6.200c-2 2-2 5.600 0 7.600 2-2 2-5.600 0-7.600M9 18h6\"/>", // Pasaport ve sınır ötesi kişiler: uluslararası özel hukuk, vatandaşlık ve yabancılar hukuku, AB'de serbest dolaşım
-  "anayasa": "<path d=\"M4 19V5a3 3 0 0 1 3-3h13v15H7a2.500 2.500 0 0 0 0 5h13v-5M8 8.500l4-2.500 4 2.500zM9.500 11v2M14.500 11v2M8 13.500h8\"/>", // Anayasa hukuku, anayasa yargısı, anayasacılık, karşılaştırmalı anayasa hukuku
-  "cek": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M6 9.500h7M16 9.500h2M6 15c1-3 2-3 2.500-1s1.500 1 2.500-.5M14 15h4\"/>", // Kıymetli evrak hukuku, çek hukuku, dış ticarette ödeme şekilleri, uluslararası ödemeler
-  "emlak-tabelasi": "<path d=\"M5 22V3M5 5h15M9 5v3M17 5v3M3 22h4\"/><path d=\"M8 13l5-4 5 4v6H8z\"/>", // Emlak ve gayrimenkul: alım-satım, komisyonculuk, emlak yönetimi, değerleme, gayrimenkul hukuku
-  "miras-sandigi": "<path d=\"M3 11V9a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2M3 11h18v9H3zM10 11v4h4v-4\"/>", // Miras hukuku, ölüme bağlı tasarruflar, vakıflar ve dernekler hukuku
-  "parsel": "<path d=\"M5 6l12-2 3 14-16 2zM11 5l1.500 14\"/><circle cx=\"5\" cy=\"6\" r=\"1.3\"/><circle cx=\"17\" cy=\"4\" r=\"1.3\"/><circle cx=\"20\" cy=\"18\" r=\"1.3\"/><circle cx=\"4\" cy=\"20\" r=\"1.3\"/>", // Tapu ve kadastro, kamulaştırma, arazi ve parsel
-  "kagit-ucak": "<path d=\"M22 2L2 10l8 4 4 8zM22 2L10 14\"/>", // Girişimcilik, küçük işletmeler, yeni iş kurma
-  "hisse-senedi": "<path d=\"M9 17H3V4h18v13h-2M7 8h10M7 12h4\"/><circle cx=\"15\" cy=\"15\" r=\"3\"/><path d=\"M13 17.500V22l2-1.500 2 1.500v-4.500\"/>", // Anonim ve limited şirketler hukuku: pay sahipliği, sermaye artırımı ve korunması, yönetim kurulu sorumluluğu, şirketler topluluğu, birleşme ve bölünme
-  "mali-rapor": "<path d=\"M5 2h14v20H5zM9 18v-3M12 18v-7M15 18v-5M9 6h6\"/>", // Finansal raporlama, mali tablolar ve finansal tablo analizi, UFRS
-  "bilgisayarli-muhasebe": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4M2 8h20M2 12.500h20M10 8v9\"/>", // Bilgisayarlı muhasebe, muhasebe bilgi sistemleri, dış ticaret paket programları
-  "boga": "<path d=\"M3 3c0 5 2 6 5 6h8c3 0 5-1 5-6M8 9l1 8c0 6 6 6 6 0l1-8M9.500 17h5\"/><circle cx=\"9.8\" cy=\"13\" r=\"0.5\"/><circle cx=\"14.2\" cy=\"13\" r=\"0.5\"/>", // Borsa ve spekülatif piyasalar: vadeli işlemler borsası, piyasa analizi, davranışsal finans, sermaye piyasaları işlemleri
-  "bozuk-para": "<ellipse cx=\"9\" cy=\"6\" rx=\"6.500\" ry=\"3\"/><path d=\"M2.500 6v8c0 1.700 2.900 3 6.500 3M2.500 10c0 1.700 2.900 3 6.500 3M15.500 6v3\"/><ellipse cx=\"15\" cy=\"13\" rx=\"6.500\" ry=\"3\"/><path d=\"M8.500 13v5c0 1.700 2.900 3 6.500 3s6.500-1.300 6.500-3v-5\"/>", // Para teorisi ve politikası, fon yönetimi, finansal yatırım araçları, faiz ve birikim
-  "fintek": "<circle cx=\"15\" cy=\"12\" r=\"6.5\"/><path d=\"M15 9l3 3-3 3-3-3zM8.500 12H5M10 7.500L8 5.500H5M10 16.500l-2 2H5\"/><circle cx=\"3.5\" cy=\"12\" r=\"1.3\"/><circle cx=\"3.5\" cy=\"5.5\" r=\"1.3\"/><circle cx=\"3.5\" cy=\"18.5\" r=\"1.3\"/>", // Fintech, dijital kıymetler, kripto varlıklar, yeni finansal ekosistem, ticaret ve finansta teknolojik gelişmeler
-  "dusus-grafik": "<path d=\"M3 3v18h18M7 7l4 5 3-3 6 8M20 12v5h-5\"/>", // Kriz: küresel ekonomik ve finansal krizler, işletmelerde kriz yönetimi, ekonomide güncel sorunlar
-  "doviz": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"8\" rx=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1.500\"/><path d=\"M5 4h13M15.500 2L18 4l-2.500 2M19 20H6M8.500 18L6 20l2.500 2\"/>", // Döviz ve kambiyo işlemleri, uluslararası para ve finans, uluslararası ekonomi (ödemeler dengesi), parasal birlik
-  "bariyer": "<path d=\"M5 21V6M2 21h7M5 8h17v5H5M10 8l-2 5M16 8l-3 5M21 13l-.5-2\"/>", // Gümrük işlemleri, dış ticaret mevzuatı ve düzenlemeleri, ticaretin düzenleyici unsurları
-  "merdiven": "<path d=\"M3 21h5v-5h5v-5h5V6h3M4 11l7-7M6 4h5v5\"/>", // İş gücü eğitimi ve gelişimi, örgütsel gelişim, iş motivasyonu, performans ve kariyer
-  "kisi-ekle": "<circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M2 21v-1c0-4 3-6 7-6s7 2 7 6v1M19 7v6M16 10h6\"/>", // İnsan kaynakları yönetimi: işe alım, personel, insan kaynakları uygulamaları
-  "catisma": "<path d=\"M2 12h7M6 8l4 4-4 4M22 12h-7M18 8l-4 4 4 4M12 3v3M12 18v3\"/>", // Çatışma yönetimi ve çözümlemesi, müzakere, diyalog ve arabulucu iletişim
-  "capraz-bayrak": "<path d=\"M5 21L17 4M19 21L7 4M7 4L3 3 2 9l6-1M17 4l4-1 1 6-6-1\"/>", // Diplomasi ve dış politika: Türk ve Amerikan dış politikası, diplomasi tarihi, diplomatik ilişkiler
-  "kale": "<path d=\"M5 21V11L4 10V3h4v3h2V3h4v3h2V3h4v7l-1 1v10zM10 21v-4a2 2 0 0 1 4 0v4\"/>", // Uluslararası güvenlik, savunma, askeri tarih, geleneksel güvenlik
-  "defne": "<path d=\"M10 21C3 18 2 10 6 3M14 21c7-3 8-11 4-18M5 7c2 0 3 1 3.500 3M3.500 12c2-.5 4 .5 5 2.500M6 17c1.500-1 3.500-1 5 .5M19 7c-2 0-3 1-3.500 3M20.500 12c-2-.5-4 .5-5 2.500M18 17c-1.500-1-3.500-1-5 .5\"/>", // Uluslararası örgütler ve kurumlar, Dünya Ticaret Örgütü, uluslararası iş ve ekonomi kuruluşları
-  "dumen": "<circle cx=\"12\" cy=\"12\" r=\"6.5\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M12 2v8M12 14v8M2 12h8M14 12h8M5 5l5.500 5.500M13.500 13.500L19 19M19 5l-5.500 5.500M10.500 13.500L5 19\"/>", // Yönetişim ve politika yapımı: AB'de yönetişim, kurumsal yönetim, kamu politikası
-  "anit": "<path d=\"M10 18l1-13 1-2 1 2 1 13M7 18h10v3H7zM3 21h18\"/>", // Hafıza siyaseti, Atatürk İlkeleri ve İnkılap Tarihi, ulusal tarih ve anıtlar
-  "mesale": "<path d=\"M7 11h10l-2 3H9zM10 14l1 8h2l1-8M12 11c-6-2-1-6 0-9 1 3 6 7 0 9\"/>", // Siyasi özgürlük düşüncesi: liberalizm, modern siyasi düşünce, yurttaşlık ve demokrasi tartışmaları
-  "yatak": "<path d=\"M3 5v15M3 16h18v4M21 16v-3a3 3 0 0 0-3-3h-7v6\"/><circle cx=\"7\" cy=\"11\" r=\"2\"/>", // Otel işletmeciliği, ön büro, kat hizmetleri, konaklama; Tıbbın Klinik Temelleri I-VI, İç Hastalıkları (tıp) ve intörnlüğü, terminal dönem yaşlı bakımı, evde sağlık hizmetleri
-  "cadir": "<path d=\"M2 20h20M4 20L12 5l8 15M12 5L10 2M12 5l2-3M9 20l3-6 3 6\"/>", // Alternatif turizm, kamp ve doğa turizmi, rekreasyon
-  "katli-harita": "<path d=\"M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15M16 6v15\"/>", // Turizm coğrafyası, destinasyonlar, coğrafi bilgi sistemleri, siyasi coğrafya; Kent analizi, imar hukuku ve mevzuatı, mekânsal analiz, yapılı çevrenin analizi, kentleşme
-  "huni": "<path d=\"M3 4h18l-7 8.500V21l-4-2.500v-6z\"/>", // Pazarlama metrikleri ve satış hunisi, tutundurma, satış organizasyonu ve yönetimi
-  "etiket": "<path d=\"M3 3h8l10 10-8 8L3 11z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.3\"/>", // Pazarlama ilkeleri ve satış, fiyatlandırma, perakende satış, ürün pazarlama
-  "kravat": "<path d=\"M9 3h6l-1.500 4 2.500 10-4 5-4-5 2.500-10zM10.500 7h3\"/>", // Protokol ve sosyal davranış kuralları, meslek yaşamı, kurumsal davranış ve görgü
-  "isaret-dili": "<path d=\"M6 13V4a1.500 1.500 0 0 1 3 0v8h6V7a1.500 1.500 0 0 1 3 0v8c0 4-2.500 7-6.500 7S6 19 5 17l-2.500-5c.5-2 2.500-1.500 3.500 1M9 12c2-1 4 0 4 2.500\"/>", // İşaret dili (Türk İşaret Dili dahil)
-  "pompa": "<path d=\"M4 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M2 21h14M7 7h4v3H7zM14 13h2a2 2 0 0 1 2 2v2a1.500 1.500 0 0 0 3 0V8l-3-3\"/>", // Fosil yakıt piyasaları, petrol ve doğalgaz, enerji ticareti ve enerji piyasaları
-  "yumruk": "<path d=\"M6 12V7a2 2 0 0 1 4 0V6a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v7c0 2-1 3-2 4v4H8v-4l-3-4v-3a1.500 1.500 0 0 1 3 0h7M10 7v4M14 7v4\"/>", // Toplu iş hukuku ve güncel sorunları, toplu iş sözleşmesi, sendika, grev, toplumsal hareketlerde emek mücadelesi
-  "agac": "<path d=\"M12 22v-8M12 17l3-3M8 22h8M7 15a4.500 4.500 0 0 1-1-8.500 6 6 0 0 1 12 0 4.500 4.500 0 0 1-1 8.500z\"/>", // Ekonomik büyüme ve kalkınma: ekonomik büyüme teorileri, kalkınma ekonomisi, büyüme ve gelişme
-  "evrak-dolabi": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2\"/><path d=\"M5 12h14M10 7h4M10 17h4\"/>", // İdare hukuku, idari yargılama, idari bilimler, kalem işlemleri, evrak ve büro mevzuatı
-  "asma-kopru": "<path d=\"M2 18h20M6 21V4M18 21V4M2 12c2-1 4-4 4-8 1 11 11 11 12 0 0 4 2 7 4 8M10 12v6M14 12v6\"/>", // Avrupa bütünleşmesi kuramları, Türkiye-AB ilişkileri, AB dış ilişkileri ve komşuluk politikası; Çeviri ve kültür, kültürel yönleriyle çeviri, uluslararası kurumlar, toplum çevirmenliği, karşılaştırmalı kültür çalışmaları
-  "ithalat-ihracat": "<rect x=\"3\" y=\"13\" width=\"18\" height=\"8\" rx=\"1\"/><path d=\"M8 13v8M16 13v8M8 10V3M5 6l3-3 3 3M16 3v7M13 7l3 3 3-3\"/>", // İhracat ve ithalat işlemleri ve yönetimi, ihracat destekleri ve planlaması
-  "posta-kutusu": "<path d=\"M3 17v-6a4 4 0 0 1 8 0v6zM7 7h10a4 4 0 0 1 4 4v6H11M11 17v5M15 11V3h4v3h-4\"/>", // Tebligat, diplomatik yazışma teknikleri, doğrudan pazarlama; Mesleki yazışma teknikleri ve uygulamaları, yazışma
-  "yol-tabelasi": "<path d=\"M12 2v20M8 22h8M5 4h12l3 3-3 3H5zM19 13H7l-3 3 3 3h12z\"/>", // Seyahat acentacılığı, yolcu hizmetleri, rezervasyon, rehberli gezi ve güzergah
-  "kurek": "<path d=\"M9 3l-6 6M6 6l8 8M11 17l6-6 3.500 3.500c1.500 1.500 1 5 .5 6.500-1.500.5-5 1-6.500-.5z\"/>", // Çalışma ve meslek sosyolojisi, modern toplumda iş ve meslekler, emek
-  "kat-plani": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"1\"/><path d=\"M11 3v6\"/><path d=\"M11 13v8\"/><path d=\"M11 13h4\"/><path d=\"M19 13h2\"/>", // Mimari tasarım stüdyoları (Mimari Tasarım I-V), mekânsal planlama, mimari programlama, tasarım yarışmaları (mimari)
-  "t-cetveli": "<path d=\"M3 3h18v4H3z\"/><path d=\"M10 7v14h4V7\"/>", // Mimarlığa giriş dersleri, mimari çizim ve reprezantasyon, temsil, mimari grafik, mimari araştırma ve iletişim
-  "iskele": "<path d=\"M5 3v18\"/><path d=\"M19 3v18\"/><path d=\"M5 8h14\"/><path d=\"M5 15h14\"/><path d=\"M5 15l14-7\"/>", // Bina yapım projeleri, yapı tasarımı, mimarlıkta uygulamalı atölye çalışması, yapım stüdyosu, yaz okulu
-  "cati": "<path d=\"M2 19L7 5h10l5 14z\"/><path d=\"M5.500 9.500h13\"/><path d=\"M3.800 14.500h16.400\"/><path d=\"M12 5v4.500\"/><path d=\"M9 9.500v5\"/><path d=\"M15 9.500v5\"/><path d=\"M12 14.500V19\"/>", // Yapı örtü sistemleri, çatı, yalıtım teknolojisi, hijyenik ve sağlıklı yapılı çevre
-  "orumcek-agi": "<path d=\"M3 3v18\"/><path d=\"M3 3h18\"/><path d=\"M3 3l15 15\"/><path d=\"M3 9c3 0 3-1 4.500-1.500S9 6 9 3\"/><path d=\"M3 15c4 1 7-1 8.500-3.500S16 7 15 3\"/><path d=\"M3 21c7 1 11-2 14-7s5-7 4-11\"/>", // Biyomimikri, doğal algoritmalar, işlemsel/hesaplamalı ve dijital temelli tasarım
-  "kapi": "<path d=\"M6 21V3h12v18\"/><path d=\"M3 21h18\"/><circle cx=\"14.5\" cy=\"12\" r=\"1\"/>", // Konut çalışmaları, konut politikaları, geleneksel konutlar, ev kültürü, herkes için mimarlık, erişilebilir mekân
-  "modern-villa": "<rect x=\"7\" y=\"4\" width=\"15\" height=\"6\"/><rect x=\"2\" y=\"10\" width=\"14\" height=\"6\"/><path d=\"M5 16v5\"/><path d=\"M13 16v5\"/><path d=\"M19 10v11\"/><path d=\"M2 21h20\"/>", // Modern ve çağdaş mimarlık, mimari akımlar, mimarlık söylemleri, avangart ve ütopya
-  "sokak-lambasi": "<path d=\"M7 21V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1\"/><path d=\"M4 21h6\"/><path d=\"M14 11l1.500-4h3l1.500 4z\"/>", // Kentsel tasarım ilkeleri ve kuramları, kentsel mimarlık, kamusal alan, sanat-tasarım ve kent
-  "oda-kosesi": "<path d=\"M8 3v13\"/><path d=\"M8 16l-5 5\"/><path d=\"M8 16h13\"/><rect x=\"12\" y=\"5\" width=\"8\" height=\"7\"/><path d=\"M16 5v7\"/>", // Mekân kuramları, mekânsal pratikler, mekân-kimlik-kültür, iç mekânı duyumsamak, iç mekan tasarım kuramı
-  "lambader": "<path d=\"M8 3h8l3 7H5z\"/><path d=\"M12 10v11\"/><path d=\"M8 21h8\"/>", // Aydınlatma: mimari, iç mekân, medya aydınlatma teknikleri ve tasarımı
-  "boya-rulosu": "<rect x=\"3\" y=\"3\" width=\"15\" height=\"6\" rx=\"1\"/><path d=\"M18 6h3v6h-9v3\"/><rect x=\"10\" y=\"15\" width=\"4\" height=\"6\" rx=\"1\"/>", // İç mekânda renk ve doku, dekorasyon üretim teknikleri, iç mekan uygulama atölyesi, ahşap süsleme, boya
-  "dolap": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"16\" rx=\"1\"/><path d=\"M12 3v16\"/><path d=\"M9 10v2\"/><path d=\"M15 10v2\"/><path d=\"M7 19v2\"/><path d=\"M17 19v2\"/>", // Mekan donatı, panel mobilya, mobilya konstrüksiyonu ve detayları, depolama elemanları
-  "testere": "<path d=\"M2 5h13v9l-2.200-2.500-2.200 2.500-2.200-2.500L8.200 14 6 11.500 3.800 14 2 12z\"/><path d=\"M15 5h4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-4V5\"/><rect x=\"17.5\" y=\"9\" width=\"1.5\" height=\"5\" rx=\"0.7\"/>", // Masif mobilya, mobilya imalatı ve üretim teknolojisi, ahşap atölyesi, döşeme yapımı
-  "maket-bicagi": "<path d=\"M3 21l5-9 4 4z\"/><path d=\"M10 14l8-11 3 3-9 10\"/><path d=\"M13 21h8\"/>", // Maket yapımı (mimari, iç mekân, geleneksel yapı), model yapımı, kil ve alçı ile tasarım
-  "altyazi": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"M6 12h4\"/><path d=\"M14 12h4\"/><path d=\"M6 16h12\"/>", // Altyazı çevirisi, görsel-işitsel çeviri, sesli betimleme, filmde altyazı
-  "divit": "<path d=\"M19 12a5.500 5.500 0 0 0-7.500-7.500L6 10v8h8zM15.500 8.500L3 21M16 14h-5.500\"/>", // Edebi çeviri, edebiyat ve çeviri, edebiyatta temel kavramlar, biçembilim, Batı edebiyatı
-  "ceviri-bilgisayari": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"12\" rx=\"1\"/><path d=\"M2 20h20\"/><path d=\"M8 8h8l-2-2\"/><path d=\"M16 12H8l2 2\"/>", // Bilgisayar destekli çeviri, yerelleştirme, teknoloji ve çeviri, yapay zekâ ve çeviri
-  "iki-sutun": "<path d=\"M12 3v18\"/><path d=\"M3 6h5\"/><path d=\"M3 12h5\"/><path d=\"M3 18h5\"/><path d=\"M16 6h5\"/><path d=\"M16 12h5\"/><path d=\"M16 18h5\"/>", // Karşılaştırmalı dilbilgisi, karşıtsal çözümleme, iki dillilik, çeviri ve dil, çevirmenler için Türkçe
-  "ceviri-kabini": "<path d=\"M3 21V4h18v17\"/><path d=\"M3 15h18\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><path d=\"M8 15a4 4 0 0 1 8 0\"/>", // Eşzamanlı ve konferans çevirmenliği, konferans ortamında çeviri, terminoloji
-  "balon-ucak": "<path d=\"M3 4h18v13H10l-5 4v-4H3z\"/><path d=\"M12 7v7\"/><path d=\"M7 11l5-2 5 2\"/><path d=\"M10 14h4\"/>", // Havacılık İngilizcesi: kabin hizmetleri ve yer hizmetleri İngilizcesi
-  "balon-kep": "<path d=\"M3 3h18v14H10l-5 4v-4H3z\"/><path d=\"M6 9l6-3 6 3-6 3z\"/><path d=\"M8.500 10.500V13c2 1.500 5 1.500 7 0v-2.500\"/>", // Akademik İngilizce, İngilizcede akademik beceriler, akademik amaçlı İngilizce, ileri İngilizceye geçiş
-  "palmiye": "<path d=\"M12 9c2 3 2 8 0 12\"/><path d=\"M12 9C9 6 5 7 3 10\"/><path d=\"M12 9c3-3 7-2 9 1\"/><path d=\"M12 9c-1-4-4-6-7-5\"/><path d=\"M12 9c1-4 4-6 7-5\"/><path d=\"M6 21h12\"/>", // Turizm İngilizcesi, turizm ve otel Almancası, turizm için yabancı dil
-  "kursu-konusmaci": "<circle cx=\"12\" cy=\"5\" r=\"3\"/><path d=\"M5 12h14\"/><path d=\"M7 12l2 9h6l2-9\"/><path d=\"M2 12h3\"/>", // Hitabet, savunma dili, konuşma ve sunma becerileri, sözlü iletişim becerileri
-  "halka-oyuncak": "<ellipse cx=\"12\" cy=\"9.5\" rx=\"4\" ry=\"1.8\"/><ellipse cx=\"12\" cy=\"14\" rx=\"6\" ry=\"1.8\"/><ellipse cx=\"12\" cy=\"18.8\" rx=\"9\" ry=\"2.2\"/><path d=\"M12 7.500V5\"/><circle cx=\"12\" cy=\"3.8\" r=\"1.3\"/>", // Okul öncesi eğitim, okul öncesi matematik öğretimi, çocuk ve drama/sanat etkinlikleri, özel eğitim; Uğraşı terapisi, iş ve uğraşı terapisi, fonksiyonel hareket gelişimi
-  "manken": "<path d=\"M10 2v3C7 5 5 6 5 9s3 4 3 6l-1 3h10l-1-3c0-2 3-3 3-6s-2-4-5-4V2\"/><path d=\"M12 18v3\"/><path d=\"M8 21h8\"/>", // Moda tasarım stüdyosu koleksiyon dersleri, moda stüdyosuna giriş, denim ve drapaj
-  "topuklu": "<path d=\"M3 7c3 5 7 8 12 9l5 1a2 2 0 0 1 0 4h-8l-4-6\"/><path d=\"M3 7v14h2v-9\"/>", // Ayakkabı ve çanta tasarımı, deri giyim ve aksesuar tasarımı, moda ürünleri
-  "gomlek": "<path d=\"M8 3l-5 4 2 4 2-1v11h10V10l2 1 2-4-5-4\"/><path d=\"M8 3l4 4 4-4\"/><path d=\"M12 10v1\"/><path d=\"M12 15v1\"/>", // Erkek giyimi, kurumsal giysi ve üniforma tasarımı, film giysileri
-  "silindir-sapka": "<path d=\"M7 17V4h10v13\"/><path d=\"M7 13h10\"/><path d=\"M2 17c0 5 20 5 20 0z\"/>", // Giysi tarihi, moda tarihi ve kültürü, moda teorisi, geriye bakış, çağdaş moda tasarımcıları, kostüm tasarımı
-  "kroki": "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"1\"/><circle cx=\"12\" cy=\"6.5\" r=\"1.5\"/><path d=\"M10 10h4l-1 3 2 5H9l2-5z\"/>", // Moda çizimi, moda grafiği ve sunumu, moda için çizim ve portfolyo
-  "uc-sekil": "<circle cx=\"7\" cy=\"7\" r=\"4\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"8\"/><path d=\"M12 14l6 7H6z\"/>", // Temel tasarım, temel tasarım ilke ve prensipleri, görsel tasarım, tasarım stüdyosu I-II (temel)
-  "bezier": "<rect x=\"2\" y=\"15\" width=\"5\" height=\"5\"/><rect x=\"17\" y=\"15\" width=\"5\" height=\"5\"/><path d=\"M4.500 15c0-6 3-9 7.500-9s7.500 3 7.500 9\"/><path d=\"M5 6h5\"/><path d=\"M14 6h5\"/><rect x=\"10\" y=\"4\" width=\"4\" height=\"4\"/>", // Bilgisayar destekli grafik tasarım, vektör çizim, grafik uygulamaları, grafik tasarım projeleri
-  "yazici": "<path d=\"M7 8V3h10v5\"/><path d=\"M6 17H3V8h18v9h-3\"/><rect x=\"7\" y=\"14\" width=\"10\" height=\"7\"/>", // Baskı teknikleri, baskı için çizim, yayın tasarımı, yayına hazırlama
-  "infografik": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M7 17v-4\"/><path d=\"M11 17v-7\"/><circle cx=\"15.5\" cy=\"8.5\" r=\"2\"/><path d=\"M15 14h3\"/><path d=\"M15 17h3\"/>", // Bilgilendirme tasarımı, infografi, görsel iletişim
-  "su-isiticisi": "<path d=\"M7 8h10l2 10H5z\"/><path d=\"M8 8a4 3 0 0 1 8 0\"/><path d=\"M17 11h2a3 3 0 0 1 2 5l-2 1\"/><path d=\"M6 14L2 9\"/><path d=\"M7 21h10\"/>", // Endüstriyel tasarım ve ürün tasarım stüdyoları, endüstriyel tasarım tarihi ve güncel konular, ürün geliştirme
-  "cizim-ekrani": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"15\" rx=\"2\"/><path d=\"M7 14V7l8 7z\"/><path d=\"M8 21h8\"/><path d=\"M12 18v3\"/>", // Bilgisayar destekli teknik çizim ve CAD (bilgisayar destekli tasarım/çizim/üretim)
-  "yonetmen-koltugu": "<path d=\"M5 3v10\"/><path d=\"M19 3v10\"/><path d=\"M5 5h14v4H5\"/><path d=\"M4 13h16\"/><path d=\"M6 13l12 8\"/><path d=\"M18 13L6 21\"/>", // Yönetmenlik, yapımcılık, yapım tasarımı, mizansen
-  "film-kamerasi": "<circle cx=\"7\" cy=\"7\" r=\"3\"/><circle cx=\"14\" cy=\"7\" r=\"3\"/><rect x=\"4\" y=\"12\" width=\"13\" height=\"8\" rx=\"1\"/><path d=\"M17 15l5-3v8l-5-3\"/>", // Film yapımı, dijital, kurmaca ve deneysel film stüdyoları
-  "durbun": "<circle cx=\"6.5\" cy=\"15.5\" r=\"4.5\"/><circle cx=\"17.5\" cy=\"15.5\" r=\"4.5\"/><path d=\"M11 15h2\"/><path d=\"M3 12l3-8h3l2 9\"/><path d=\"M21 12l-3-8h-3l-2 9\"/>", // Belgesel film yapımı, belgesel stüdyosu, belgesel sinema tarihi
-  "projektor": "<rect x=\"3\" y=\"9\" width=\"14\" height=\"9\" rx=\"2\"/><circle cx=\"12\" cy=\"13.5\" r=\"2.5\"/><path d=\"M6 13h1\"/><path d=\"M5 18v3\"/><path d=\"M15 18v3\"/><path d=\"M20 9l2-2\"/><path d=\"M20 13h2\"/><path d=\"M20 17l2 2\"/>", // Hareketli görüntülerin tarihi, kuramı ve pratiği, görsel kültürde hareketli görüntü
-  "yazi-makinesi": "<path d=\"M7 10V3h10v7\"/><path d=\"M4 10h16l2 11H2z\"/><path d=\"M7 14h1\"/><path d=\"M11.500 14h1\"/><path d=\"M16 14h1\"/><path d=\"M8 18h8\"/>", // Senaryo yazımı, yaratıcı yazarlık, öykü anlatıcılığı
-  "cizgi-roman": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"8\" rx=\"1\"/><rect x=\"3\" y=\"13\" width=\"8\" height=\"8\" rx=\"1\"/><rect x=\"13\" y=\"13\" width=\"8\" height=\"8\" rx=\"1\"/>", // Çizgi roman tasarımı, görsel hikâyeleştirme ve görsel hikâye anlatıcılığı, storyboard
-  "portfolyo": "<path d=\"M3 21V4h7l2 3h9v14z\"/><path d=\"M7 17l3-5 3 3 2-2 2 4z\"/>", // Portfolyo tasarımı (mimarlık, iç mekan, grafik, moda, yeni medya), profesyonel pratik
-  "yazi-tahtasi": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"13\" rx=\"1\"/><path d=\"M6 8h7\"/><path d=\"M6 11h4\"/><path d=\"M14 16v-3h4v3\"/><path d=\"M7 16l-2 5\"/><path d=\"M17 16l2 5\"/>", // Sınıf içi uygulamalar, dil öğretimi yaklaşım ve yöntemleri, öğrenme ve öğretme teknikleri, İngilizce öğretimi
-  "uc-boyut-gozlugu": "<path d=\"M2 9h20v9h-7l-2-3h-2l-2 3H2z\"/><path d=\"M2 9l3-4\"/><path d=\"M22 9l-3-4\"/><circle cx=\"7\" cy=\"13\" r=\"1.5\"/><circle cx=\"17\" cy=\"13\" r=\"1.5\"/>", // Deneysel sinema, video sanatı, sinemada aykırı uygulamalar, film semineri: deneysel ve çağdaş medya sanatları
-  "tablet-kalem": "<rect x=\"3\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\"/><path d=\"M8 18h2\"/><path d=\"M19 4h2v13l-1 3-1-3z\"/>", // Öğretim teknolojileri ve materyal tasarımı, eğitimde dijital yetkinlik, teknoloji entegrasyonu, dijital illüstrasyon ve dijital çizim
+  "turev": "<path stroke-width=\"2.700\" d=\"M17 5.500c-.6-2.600-4-2.600-4.600.6l-2 11.800c-.6 3.200-3.800 3.200-4.400.6\"/>", // Kalkülüs, türev-integral, mühendislik matematiği, analitik yöntemler, kompleks analiz (Analiz dersleri: sonsuzluk; temel/mesleki matematik: abakus)
+  "matris": "<path d=\"M7 4H3.500v16H7M17 4h3.500v16H17\"/><circle class=\"d\" cx=\"9\" cy=\"9\" r=\"1\"/><circle class=\"d\" cx=\"15\" cy=\"9\" r=\"1\"/><circle class=\"d\" cx=\"9\" cy=\"15\" r=\"1\"/><circle class=\"d\" cx=\"15\" cy=\"15\" r=\"1\"/>", // Cebir (genel), kodlama teorisinin cebirsel konuları
+  "can-egrisi": "<path d=\"M3 19h18\"/><path class=\"d\" d=\"M5 18.500C9.500 18.500 9 5 12 5s2.500 13.500 7 13.500z\"/>", // Olasılık ve istatistik (birlikte), aktüerya, Aktüerya, rastgele değişkenler ve dağılımlar, istatistiki karar teorisi, parametrik olmayan istatistik, kapula ve diğer ileri istatistik konuları (olasılık: galton; stokastik süreçler: rastgele-yuruyus; genel istatistik: histogram)
+  "kume": "<circle cx=\"8.800\" cy=\"12\" r=\"6\"/><circle cx=\"15.200\" cy=\"12\" r=\"6\"/><path class=\"d\" d=\"M12 6.925a6 6 0 0 1 0 10.150 6 6 0 0 1 0-10.150z\"/>", // Ayrık matematik, mantık, küme teorisi, soyut matematik, sayılar teorisi, hesaplama kuramı ve otomata
+  "geometri": "<path class=\"d\" d=\"M4 3.500 20.500 20H4z\"/><path class=\"kd\" d=\"M7.500 11.200v5.300h5.300z\"/>", // Geometri, topoloji, analitik ve cebirsel geometri, mimari geometri, fraktallar, ölçü teorisi
+  "optimizasyon": "<path d=\"M11 5.500a7.500 7.500 0 1 0 7.500 7.500\"/><circle class=\"d\" cx=\"11\" cy=\"13\" r=\"2.200\"/><path d=\"M11 13 17.500 6.500\"/><path class=\"d\" d=\"M17 7V4.500L19.500 3v1.500H21L19.500 7z\"/>", // Genel optimizasyon dersleri, optimizasyonda özel konular, çok amaçlı ve bulanık eniyileme, yönetim bilimi
+  "sayisal": "<path stroke-width=\"2.400\" d=\"M4 10.500C6.500 5 9 3.800 12 4.500s5 4.500 8 3.500\"/><path class=\"d\" d=\"M4 15.500 5.500 13v7H4zM9.200 9.500l1.600.2V20H9.200zM14.400 11.500 16 13v7h-1.600zM19 13l1.200-.2V20H19z\"/>", // Sayısal/nümerik analiz ve yöntemler, hesaplamalı bilim, MATLAB, finansta sayısal hesap
+  "atom": "<ellipse cx=\"12\" cy=\"12\" rx=\"9.500\" ry=\"3.800\" stroke-width=\"1.800\" transform=\"rotate(45 12 12)\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9.500\" ry=\"3.800\" stroke-width=\"1.800\" transform=\"rotate(-45 12 12)\"/><circle class=\"d\" cx=\"12\" cy=\"12\" r=\"1.600\"/>", // Temel ve genel fizik: Fizik I-II, istatistiksel fizik, biyofizik
+  "erlen": "<path d=\"M8.500 3.500h7M10 3.500v6L4.700 18c-.9 1.500.1 3 1.700 3h11.200c1.600 0 2.600-1.500 1.700-3L14 9.500v-6\"/><path class=\"d\" d=\"M8 14.500h8l2.500 4.200c.3.600 0 1-.6 1H6.100c-.6 0-.9-.4-.6-1z\"/>", // Kimya: genel, temel ve organik kimya ile laboratuvarları, biyokimya, protein kimyası, madde ve enerji denklikleri
+  "dna": "<path stroke-width=\"2.2\" d=\"M7 3c0 4.500 10 4.500 10 9s-10 4.500-10 9M17 3c0 4.500-10 4.500-10 9s10 4.500 10 9\"/><path stroke-width=\"1.6\" d=\"M9 3.500h6M9 8h6M9 16h6M9 20.500h6\"/>", // Moleküler biyoloji (genel), biyoenformatik, genomik ve proteomik, transgenik organizmalar, moleküler biyofizik
+  "hucre": "<path class=\"d\" d=\"M12.500 3.500c5 0 8.500 3 8.500 7.500 0 5.500-4 9.500-9.500 9.500C6.500 20.500 3 17.500 3 13c0-5.500 4-9.500 9.500-9.500z\"/><circle class=\"kd\" cx=\"13.500\" cy=\"10.500\" r=\"4.300\"/><circle class=\"d\" cx=\"13.500\" cy=\"10.500\" r=\".8\"/><path class=\"k\" d=\"M6.500 14.500l1.500 2M12 17.500h2\"/>", // Biyoloji ve hücre: genel biyoloji, hücre ve doku mühendisliği, kök hücre, hücre sinyali ve ölümü, biyomalzeme, biyomühendislik temelleri
+  "mikrop": "<circle class=\"d\" cx=\"12\" cy=\"12\" r=\"4.800\"/><path stroke-width=\"1.800\" d=\"M12 4v3M12 17v3M4 12h3M17 12h3M6.300 6.300l2.200 2.200M15.500 15.500l2.200 2.200M17.700 6.300l-2.200 2.200M8.500 15.500l-2.200 2.200\"/><path stroke-width=\"2.800\" d=\"M12 3.500h0M12 20.500h0M3.500 12h0M20.500 12h0M6 6h0M18 18h0M18 6h0M6 18h0\"/><path class=\"k\" d=\"M10.500 10.500h0M14 13.500h0\"/>", // Enfeksiyon hastalıkları ve korunma, immünoloji ve bağışıklık, immünolojik yöntemler, parazitoloji, tropikal tıp, yaşlılık ve enfeksiyon
+  "kod": "<path stroke-width=\"2.600\" d=\"M7.500 7 3 12l4.500 5M16.500 7 21 12l-4.500 5M14 5.500l-4 13\"/>", // Programlama dilleri, kodlama, ileri dil konuları, bilgisayar mühendisliğine giriş
+  "agac-yapisi": "<path d=\"M12 6 5.500 17.500M12 6l6.500 11.500\"/><circle class=\"d\" cx=\"12\" cy=\"5.500\" r=\"2\"/><circle class=\"d\" cx=\"5.500\" cy=\"18\" r=\"2\"/><circle class=\"d\" cx=\"18.500\" cy=\"18\" r=\"2\"/>", // Veri yapıları, algoritma tasarımı ve analizi
+  "veritabani": "<path class=\"d\" d=\"M5 6c0-1.700 3.100-3 7-3s7 1.300 7 3v12c0 1.700-3.100 3-7 3s-7-1.300-7-3z\"/><path class=\"k\" d=\"M4.500 9c1.300 1.500 4 2.300 7.500 2.300s6.200-.8 7.500-2.300M4.500 14.500c1.300 1.500 4 2.300 7.500 2.300s6.200-.8 7.500-2.300\"/>", // Veritabanı, SQL, veri depolama, dosyalama ve arşiv, büyük veri altyapısı
+  "ag": "<path d=\"M5 5l14 14M19 5 5 19\"/><circle class=\"d\" cx=\"12\" cy=\"12\" r=\"3.200\"/><path class=\"d\" d=\"M4 4h2v2H4zM18 4h2v2h-2zM4 18h2v2H4zM18 18h2v2h-2z\"/>", // Bilgisayar ağları, dağıtık sistemler, ağ bilimi ve sosyal ağ analizi, nesnelerin interneti, bulut bilişim
+  "terminal": "<rect class=\"d\" x=\"3\" y=\"4.500\" width=\"18\" height=\"15\" rx=\"1.500\"/><path class=\"k\" d=\"m6.500 8.500 3.500 3.500-3.500 3.500M12.500 16h5\"/>", // İşletim sistemleri, Linux ve kabuk, sistem programlama, yazılım kurulumu ve sunucu yönetimi
+  "yapay-zeka": "<path class=\"d\" d=\"M9.500 6c.8 4.700 2.300 6.200 7 7-4.700.8-6.200 2.300-7 7-.8-4.700-2.300-6.200-7-7 4.700-.8 6.200-2.300 7-7z\"/><path class=\"d\" d=\"M17.500 4c.4 2 1.100 2.800 3 3.200-1.900.4-2.600 1.200-3 3.200-.4-2-1.100-2.800-3-3.200 1.900-.4 2.600-1.200 3-3.200z\"/>", // Yapay zeka (genel), akıllı ve uzman sistemler, örüntü tanıma, yapay zeka uygulamaları
+  "yazilim": "<path class=\"d\" d=\"M5 4a1 1 0 0 1 1-1h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z\"/><path class=\"k\" d=\"M9.500 10.500 7.800 13l1.7 2.500M14.500 10.500l1.7 2.500-1.7 2.500\"/>", // Yazılım mühendisliği kavramları ve ilkeleri, yazılım mimarisi, yazılım proje yönetimi ve ölçümü
+  "web": "<rect class=\"d\" x=\"3\" y=\"4.500\" width=\"18\" height=\"15\" rx=\"1.500\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M2 8.500h20M14.500 12.500h3M14.500 16h3\"/><path class=\"kd\" d=\"M5.500 11h6v6.500h-6z\"/>", // Web tasarımı ve programlama, internet programcılığı ve yayıncılığı, web servisleri, mobil uygulama geliştirme
+  "kilit": "<path d=\"M7.500 11V7.500a4.500 4.500 0 0 1 9 0V11\"/><rect class=\"d\" x=\"5\" y=\"11\" width=\"14\" height=\"9.500\" rx=\"1.500\"/><path class=\"k\" d=\"M12 14.500v2.500\"/>", // Siber ve bilgi güvenliği, kriptografi, şifreleme, kişisel verilerin korunması, unutulma hakkı
+  "islemci": "<path d=\"M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3\"/><rect class=\"d\" x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"1\"/><path class=\"kd\" d=\"M9.500 9.500h5v5h-5z\"/>", // Bilgisayar mimarisi ve donanım, mikroişlemci, mikrodenetleyici, gömülü sistem (mantık tasarımı/FPGA: mantik-kapisi; VLSI: transistor)
+  "oyun": "<path class=\"d\" d=\"M8 7h8c3 0 4.200 3 4.700 6 .5 3 .3 5.500-1.700 5.500S16 15.500 14.500 15.500h-5C8 15.500 7 18.500 5 18.500S2.800 16 3.300 13C3.800 10 5 7 8 7z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M6 11.500h4M8 9.500v4\"/><circle class=\"kd\" cx=\"14.700\" cy=\"12.500\" r=\"1.300\"/><circle class=\"kd\" cx=\"17.300\" cy=\"10\" r=\"1.300\"/>", // Oyun tasarımı, geliştirme ve programlama
+  "resim": "<rect class=\"d\" x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"2\"/><circle class=\"kd\" cx=\"8.7\" cy=\"9.3\" r=\"1.9\"/><path class=\"kd\" d=\"M5 17.800 10 12.800l2.500 2.500 3.500-4 3.200 4v2.500z\"/>", // Görüntü işleme, bilgisayar grafiği ve bilgisayarla görme, görsel kültür ve görsel okuma (uzaktan algılama: uydu)
+  "sacilim": "<path d=\"M4 3.500V20h16.500\"/><path d=\"M8 16 19.500 5\"/><path stroke-width=\"2.800\" d=\"M8.500 9.500h.01M12 5.500h.01M14.500 15.800h.01M19 12.500h.01\"/>", // Ekonometri, regresyon, veri analizi ve analitiği, nicel yöntemler, veri okuryazarlığı; Yapısal eşitlik modelleri, çok düzeyli modelleme, çok değişkenli analiz, sosyal bilimlerde niceliksel yöntemler
+  "klavye": "<rect class=\"d\" x=\"3\" y=\"5.500\" width=\"18\" height=\"13\" rx=\"1.500\"/><path class=\"k\" stroke-width=\"2.400\" d=\"M5.700 9h.01M9.900 9h.01M14.100 9h.01M18.300 9h.01M7.800 12.500h.01M12 12.500h.01M16.200 12.500h.01M8 16h8\"/>", // Klavye kullanımı, ofis programları, büro yönetimi yazılımları, bilgisayar okuryazarlığı
+  "devre": "<path stroke-width=\"2.200\" d=\"M4 12h2l1.500-4.500 3 9 3-9 3 9L18 12h2\"/><circle class=\"d\" cx=\"3.800\" cy=\"12\" r=\"1.200\"/><circle class=\"d\" cx=\"20.200\" cy=\"12\" r=\"1.200\"/>", // Elektrik-elektronik devreleri (genel/seçilmiş konular), veri çeviriciler, biyomedikal devreler
+  "simsek": "<path class=\"d\" d=\"M13.500 3 5.500 13.500H11L10 21l8.500-11H13z\"/>", // Elektrik enerjisi üretimi, iletimi ve dağıtımı, güç sistemleri, yüksek gerilim
+  "anten": "<path d=\"M7.500 21 12 9.500 16.500 21M9.500 16.500h5\"/><circle class=\"d\" cx=\"12\" cy=\"8\" r=\"1.500\"/><path d=\"M7.400 12.600a6.500 6.500 0 0 1 0-9.200M16.600 3.400a6.500 6.500 0 0 1 0 9.200\"/>", // Haberleşme, kablosuz iletişim, antenler, telekomünikasyon
+  "sinyal": "<path stroke-width=\"2.400\" d=\"M3 12q2.250-10 4.500 0t4.500 0 4.500 0 4.500 0\"/>", // İşaret/sinyal işleme, sinyaller ve sistemler, dalgalar
+  "robot": "<path d=\"M12 5v3M3 12.500v3M21 12.500v3\"/><circle class=\"d\" cx=\"12\" cy=\"4.500\" r=\"1.200\"/><rect class=\"d\" x=\"6\" y=\"9\" width=\"12\" height=\"11\" rx=\"2\"/><path class=\"kd\" d=\"M7.700 13a1.800 1.800 0 1 0 3.600 0 1.800 1.800 0 1 0-3.6 0M12.700 13a1.800 1.800 0 1 0 3.600 0 1.800 1.800 0 1 0-3.6 0\"/><path class=\"k\" d=\"M10 17.500h4\"/>", // Robotik, mekatronik, otonom sistemler, otomasyon
+  "disli": "<path class=\"d\" d=\"M10.21 5.75L10.49 3.43L13.51 3.43L13.79 5.75L15.15 6.31L16.99 4.87L19.13 7.01L17.69 8.85L18.25 10.21L20.57 10.49L20.57 13.51L18.25 13.79L17.69 15.15L19.13 16.99L16.99 19.13L15.15 17.69L13.79 18.25L13.51 20.57L10.49 20.57L10.21 18.25L8.85 17.69L7.01 19.13L4.87 16.99L6.31 15.15L5.75 13.79L3.43 13.51L3.43 10.49L5.75 10.21L6.31 8.85L4.87 7.01L7.01 4.87L8.85 6.31z\"/><circle class=\"kd\" cx=\"12\" cy=\"12\" r=\"3.2\"/>", // Makine mühendisliği (genel), makine dinamiği, ileri dinamik, teçhizat, tasarım mühendisliği
+  "alev": "<path class=\"d\" d=\"M12.500 3c.5 4 6 6 6 11.500a6.500 6.500 0 0 1-13 0c0-2.500 1-4.5 2.500-6 .2 1.700 1 2.800 2.300 3.200C9.500 8.500 10.500 5 12.500 3z\"/><path class=\"kd\" d=\"M12.300 12.500c1.700 2 2.900 3.300 2.900 4.800a3.100 3.100 0 0 1-6.2 0c0-1.500 1.300-2.800 3.3-4.800z\"/>", // Yanma, yangın, ısıl enerji, fırın ısısı, doğalgaz, kinetik
+  "damla": "<path class=\"d\" d=\"M12 3.500c3.500 4.200 6.300 7.700 6.300 10.800a6.300 6.300 0 0 1-12.6 0c0-3.100 2.8-6.600 6.3-10.800z\"/><path class=\"k\" d=\"M8.800 14.500a3.200 3.200 0 0 0 3.2 3.200\"/>", // Akışkanlar mekaniği, akarsu ve yeraltı suyu taşınımı, gözenekli ortamlar
+  "kiris": "<path stroke-width=\"2.2\" d=\"M3 17.500h18M7.500 6.500h9M3 17.500l4.500-11L12 17.500l4.500-11 4.500 11\"/>", // Yapı analizi ve yapı statiği, dinamik, strüktür, yapı sağlığı, çelik yapılar
+  "malzeme": "<path class=\"d\" d=\"M12 4l8 4-8 4-8-4z\"/><path d=\"m4 12.500 8 4 8-4M4 16.500l8 4 8-4\"/>", // Malzeme bilimi ve bilgisi, metalurji, kompozit, polimer ve ambalaj malzemeleri
+  "fabrika": "<path class=\"d\" d=\"M3.500 20.500V10L9 13.500V10l5.500 3.500V3.500h5v17z\"/><path class=\"kd\" d=\"M5.500 15.500h3v2.500h-3zM10.500 15.500h3v2.500h-3zM15.500 15.500h3v2.500h-3z\"/>", // Endüstri mühendisliğine giriş, tesis planlaması, endüstriyel bilişim, teknoloji ve işlemler yönetimi (üretim sistemleri: konveyor; benzetim/kuyruk: kuyruk; imalat teknolojisi: matkap; endüstriyel organizasyon: satranc)
+  "kalite": "<path class=\"d\" d=\"M8 14 6.800 20.500 9.300 19l2.200 1.500V15zM16 14l1.200 6.500-2.500-1.500-2.200 1.500V15z\"/><circle class=\"d\" cx=\"12\" cy=\"9\" r=\"6\"/><path class=\"k\" stroke-width=\"2.200\" d=\"m9 9.200 2.200 2.200L15.200 7\"/>", // Kalite yönetimi ve güvencesi, standartlar, akreditasyon
+  "bina": "<path class=\"d\" d=\"M5 4h14v16H5z\"/><path class=\"kd\" d=\"M7.500 6.500H11v3.500H7.500zM13 6.500h3.500v3.500H13zM7.500 12H11v3H7.500zM13 12h3.500v3H13z\"/><path class=\"k\" stroke-width=\"2.800\" d=\"M12 19v2\"/>", // Mimarlık genel: bina bilgisi, mimarlık dersleri (özel simgesi olmayanlar). Tasarım stüdyosu: kat-plani; girişler: t-cetveli; yapım: iskele; çatı/yalıtım: cati; konut: kapi; modern akımlar: modern-villa
+  "vinc": "<path stroke-width=\"2.400\" d=\"M7 21V3.500M3 6.500h18\"/><path d=\"M7 3.500 19 6.500\" stroke-width=\"1.800\"/><path class=\"d\" d=\"M3 8h1v3H3z\"/><path stroke-width=\"1.800\" d=\"M17 6.500v6\"/><path class=\"d\" d=\"M15 14h4v3h-4z\"/>", // İnşaat ve yapım yönetimi, şantiye, inşaat makineleri, kaldırma araçları, metraj ve keşif
+  "tugla": "<rect class=\"d\" x=\"4\" y=\"5\" width=\"16\" height=\"14\" rx=\"1\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M2 9.700h20M2 14.300h20M12 4v5.700M7.500 9.700v4.600M16.500 9.700v4.600M12 14.300V20\"/>", // Betonarme dışı yapı elemanları, kâgir ve geleneksel yapım, yapım teknikleri, onarım-güçlendirme
+  "dag": "<path class=\"d\" d=\"M3.500 18.500 10 6l4 7.500 2-3 4.500 8z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"m7 11.500 1.800 1.500 1.200-1.500 1.400 1.500 1.600-1.500\"/>", // Zemin mekaniği, temel inşaatı, jeoloji, maden, coğrafya
+  "pergel": "<circle class=\"d\" cx=\"12\" cy=\"6.500\" r=\"2.200\"/><path d=\"M12 3v1M10.800 8.500 6 20.500M13.200 8.500 18 20.500\" stroke-width=\"2.400\"/><path d=\"M8.300 14.800q3.700 2.200 7.400 0\" stroke-width=\"1.800\"/>", // Teknik resim ve elle teknik çizim, eskiz, tasarım söylemi (bilgisayar destekli çizim/CAD: cizim-ekrani; ürün tasarım stüdyosu: su-isiticisi)
+  "sutun": "<path class=\"d\" d=\"M5 4h14v2H5zM8.500 7h7v11h-7zM5 19.500h14v.500H5z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M10.200 9v7M13.800 9v7\"/>", // Mimarlık tarihi, tarihi yapılar, rölöve, arkeoloji
+  "koltuk": "<path class=\"d\" d=\"M7 11V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4z\"/><path class=\"d\" d=\"M3.500 11.500a1.500 1.500 0 0 1 3 0V14h11v-2.500a1.500 1.500 0 0 1 3 0V17h-17z\"/><path d=\"M6 18v2M18 18v2\"/><path class=\"k\" d=\"M7 11.500V14h10v-2.500\" stroke-width=\"1.600\"/>", // İç mimarlık (genel), iç mimarlık stüdyoları, iç mekan tasarım tarihi ve detayları, iç mekan tekstilleri
+  "ampul": "<path class=\"d\" d=\"M12 3.500a6 6 0 0 0-3.600 10.800c.4.300.6.800.6 1.200h6c0-.4.2-.9.6-1.200A6 6 0 0 0 12 3.500z\"/><path d=\"M9.500 18.500h5M11 21h2\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M9.500 8.500 12 11l2.500-2.500M12 11v4.500\"/>", // Yaratıcılık, yaratıcı düşünce, inovasyon ve yenilik (aydınlatma için: lambader)
+  "sehir": "<path class=\"d\" d=\"M3.500 20V9.500h5V6L12 3.500 15.500 6v6.500h5V20z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M8.500 21V9M15.500 21v-9\"/><path class=\"kd\" d=\"M11 8h2v3h-2zM11 13.500h2v3h-2z\"/>", // Şehir sosyolojisi, yerel yönetimler, kentleşme ve toplum (kentsel tasarım: sokak-lambasi; kent analizi ve imar: harita; mekân kuramları: oda-kosesi)
+  "yaprak": "<path class=\"d\" d=\"M20 4C10 3.500 4.500 8 4.500 14c0 3.500 2.500 5.500 5.500 5.500 6.500 0 10.500-6 10-15.500z\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M7.500 16.500 15 9\"/><path d=\"M3.500 20.500 6 18\"/>", // Çevre, ekoloji, sürdürülebilirlik, peyzaj, doğa, tarım, çevre hukuku ve politikaları
+  "ucak": "<path class=\"d\" d=\"M12 3c.7 0 1 .8 1 1.800v4.700l7.500 4.500v1.500L13 13.300v4.200l2.500 2v1L12 19.500l-3.500 1v-1l2.500-2v-4.200l-7.500 2.200V14L11 9.500V4.800C11 3.800 11.300 3 12 3z\"/>", // Havacılık yönetimi (genel), havayolu yönetimi, hava hukuku ve güvenliği, hava araçları
+  "roket": "<path class=\"d\" d=\"M12 3c2.700 2 4 4.800 4 8v5.500H8V11c0-3.200 1.300-6 4-8z\"/><path class=\"d\" d=\"M8 12.500l-3 3v3.800l3-1.800zM16 12.500l3 3v3.800l-3-1.800z\"/><circle class=\"kd\" cx=\"12\" cy=\"10\" r=\"2.200\"/><path class=\"d\" stroke-width=\"1.600\" d=\"M11.200 19.800h1.600l-.8 1.400z\"/>", // Uzay mühendisliği, uzay araçları, roket ve itki sistemleri
+  "gemi": "<path class=\"d\" d=\"M4 12.500h16L17.500 17h-11z\"/><path class=\"d\" d=\"M7 8h8v4H7z\"/><path d=\"M10 7V4\"/><path class=\"k\" d=\"M9.500 9.800h4\"/><path d=\"M3.500 20.500c1.400 0 1.400-.8 2.800-.8s1.500.8 2.900.8 1.400-.8 2.800-.8 1.400.8 2.800.8 1.500-.8 2.900-.8 1.400.8 2.800.8\"/>", // Denizcilik, gemi ve yat tasarımı, deniz taşımacılığı ve deniz hukuku, liman
+  "terazi": "<path d=\"M12 4v15.500M7.500 20.500h9M5.500 6.500h13\"/><path stroke-width=\"1.6\" d=\"M5.800 7 3.500 13M5.800 7l2.300 6M18.200 7l-2.300 6M18.200 7l2.3 6\"/><path class=\"d\" d=\"M3 13.500h5.600c0 1.700-1.200 2.700-2.800 2.700S3 15.200 3 13.500zM15.400 13.500H21c0 1.700-1.200 2.700-2.800 2.700s-2.800-1-2.800-2.700z\"/>", // Hukuk (genel), hukuka giriş ve temel ilkeler, hukuk felsefesi ve sosyolojisi, Anglo-Sakson ve karşılaştırmalı hukuk, hukukta araştırma, sağlık ve medya hukuku, özel dal simgesi olmayan hukuk dersleri
+  "tokmak": "<path stroke-width=\"2.8\" d=\"M11.500 11 19.500 19\"/><rect class=\"d\" x=\"4.5\" y=\"6.5\" width=\"10\" height=\"5\" rx=\"1\" transform=\"rotate(-45 9.500 9)\"/><path class=\"k\" stroke-width=\"1.6\" transform=\"rotate(-45 9.500 9)\" d=\"M7 6v6M12 6v6\"/><rect class=\"d\" x=\"3.5\" y=\"19\" width=\"8\" height=\"1.5\" rx=\"0.5\"/>", // Medeni usul (muhakeme) ve yargılama hukuku, idari yargı dışındaki dava usulleri, milletlerarası usul hukuku
+  "parmak-izi": "<path stroke-width=\"1.9\" d=\"M4 17c-.5-1.500-.7-3-.7-5a8.700 8.700 0 0 1 17.400 0c0 1.500-.1 2.500-.3 3.500\"/><path stroke-width=\"1.9\" d=\"M7.400 19.500c.6-2 .3-4.500.3-7.500a4.300 4.300 0 0 1 8.600 0c0 3.500-.3 6-1.300 8.500\"/><path stroke-width=\"1.9\" d=\"M12 12c0 4-.3 6.500-1.500 9\"/>", // Ceza hukuku genel ve özel hükümler, adli tıp, uluslararası ceza hukuku
+  "meclis": "<path class=\"d\" d=\"M6 11.500a6 6 0 0 1 12 0z\"/><path d=\"M12 5.500V4\"/><circle class=\"d\" cx=\"12\" cy=\"3.800\" r=\"1.200\"/><path class=\"d\" d=\"M4 15.500h16v4.500H4z\"/><path class=\"kd\" d=\"M6.500 17h2v4h-2zM11 17h2v4h-2zM15.500 17h2v4h-2z\"/>", // Kamu hukuku (genel), devlet, kamu yönetimi, düzenleyici ve denetleyici kurumlar
+  "sozlesme": "<path class=\"d\" d=\"M4.500 4h10v16h-10z\"/><path class=\"k\" d=\"M7 8h5M7 12h3M7 16.500h5\"/><path class=\"k\" stroke-width=\"2.800\" d=\"M17.5 5l3.500 2.500-6.500 9-4 3 .5-5z\"/><path class=\"d\" stroke-width=\"1.600\" d=\"M17.800 6.500l2 1.400-6 8.300-2.300 1.800.3-3.200z\"/>", // Borçlar hukuku, sözleşmeler, noterlik, genel işlem şartları, sağlık mevzuatı
+  "anahtar": "<circle class=\"d\" cx=\"8\" cy=\"16\" r=\"4.500\"/><circle class=\"kd\" cx=\"7.300\" cy=\"16.700\" r=\"2\"/><path stroke-width=\"2.600\" d=\"M11.500 12.500 20 4M17 7l3 3M13.800 10.200l2.500 2.500\"/>", // Eşya hukuku, mülkiyet, medeni hukuk, kişiler hukuku
+  "canta": "<path d=\"M8.500 7V5.500a1.500 1.500 0 0 1 1.500-1.500h4a1.500 1.500 0 0 1 1.500 1.500V7\"/><rect class=\"d\" x=\"3.500\" y=\"8\" width=\"17\" height=\"12\" rx=\"2\"/><path class=\"k\" d=\"M3 11.500c2.500 3 15.500 3 18 0M12 12.500v3\"/>", // Ticaret hukuku ve ticari işletme hukuku (genel), ticaret sicili, ortaklıklar hukuku (genel), işletmecilik, işletmeye giriş ve yönetimi, iş ortamı
+  "fikir-hakki": "<circle class=\"d\" cx=\"12\" cy=\"12\" r=\"8.5\"/><path class=\"k\" stroke-width=\"2.3\" d=\"M14.800 9.400a3.800 3.800 0 1 0 0 5.200\"/>", // Fikri mülkiyet, patent, marka hukuku, telif
+  "insan-haklari": "<path transform=\"translate(1.500 0)\" class=\"d\" d=\"M6.500 13V7a1 1 0 0 1 1.500 0v4h1.500V4.500a1 1 0 0 1 1.500 0V11h1.500V4a1 1 0 0 1 1.500 0v7H16V5.500a1 1 0 0 1 1.500 0V14c0 4-2 6.500-6 6.500-3 0-4.500-1.500-6-4L3.500 13c-.3-1.500 1.500-2 3-.0z\"/><path transform=\"translate(1.500 0)\" class=\"kd\" d=\"M11.800 18 8.800 15c-2-2 .9-4.800 3-2.400 2.1-2.400 5 .4 3 2.400z\"/>", // İnsan hakları hukuku ve sözleşmeleri, temel ve sosyal haklar, hasta hakları, insancıl hukuk, bireysel başvuru, geçiş dönemi adaleti
+  "vergi": "<path class=\"d\" d=\"M5.500 3.500h13v17l-2.200-1.300-2.100 1.3-2.200-1.3-2.2 1.3-2.1-1.3-2.200 1.3z\"/><path class=\"k\" d=\"M9 14.500l6-7\"/><circle class=\"kd\" cx=\"9\" cy=\"8.3\" r=\"1.5\"/><circle class=\"kd\" cx=\"15\" cy=\"13.7\" r=\"1.5\"/>", // Vergi hukuku ve mevzuatı, kamu maliyesi, mali mevzuat, gümrük vergileri
+  "arz-talep": "<path d=\"M3.500 3.500v17h17\"/><path d=\"M8 16c5.500-1 9.500-5 11-11.500M8 4.500c1.500 6.500 5.500 10.500 11 11.500\"/><circle class=\"d\" cx=\"13.500\" cy=\"13.500\" r=\"1.800\"/>", // Mikroekonomi, iktisat (genel), ekonomiye giriş ve ilkeleri, politik ekonomi, matematiksel iktisat, iktisadi düşünceler tarihi
+  "buyume": "<path class=\"d\" d=\"M4 17h2v3H4zM11 15h2v5h-2zM18 12h2v8h-2z\"/><path d=\"M4 11.500 17.500 4M14.500 3.500h4v4\"/>", // Makroekonomi teorisi ve ilkeleri, dünya, bölgesel, uluslararası ve Türkiye ekonomisi (büyüme ve kalkınma: agac)
+  "hesap-defteri": "<rect class=\"d\" x=\"5.500\" y=\"4\" width=\"13\" height=\"16\" rx=\"1.500\"/><path class=\"kd\" d=\"M7.500 5.800h9v4h-9z\"/><path class=\"kd\" d=\"M7.500 11.600h3.600v3H7.500zM12.900 11.600h3.600v3h-3.600zM7.500 16.400h3.600v3H7.500zM12.900 16.400h3.600v3h-3.600z\"/>", // Muhasebe: genel, finansal, orta düzey, ileri ve yönetim muhasebesi, muhasebe teorisi ve semineri, muhasebe standartları (raporlama/tablo analizi: mali-rapor; bilgisayarlı muhasebe: bilgisayarli-muhasebe)
+  "mum-grafik": "<path d=\"M5 8v13M12 3.500v14M19 3v13\"/><rect class=\"d\" x=\"4\" y=\"11.500\" width=\"2\" height=\"6\"/><rect class=\"d\" x=\"11\" y=\"7\" width=\"2\" height=\"6.500\"/><rect class=\"d\" x=\"18\" y=\"6\" width=\"2\" height=\"6\"/>", // Finans (genel), finans ekonomisi, finansal matematik ve modelleme, yatırım analizi, portföy, türev ürünler, sermaye piyasası hukuku
+  "banka": "<path class=\"d\" d=\"M12 3.500 20 8H4z\"/><path stroke-width=\"2.400\" d=\"M6 11.500V17M12 11.500V17M18 11.500V17\"/><path stroke-width=\"2.400\" d=\"M3.500 20.500h17\"/>", // Banka ve bankacılık, kredi, finansal kurumlar ve düzenlemeleri
+  "semsiye": "<path class=\"d\" d=\"M3.500 12C3.500 7.300 7.300 4 12 4s8.500 3.300 8.500 8c-1.200-1.600-4.400-1.600-5.600 0-1.300-1.600-4.500-1.600-5.800 0-1.200-1.600-4.400-1.600-5.600 0z\"/><path d=\"M12 11v7.500a2.200 2.200 0 0 1-4.400 0M12 3v.5\"/>", // Sigortacılık, emeklilik, sosyal güvenlik, aktüeryal teminat
+  "zar": "<rect class=\"d\" x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path class=\"kd\" d=\"M6.4 8a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0zM14.4 8a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0zM10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0zM6.4 16a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0zM14.4 16a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z\"/>", // Risk analizi ve yönetimi, acil durum planı, tehlikeli maddeler
+  "megafon": "<path class=\"d\" d=\"M4 9h3.500L15 4.500v13L7.500 13H4z\"/><path stroke-width=\"2.600\" d=\"m7 14 1.700 5.500\"/><path d=\"M18.500 8c2 1.600 2 4.400 0 6\"/>", // Pazarlama (genel), pazarlama yönetimi, pazarlama iletişimi, halkla ilişkiler amaçlı pazarlama, iletişim kampanyası
+  "sepet": "<path d=\"M3 4h2.500L8.300 16.200h10\"/><path class=\"d\" d=\"M7.500 7.500h12.800l-2 5.5H8.800z\"/><circle class=\"d\" cx=\"9\" cy=\"19.700\" r=\".9\"/><circle class=\"d\" cx=\"17.500\" cy=\"19.700\" r=\".9\"/>", // Satın alma, satış işlemleri, dağıtım kanalları, tüketici davranışı, tüketici hukuku
+  "insan-kaynaklari": "<path d=\"M12 9v6M5.500 16v-3.500h13V16\"/><rect class=\"d\" x=\"8.500\" y=\"3.500\" width=\"7\" height=\"5\" rx=\"1\"/><rect class=\"d\" x=\"3.500\" y=\"16\" width=\"5.500\" height=\"4.500\" rx=\"1\"/><rect class=\"d\" x=\"15\" y=\"16\" width=\"5.500\" height=\"4.500\" rx=\"1\"/>", // Örgütsel davranış, örgüt kuramları, yönetim ve organizasyon, ekip ve grup dinamikleri, kurum kültürü
+  "pano-plan": "<rect class=\"d\" x=\"4\" y=\"5\" width=\"7\" height=\"2\"/><rect class=\"d\" x=\"8.500\" y=\"11\" width=\"7\" height=\"2\"/><rect class=\"d\" x=\"13\" y=\"17\" width=\"7\" height=\"2\"/>", // Proje yönetimi ve hazırlama, takım projesi, proje bütçeleme, stratejik planlama; Etkinlik, kongre ve fuar yönetimi, kampanya planlaması, planlama
+  "lojistik": "<path class=\"d\" d=\"M3.500 6h9.500v10H3.500zM16 9h2.500l2.500 3.500V16h-5z\"/><path class=\"kd\" d=\"M4 17a3.200 3.200 0 1 0 6.400 0a3.200 3.200 0 1 0-6.400 0M13.800 17a3.200 3.200 0 1 0 6.400 0a3.200 3.200 0 1 0-6.400 0\"/><circle class=\"d\" cx=\"7.200\" cy=\"17.500\" r=\"1\"/><circle class=\"d\" cx=\"17\" cy=\"17.500\" r=\"1\"/>", // Lojistiğe giriş, genel lojistik yönetimi ve ilkeleri, vaka çalışmaları, güncel konular (uluslararası/intermodal: konteyner; demiryolu: tren; karayolu ve ulaştırma: otoyol; planlama ve modelleme: rota; operasyon ve atölye: forklift)
+  "koli": "<path class=\"d\" d=\"M12 3.500l7.500 4.200v8.600L12 20.500l-7.500-4.200V7.700z\"/><path class=\"k\" d=\"M4.500 7.700 12 12l7.500-4.300M12 12v8.500\"/><path class=\"k\" stroke-width=\"2.400\" d=\"M8.200 5.700 15.800 10v3\"/>", // Ambalaj, etiketleme, paketleme, elle taşıma
+  "dis-ticaret": "<circle class=\"d\" cx=\"12\" cy=\"12\" r=\"4.500\"/><path class=\"k\" stroke-width=\"1.700\" d=\"M12 6v12M6 12h12\"/><path d=\"M3.500 10.500A8.800 8.800 0 0 1 19 7M20.500 13.500A8.800 8.800 0 0 1 5 17\"/><path class=\"d\" d=\"M20 3.800V8h-4.200zM4 20.200V16h4.200z\"/>", // Uluslararası ticaret ve dış ticaret (genel), Incoterms, ticari belgeler, uluslararası ticaret ve işletmecilik, çok uluslu şirketler
+  "stetoskop": "<path d=\"M5 3.500H4V9a5 5 0 0 0 10 0V3.500h-1M9 14v2a4.750 4.750 0 0 0 9.500 0v-3\"/><circle class=\"d\" cx=\"18.5\" cy=\"10.5\" r=\"2.5\"/>", // Tıbbın Bilimsel Temelleri I-VI, aile hekimliği intörnlüğü, fiziksel tanı, genitoüriner tıp, romatolojik hastalıklar, tıbbi konular
+  "hemsire": "<path class=\"d\" d=\"M3.500 9c5-4 12-4 17 0L18 18.500H6z\"/><path class=\"k\" stroke-width=\"2.400\" d=\"M12 9.500v6M9 12.500h6\"/>", // Hemşireliğin genel dersleri: esasları, yönetimi, araştırması, profesyonellik, onkoloji ve kültürlerarası hemşirelik (kronik hastalıklar hariç)
+  "hap": "<rect x=\"8\" y=\"2.5\" width=\"8\" height=\"19\" rx=\"4\" transform=\"rotate(45 12 12)\"/><path class=\"d\" transform=\"rotate(45 12 12)\" d=\"M8 12h8v5.500a4 4 0 0 1-8 0z\"/>", // Farmakoloji, toksikoloji ile farmakoloji, ilaç-besin etkileşimi, psikofarmakoloji, ilaç geliştirme ve ruhsatlandırma
+  "kemik": "<path class=\"d\" transform=\"rotate(45 12 12)\" d=\"M10 16V8A2.500 2.500 0 1 1 12 5a2.500 2.500 0 1 1 2 3v8a2.500 2.500 0 1 1-2 3 2.500 2.500 0 1 1-2-3z\"/>", // Anatomi, kas-iskelet ve hareket sistemi hastalıkları, biyomekanik, ortopedik ve romatolojik rehabilitasyon, ortez ve protez
+  "kalp": "<path class=\"d\" d=\"M12 20C6 16 3 12.800 3 9c0-2.700 2-4.700 4.600-4.700 1.900 0 3.400 1 4.400 2.700 1-1.700 2.500-2.700 4.400-2.700C19 4.300 21 6.300 21 9c0 3.800-3 7-9 11z\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M2 11.500h5.500L9.800 8l3.700 7 2-3.500H22\"/>", // Kalp, dolaşım ve fizyoloji: EKG, fizyoloji, vücudun işlevsel organizasyonu, sağlığın değerlendirilmesi, sağlığın temelleri ve işlevsel temelleri
+  "beyin": "<path class=\"d\" d=\"M12 5c-1-2-4.500-2-5.500.5-2.500.2-3.500 2.500-2.800 4.500-1.500 1.500-1.300 4.200.5 5.300 0 2.700 2.300 4 4.300 3.500 1 1.700 2.800 1.700 3.500.5.7 1.200 2.500 1.200 3.500-.5 2 .5 4.300-.8 4.300-3.500 1.8-1.1 2-3.800.5-5.3.7-2-.3-4.300-2.8-4.5C16.5 3 13 3 12 5z\"/><path class=\"k\" d=\"M12 5.500v13M12 10c-1 0-3-.5-3.5-2M12 15c-1.500 0-3 .5-3.500 2M12 12c1.500 0 3-.5 3.800-2\"/>", // Nöroloji ve nörolojik hastalıklar, nöropsikoloji ve nöropsikolojik değerlendirme, nöropsikiyatri, nörolojik rehabilitasyon, hemisferik asimetriler, nöroekonomi
+  "egzersiz": "<circle class=\"d\" cx=\"10.500\" cy=\"4.500\" r=\"1.800\"/><path stroke-width=\"2.400\" d=\"M10.500 9v5M10.500 9.500 6 7 4.500 3.500M10.500 9.500 15 7l1.500-3.500M10.500 14 5 15v5.500M10.500 14l8.500 6.500\"/>", // Fizyoterapi ve rehabilitasyonun genel dersleri: temelleri, egzersiz prensipleri, klinik problem çözme, kanıta dayalı ve özel konular, dala özgü olmayan rehabilitasyon
+  "nester": "<path stroke-width=\"2.8\" d=\"M3.500 20.500 10.500 13.500\"/><path class=\"d\" d=\"M11 10.500l5-5c1.500-1.500 3-2.200 4.500-2 .2 4-3 8.500-6.500 10z\"/>", // Cerrahi ve cerrahi hemşireliği, cerrahi birimler hemşireliği, genel cerrahi
+  "ambulans": "<path class=\"d\" d=\"M3.500 6h11v3H18l3 4v4H3.500z\"/><path class=\"k\" d=\"M9 8v6M6 11h6\"/><path class=\"kd\" d=\"M4 17.500a3.200 3.200 0 1 0 6.400 0a3.200 3.200 0 1 0-6.400 0M13.800 17.500a3.200 3.200 0 1 0 6.400 0a3.200 3.200 0 1 0-6.400 0\"/><path class=\"d\" d=\"M6.200 18a1 1 0 1 0 2 0a1 1 0 1 0-2 0M16 18a1 1 0 1 0 2 0a1 1 0 1 0-2 0\"/>", // Acil tıp ve intörnlüğü, ilk yardım eğitimi (yara bakımı değil), paramediklerin yasal sorumlulukları gibi genel acil dersleri
+  "rontgen": "<path class=\"d\" d=\"M9.61 8.80L7.77 5.35A9 9 0 0 1 16.23 5.35L14.39 8.80A5.1 5.1 0 0 0 9.61 8.80zM17.10 13.48L20.99 13.61A9 9 0 0 1 16.77 20.93L14.70 17.63A5.1 5.1 0 0 0 17.10 13.48zM9.30 17.63L7.23 20.93A9 9 0 0 1 3.01 13.61L6.90 13.48A5.1 5.1 0 0 0 9.30 17.63z\"/><circle class=\"d\" cx=\"12\" cy=\"13.3\" r=\"1.5\"/>", // Radyoloji ve radyoterapi: radyolojik anatomi ve terminoloji, radyoterapi, nükleer tıp, radyoloji tarihi ve kalitesi, radyasyon fiziği
+  "goz": "<path class=\"d\" d=\"M3 12c2.200-4 5.300-6 9-6s6.800 2 9 6c-2.200 4-5.300 6-9 6s-6.800-2-9-6z\"/><circle class=\"kd\" cx=\"12\" cy=\"12\" r=\"4.2\"/><circle class=\"d\" cx=\"12\" cy=\"12\" r=\"1.3\"/>", // Göz anatomisi ve fizyolojisi, göz hastalıkları, duyu sistemi hastalıkları, görsel algı ve gözlem
+  "bebek": "<circle class=\"d\" cx=\"12\" cy=\"13\" r=\"7.500\"/><path d=\"M12 5.500c-1.500-2 1-3.500 2.300-2\"/><circle class=\"kd\" cx=\"9\" cy=\"12\" r=\"1.300\"/><circle class=\"kd\" cx=\"15\" cy=\"12\" r=\"1.300\"/><path class=\"k\" d=\"M9.500 16c1.500 1.300 3.500 1.300 5 0\"/>", // Çocuk sağlığı ve hemşireliği, pediatri, doğum, kadın sağlığı, üreme ve infertilite, pediyatrik rehabilitasyon (çocuk beslenmesi değil)
+  "baston": "<circle class=\"d\" cx=\"13\" cy=\"4.8\" r=\"1.9\"/><path stroke-width=\"2.2\" d=\"M10.500 9C7.500 10 6.500 12.500 7.500 14.500l3.500 3v3.500M7.500 14.500 5.500 21M10.500 9.500l2 3h5v8.500\"/>", // Geriatri ve gerontoloji, yaşlanma, yaşlanan toplum, geriatri hemşireliği, geriatrik rehabilitasyon, yaşlılarda kronik hastalıklar
+  "elma": "<path class=\"d\" d=\"M12 8.500c1.500-1.500 3-1.800 4.500-1.300 2.200.6 3.5 2.800 3.5 5.300 0 3.800-2.500 8-5 8-1.300 0-1.800-.8-3-.8s-1.700.8-3 .8c-2.500 0-5-4.200-5-8 0-2.500 1.300-4.700 3.5-5.300 1.500-.5 3-.2 4.5 1.300z\"/><path d=\"M12 8c0-2 .5-3.5 2-4.5\"/><path class=\"d\" d=\"M10.500 5C8.500 5.500 7 4.500 6.500 3c2-.5 3.5.3 4 2z\" stroke-width=\"1.600\"/>", // Beslenme ve diyetetik (genel): beslenme ilkeleri ve laboratuvarı, beslenme bilimleri, antropoloji ve beslenme, beslenme etiği ve hukuku, yaşlılarda beslenme
+  "halk-sagligi": "<path class=\"d\" d=\"M12 3.500 19.500 6v5.500c0 4.500-3 7.500-7.500 9-4.500-1.500-7.500-4.500-7.5-9V6z\"/><path class=\"k\" stroke-width=\"2.6\" d=\"M12 8v7M8.500 11.500h7\"/>", // Halk ve toplum sağlığı, epidemiyoloji, sağlık hizmetleri ve yönetimi, hastane, küresel sağlık, halk sağlığı hemşireliği
+  "cihaz": "<path d=\"M12 17v3.500M8 20.500h8\"/><rect class=\"d\" x=\"3.500\" y=\"4\" width=\"17\" height=\"12.500\" rx=\"1.500\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M5 10.500h3l1.750-3.500 3.500 6.500 1.750-3h4\"/>", // Tıbbi cihazlar, biyomedikal enstrümantasyon ve mühendislik, laboratuvar aletleri, biyosensörler, sensörler
+  "zihin": "<path stroke-width=\"2.800\" d=\"M5 4.500v4.500a7 6.500 0 0 0 14 0V4.500M12 3.500v17M8.500 20.500h7\"/>", // Yalnızca psikolojinin genel dersleri: endüstriyel psikoloji, davranış bilimleri, davranış sorunları ve uyum, başka özel simgesi olmayan psikoloji dersleri
+  "terapi": "<path transform=\"translate(0 -.9)\" class=\"d\" d=\"M3.500 6.500C6.500 6 8.500 7.500 9.500 10.500L10.300 12.500H19a1.500 1.500 0 0 1 1.500 1.500v2.500h-17z\"/><path transform=\"translate(0 -.9)\" class=\"k\" d=\"M3 12.800h7\"/><path transform=\"translate(0 -.9)\" d=\"M6 17v2.500M18 17v2.500\"/>", // Psikoterapi kuramları ve psikoterapilere giriş, klinik psikoloji, aile ve çift terapileri, psikososyal rehabilitasyon, psikiyatri (başka özel simgesi yoksa)
+  "toplum": "<circle class=\"d\" cx=\"12\" cy=\"7.200\" r=\"2.700\"/><path class=\"d\" d=\"M7.800 18.500v-1.700c0-2.400 1.900-4.100 4.200-4.100s4.200 1.700 4.200 4.100v1.700z\"/><path class=\"d\" d=\"M4.200 6.900a1.500 1.500 0 1 0 .01 0zM19.800 6.900a1.500 1.500 0 1 0 .01 0z\"/><path d=\"M3 16v-1.300c0-1.500.8-2.500 2-2.700M21 16v-1.300c0-1.500-.8-2.500-2-2.700\"/>", // Sosyolojiye giriş, genel sosyoloji dersleri, sosyolojide seçilmiş konular, sosyal bilimin ilkeleri, insan ve toplum (tabakalaşma, göç, kır, iş, tüketim, teknoloji, kuram, demografi konuları kendi simgelerine gider)
+  "cinsiyet": "<circle cx=\"10.500\" cy=\"11.500\" r=\"4.500\" stroke-width=\"2.200\"/><path stroke-width=\"2.200\" d=\"M13.700 8.300 18.500 4M14.500 3.800h4.200V8M10.500 16v5M8 18.800h5\"/>", // Toplumsal cinsiyet, kadın çalışmaları, cinsellik, aile ve evlilik
+  "sandik": "<rect class=\"d\" x=\"8\" y=\"3.5\" width=\"8\" height=\"6\" rx=\"0.5\"/><path class=\"k\" stroke-width=\"1.6\" d=\"M10 6.200l1.500 1.500 2.800-3\"/><rect class=\"d\" x=\"4\" y=\"13\" width=\"16\" height=\"7.5\" rx=\"1\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M8.500 15h7\"/>", // Siyaset bilimi (genel), Türk siyasal hayatı, karşılaştırmalı siyaset, seçim, demokrasi, kamuoyu ve seçmen davranışı, siyaset sosyolojisi
+  "kure": "<circle class=\"d\" cx=\"12\" cy=\"12\" r=\"8.5\"/><ellipse class=\"k\" stroke-width=\"1.8\" cx=\"12\" cy=\"12\" rx=\"4\" ry=\"9\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M3.500 12h17\"/>", // Uluslararası ilişkiler (giriş, teori, güncel konular), küreselleşme, dünya sistemi, uluslararası hukuk (dış politika ve diplomasi: capraz-bayrak; güvenlik: kale; örgütler: defne)
+  "yildizlar": "<path class=\"d\" stroke-width=\"1.6\" d=\"M12.00 2.30 12.62 3.95 14.38 4.03 13.00 5.12 13.47 6.82 12.00 5.85 10.53 6.82 11.00 5.12 9.62 4.03 11.38 3.95zM18.24 5.90 18.85 7.55 20.61 7.63 19.23 8.72 19.70 10.42 18.24 9.45 16.77 10.42 17.24 8.72 15.86 7.63 17.62 7.55zM18.24 13.10 18.85 14.75 20.61 14.83 19.23 15.92 19.70 17.62 18.24 16.65 16.77 17.62 17.24 15.92 15.86 14.83 17.62 14.75zM12.00 16.70 12.62 18.35 14.38 18.43 13.00 19.52 13.47 21.22 12.00 20.25 10.53 21.22 11.00 19.52 9.62 18.43 11.38 18.35zM5.76 13.10 6.38 14.75 8.14 14.83 6.76 15.92 7.23 17.62 5.76 16.65 4.30 17.62 4.77 15.92 3.39 14.83 5.15 14.75zM5.76 5.90 6.38 7.55 8.14 7.63 6.76 8.72 7.23 10.42 5.76 9.45 4.30 10.42 4.77 8.72 3.39 7.63 5.15 7.55z\"/>", // Avrupa Birliği: hukuku, ekonomisi, siyaseti, bütünleşme, Türkiye-AB
+  "dusunur": "<path class=\"d\" d=\"M7.500 15c-2.200 0-4-1.600-4-3.700 0-1.700 1-3 2.500-3.500C6 5.200 8 3.500 10.300 3.500c1.300 0 2.500.5 3.300 1.500 3-.8 5.400 1 5.400 3.500 1 .6 1.700 1.700 1.700 2.900 0 2-1.700 3.600-3.700 3.600z\"/><circle class=\"d\" cx=\"8.500\" cy=\"18.500\" r=\"1\"/><circle class=\"d\" cx=\"5\" cy=\"20.500\" r=\".4\"/><path class=\"k\" d=\"M10 8c.3-2 4.300-2 4.300.3 0 1.500-2.200 1.500-2.200 2.900\"/><circle class=\"kd\" cx=\"12.100\" cy=\"13.700\" r=\"1.200\"/>", // Felsefe, eleştirel düşünme, düşünce tarihi, bilim ve zihin felsefesi
+  "kum-saati": "<path d=\"M5 3.500h14M5 20.500h14\"/><path class=\"d\" d=\"M7.500 4.500h9V7L13 12l3.500 5v2.500h-9V17l3.500-5-3.500-5z\"/><path class=\"kd\" d=\"M9 6h6l-1.900 3h-2.200z\"/>", // Tarih: siyasi, diplomasi dışı genel tarih, ekonomi tarihi, Avrupa ve Osmanlı siyasi tarihi
+  "mezun-kep": "<path class=\"d\" d=\"M7 12v4.500c1.200 1.500 3 2.300 5 2.300s3.800-.8 5-2.300V12z\"/><path class=\"d\" d=\"M12 5.500 20.500 9.700 12 14 3.500 9.700z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M5 11.800l7 3.600 7-3.600\"/><path d=\"M20.500 10v6.500\"/>", // Eğitim bilimleri (genel), okul yönetimi, eğitim ve toplum, program geliştirme (sınıf içi ve öğretim yöntemi: yazi-tahtasi; okul öncesi/özel eğitim: halka-oyuncak; eğitim teknolojisi: tablet-kalem)
+  "klaket": "<rect class=\"d\" x=\"4\" y=\"11\" width=\"16\" height=\"9\" rx=\"1\"/><path class=\"d\" d=\"M4 7.6 19.2 3.6l1 3.4L5 11z\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M8.600 5 11 9.800M13.600 3.800 16 8.400\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M7 14.500h10\"/>", // Sinema ve film yapımı (genel), sinematografi ve mizansen (yönetmenlik/yapımcılık: yonetmen-koltugu; film stüdyoları: film-kamerasi; belgesel: durbun; ulusal sinemalar: sinema-bileti)
+  "kamera": "<path class=\"d\" d=\"M3.500 8H7l1.800-3.500h6.4L17 8h3.500v11.500h-17z\"/><circle class=\"kd\" cx=\"12\" cy=\"13.2\" r=\"4.4\"/><circle class=\"d\" stroke-width=\"1.6\" cx=\"12\" cy=\"13.2\" r=\"2\"/>", // Fotoğraf ve görüntü yönetmenliği, sinematografi
+  "video": "<rect class=\"d\" x=\"3.5\" y=\"5.5\" width=\"17\" height=\"13\" rx=\"2.5\"/><path class=\"kd\" d=\"M9.500 8.500v7l6.500-3.500z\"/>", // Video, multimedya, hareketli grafik (görsel hikâyeleştirme: cizgi-roman)
+  "mikrofon": "<rect class=\"d\" x=\"9\" y=\"3.5\" width=\"6\" height=\"10\" rx=\"3\"/><path d=\"M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500v3M8.500 20.500h7\"/>", // Radyo, podcast, yayıncılık, ses yapımı ve tasarımı, diksiyon
+  "gazete": "<path class=\"d\" d=\"M7 5h13v13.5a.5.5 0 0 1-.5.5H5.500A1.500 1.500 0 0 1 4 17.500V9h3z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M7 9v8M10.500 9h6M15 13h2M15 16h2\"/><path class=\"kd\" d=\"M9.500 12h3.500v5H9.500z\"/>", // Gazetecilik, habercilik, editörlük, süreli yayın
+  "halkla-iliskiler": "<circle class=\"d\" cx=\"7.500\" cy=\"11.500\" r=\"2.500\"/><path class=\"d\" d=\"M3 20.500c0-2.800 1.700-4 4.500-4s4.500 1.200 4.500 4z\"/><path class=\"d\" d=\"M13 4h6.500A1.500 1.500 0 0 1 21 5.500v4a1.500 1.500 0 0 1-1.500 1.500H17l-3 2.800V11h-1a1.500 1.500 0 0 1-1.500-1.500v-4A1.500 1.500 0 0 1 13 4z\"/>", // İletişim (genel), halkla ilişkiler, kişilerarası, kurumsal ve kültürlerarası iletişim, ikna (işaret dili: isaret-dili; protokol: kravat)
+  "kalem": "<path class=\"d\" d=\"M4 20l1.200-5L15.500 4.700a1.500 1.500 0 0 1 2.100 0l1.700 1.700a1.500 1.500 0 0 1 0 2.100L9 18.800z\"/><path class=\"k\" d=\"m13.500 6.500 4 4M5 15.500 8.500 19\" stroke-width=\"1.800\"/>", // Yazma ve yazılı anlatım, bilimsel ve mesleki metin yazımı, reklam ve halkla ilişkiler yazımı
+  "tipografi": "<path stroke-width=\"2.600\" d=\"M3.500 19 8.500 5l5 14M5.500 14.500h6\"/><path stroke-width=\"2.200\" d=\"M15.500 12.500c1-1.500 5-1.800 5 1V19M20.500 15.500c-2-.2-5 0-5 1.800s3.500 2.500 5 0\"/>", // Tipografi, grafik tasarım tarihi, ambalaj tasarımı, grafik tasarım (genel) (temel tasarım: uc-sekil; bilgisayar destekli grafik: bezier; baskı/yayın: yazici; infografi: infografik)
+  "palet": "<path class=\"d\" d=\"M12 4c-4.700 0-8.500 3.500-8.500 8s3.800 8 8.500 8c1.500 0 2.200-.9 2.200-1.900 0-1.200-1-1.600-1-2.600s.8-1.700 2-1.700h2c2 0 3.300-1.300 3.300-3.300C20.500 6.800 16.700 4 12 4z\"/><circle class=\"kd\" cx=\"7.500\" cy=\"11.500\" r=\"1.400\"/><circle class=\"kd\" cx=\"10.500\" cy=\"7.800\" r=\"1.400\"/><circle class=\"kd\" cx=\"15.200\" cy=\"8.300\" r=\"1.400\"/><circle class=\"kd\" cx=\"8.500\" cy=\"15.800\" r=\"1.400\"/>", // Resim, desen, illüstrasyon, renk kuramı, sanat stüdyosu (portfolyo için: portfolyo; moda çizimi: kroki; kil ve alçı: maket-bicagi)
+  "muzik": "<circle class=\"d\" cx=\"7\" cy=\"17.500\" r=\"2.200\"/><circle class=\"d\" cx=\"17\" cy=\"15.500\" r=\"2.200\"/><path d=\"M9.500 17.500V8M19.500 15.500V6\"/><path class=\"d\" d=\"M9.500 6.500l10-2.500v3l-10 2.500z\"/>", // Müzik ve besteciler, müzik tasarımı, tiyatro, drama, dans, sahne sanatları
+  "elbise": "<path class=\"d\" d=\"M8.500 4 10.500 6h3l2-2 .8 4.500L14.500 11l4.500 9H5l4.500-9-1.800-2.500z\"/><path class=\"k\" d=\"M8.500 11.500h7\"/>", // Giysi ve moda tasarımı (genel), moda tasarımına giriş, yenilikçi moda çalışmaları, moda yarışması (koleksiyon stüdyosu: manken; ayakkabı/aksesuar: topuklu; erkek/üniforma: gomlek; tarih/kostüm: silindir-sapka; çizim: kroki)
+  "iplik": "<path class=\"d\" d=\"M6 3.500h12V5H6zM6 19h12v1.500H6z\"/><path class=\"d\" d=\"M8 6h8v12H8z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M7 11.500l10-4M7 16.500l10-4\"/>", // Tekstil, kumaş, lif sanatı, boyama ve baskı
+  "tencere": "<path class=\"d\" d=\"M5.500 11.500h13v6a2.500 2.500 0 0 1-2.500 2.500H8a2.500 2.500 0 0 1-2.500-2.500z\"/><path d=\"M3.500 12h2M18.500 12h2\"/><path d=\"M4.500 7.500h15\"/><path d=\"M9.500 7.500V6a1.500 1.500 0 0 1 1.500-1.500h2A1.500 1.500 0 0 1 14.500 6v1.500\"/>", // Genel yemek pişirme: mutfak bilgisayar uygulamaları, mutfak hesaplamaları, fermantasyon, vejetaryen dışındaki genel mutfak uygulamaları
+  "pasta": "<path class=\"d\" d=\"M4.500 11.500a1.500 1.500 0 0 1 1.500-1.500h12a1.500 1.500 0 0 1 1.500 1.500v8.500h-15z\"/><path class=\"k\" d=\"M4 13.500c1.300 0 1.300 2 2.700 2s1.300-2 2.700-2 1.300 2 2.6 2 1.300-2 2.6-2 1.400 2 2.700 2 1.400-2 2.700-2\" stroke-width=\"1.800\"/><path d=\"M12 10V8\"/><circle class=\"d\" cx=\"12\" cy=\"5\" r=\"1.200\"/>", // Pastacılık 1-2 ve ileri pastacılık (temel hamur işleri, ekmek, şeker ve çikolata değil)
+  "kadeh": "<path class=\"d\" d=\"M7 4h10l.4 4.500c0 3.200-2.400 5.500-5.400 5.500s-5.400-2.300-5.400-5.500z\"/><path class=\"k\" d=\"M6 8h12\" stroke-width=\"1.800\"/><path d=\"M12 14.500V20M8 20.500h8\"/>", // İçecek, şarap bilimi, fermantasyon, duyusal analiz, bar
+  "servis": "<path class=\"d\" d=\"M5 15.500a7 7 0 0 1 14 0z\"/><circle class=\"d\" cx=\"12\" cy=\"6\" r=\"1.200\"/><path d=\"M3 19.500h18\"/>", // Yiyecek-içecek servisi ve işletmeciliği, restoran, ikram, ziyafet, kabin servisi
+  "bavul": "<path d=\"M9 7V4h6v3\"/><rect class=\"d\" x=\"4\" y=\"8\" width=\"16\" height=\"12\" rx=\"1.500\"/><path class=\"k\" d=\"M8.500 8v12M15.500 8v12\"/>", // Turizm (genel), turizm ekonomisi, mevzuatı, hukuku ve pazarlaması
+  "staj": "<path class=\"d\" stroke-width=\"1.6\" d=\"M5.500 3H9l4 6h-2.500zM18.500 3H15l-4 6h2.500zM9.500 8.500h5v3h-5z\"/><rect class=\"d\" x=\"6\" y=\"11.500\" width=\"12\" height=\"9.500\" rx=\"1.500\"/><path class=\"kd\" d=\"M10.500 9.200h3v1.600h-3zM9.900 14.800a2.100 2.100 0 1 0 4.200 0 2.100 2.100 0 1 0-4.200 0zM8 20.500c0-2.200 1.700-3 4-3s4 .8 4 3z\"/>", // Staj, intörnlük, mesleki uygulama, saha çalışması, klinik eğitim
+  "tez": "<rect class=\"d\" x=\"4\" y=\"4\" width=\"16\" height=\"11\" rx=\"1\"/><path class=\"k\" d=\"M7.500 8h9M7.500 11.500h3\"/><circle class=\"kd\" cx=\"15.500\" cy=\"14.500\" r=\"4.500\"/><path class=\"d\" d=\"M14.500 14.500a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0zM14 17.500v3l2-1.500 2 1.500v-3\" stroke-width=\"1.800\"/>", // Tez, tez önerisi, yeterlik sınavı
+  "bitirme": "<path stroke-width=\"2.4\" d=\"M5 3.500v17\"/><path class=\"d\" d=\"M8 5h11v9H8z\"/><path class=\"kd\" d=\"M11.350 4h4.3v3.700h-4.300zM11.350 11.300h4.300V15h-4.300zM7 7.700h4.350v3.600H7zM15.650 7.700H20v3.600h-4.350z\"/>", // Bitirme/mezuniyet/dönem projesi, capstone
+  "seminer": "<path d=\"M3 4h18\"/><rect class=\"d\" x=\"5\" y=\"4.5\" width=\"14\" height=\"10\" rx=\"0.5\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M8.500 11.500l2.500-3 2 2 2.500-3\"/><path d=\"M12 15.500v2M12 17l-4 4M12 17l4 4\"/>", // Seminer, sunum teknikleri, konferans, güncel konular
+  "arastirma": "<circle cx=\"10\" cy=\"10\" r=\"6.500\" stroke-width=\"2.700\"/><path stroke-width=\"2.800\" d=\"M15 15l5 5\"/><path stroke-width=\"1.800\" d=\"M7.200 10A2.800 2.800 0 0 1 10 7.200\"/>", // Araştırma yöntemleri, araştırma projesi, inceleme, analiz ve eleştiri, denetim
+  "etik": "<path class=\"d\" d=\"M11.5 4c4.3 0 7.500 3 7.500 7 0 2.500-1.200 4.300-3 5.500V20H9v-3H7.500A1.500 1.500 0 0 1 6 15.500V13.500H4.500L6 10C6.3 6.500 8.500 4 11.500 4z\"/><path class=\"k\" stroke-width=\"2.3\" d=\"M9.500 10.500l2.300 2.300 4-4.3\"/>", // Etik, meslek etiği, değerler, toplumsal bilinç, gönül ve sorumluluk
+  "dil": "<path stroke-width=\"2\" d=\"M3.500 8.500v-4a1 1 0 0 1 1-1H13a1 1 0 0 1 1 1v2\"/><path d=\"M3.500 8.500v4.500l3-2\"/><path class=\"d\" d=\"M10 9.500h10a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1h-1v3l-4-3h-5a1 1 0 0 1-1-1v-6.500a1 1 0 0 1 1-1z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M12.500 16l2.500-5 2.500 5M13.500 14.500h3\"/>", // Adında dil geçmeyen yabancı dil dersleri, dil ve toplum
+  "konusma": "<path class=\"d\" d=\"M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\"/><path class=\"k\" d=\"M7.500 9v3M12 7.500v6M16.500 9v3\"/>", // İngilizce (genel ve mesleki), İngilizce konuşma, dinleme ve iletişim becerileri (havacılık: balon-ucak; akademik: balon-kep; turizm: palmiye; hitabet ve sunma: kursu-konusmaci)
+  "ceviri": "<rect class=\"d\" x=\"5\" y=\"3.500\" width=\"14\" height=\"17\" rx=\"1.500\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M8.500 8.500h7M13 6l2.500 2.500L13 11M15.500 15.500h-7M11 13l-2.500 2.500L11 18\"/>", // Genel çeviri dersleri: çeviriye giriş, yazılı çeviri, çeviri yöntemleri ve projesi, çevirmenlikte okuma-yazma (altyazı: altyazi; edebi: divit; bilgisayar/yapay zekâ: ceviri-bilgisayari; kültür: kopru; kuram/tarih: parsomen)
+  "okuma": "<path class=\"d\" d=\"M3.500 5.500C6.500 4.500 9.500 5 12 7c2.500-2 5.500-2.500 8.500-1.500v13c-3-1-6-.5-8.500 1.500-2.500-2-5.500-2.500-8.500-1.500z\"/><path class=\"k\" d=\"M12 7v13\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M6 9.500l3.500.5M6 13.500l3.500.5M18 9.500l-3.500.5M18 13.500l-3.500.5\"/>", // Okuma ve anlama, eleştirel ve akademik okuma, metin inceleme (edebiyat ve biçembilim için: divit)
+  "pusula": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path class=\"d\" d=\"m15.500 8.500-2 5-5 2 2-5z\"/><circle class=\"kd\" cx=\"12\" cy=\"12\" r=\"1.200\"/>", // Oryantasyon, kariyer planlama, koçluk, rehberlik, kişisel gelişim, mesleki farkındalık
+  "baret": "<path class=\"d\" d=\"M5 15v-1a7 7 0 0 1 14 0v1z\"/><path class=\"d\" d=\"M3.500 17.500h17v1h-17z\"/><path class=\"k\" d=\"M9.500 8v4.500M14.500 8v4.500\" stroke-width=\"1.800\"/>", // İş sağlığı ve güvenliği (genel), İSG mühendisliği, hukuku, yönetim sistemleri, yapı işlerinde İSG, iş kazaları, denetim
+  "is-hukuku": "<path class=\"d\" d=\"M3 6.500h2.500v8H3zM18.500 6.500H21v8h-2.500z\"/><path class=\"d\" d=\"M7.500 7 11 6l2 .8L16.500 7v7l-4 3.5c-1 .8-2 .5-3-.5L7.500 14z\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M13 6.800 9.800 10c1 1.400 2.600 1.200 4-.2l3 3.400\"/><path class=\"k\" stroke-width=\"1.6\" d=\"M10.500 16l1.500-1.500\"/>", // Bireysel iş hukuku, iş sözleşmesi, sosyal güvenlik dışındaki çalışma ilişkileri, çalışma hukuku ve ekonomisi (toplu iş ve sendika: yumruk)
+  "kupa": "<path d=\"M7.500 5.500H3.500V7c0 3 2 5 5 5M16.500 5.500h4V7c0 3-2 5-5 5M12 15v4\"/><path class=\"d\" d=\"M9 4h6v7a3 3 0 0 1-6 0z\"/><path class=\"d\" d=\"M8 19h8v1.500H8z\"/>", // Spor, beden eğitimi ve vücut geliştirme, spor hukuku, çocuk ve spor
+  "secmeli": "<rect class=\"d\" x=\"4\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect class=\"d\" x=\"14\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect class=\"d\" x=\"4\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/><path stroke-width=\"2.600\" d=\"m13.500 17 2.500 2.500 4.800-5\"/>", // Seçmeli ders yer tutucuları, alan dersi, ders havuzu
+  "kitap": "<path class=\"d\" d=\"M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7.5A2.5 2.5 0 0 1 5 18.5z\"/><path class=\"k\" d=\"M5 17.2h15M9.5 7.5h5.5\"/>", // Yalnızca başka hiçbir simge uymuyorsa: genel ders (nötr)
+  "marka": "<path d=\"M4 3.800h16M7.500 4v5M16.500 4v5\"/><rect class=\"d\" x=\"4\" y=\"9\" width=\"16\" height=\"11.500\" rx=\"2\"/><path class=\"kd\" d=\"m12 10 1.400 3 3.200.4-2.3 2.300.6 3.200-2.900-1.600-2.900 1.6.6-3.200-2.3-2.3 3.200-.4z\"/>", // Marka yönetimi, marka iletişimi, markalaşma
+  "reklam": "<rect class=\"d\" x=\"3.500\" y=\"4\" width=\"17\" height=\"10\" rx=\"1\"/><path stroke-width=\"2.400\" d=\"M7.500 15v5.500M16.500 15v5.500\"/><path class=\"k\" stroke-width=\"2.200\" d=\"M7 7.300h10M7 11h6\"/>", // Reklamcılık, reklam yönetimi ve analizi
+  "dijital-pazarlama": "<path class=\"d\" d=\"m10.500 10.500 10 3.800-4.3 1.7 4 4-.8.800-4-4-1.700 4.300z\"/><path d=\"M10 3.500V6M4.500 5l2 2M3.500 11H6M15.500 5l-1.800 1.800M5 16l1.800-1.800\"/>", // Dijital pazarlama, içerik pazarlaması, dijital medya planlama ve stratejileri, medya satın alma
+  "magaza": "<path class=\"d\" d=\"M5 4h14l2 5c0 1.600-1.300 2.500-2.500 2.500S16 10.500 16 9.500c0 1-1 2-2 2s-2-1-2-2c0 1-1 2-2 2s-2-1-2-2c0 1-1.300 2-2.500 2S3 10.600 3 9z\"/><path class=\"d\" d=\"M5 14h14v6H5z\"/><path class=\"kd\" d=\"M7 15h4v3H7zM13.500 15H17v6h-3.500z\"/>", // Perakende, mağazacılık, mağaza tasarımı ve yönetimi
+  "e-ticaret": "<rect class=\"d\" x=\"3.500\" y=\"4\" width=\"17\" height=\"12.500\" rx=\"1.500\"/><path d=\"M12 18v2.500M8 20.500h8\"/><path class=\"kd\" d=\"M8 8.800h8l1 7H7z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M10 9V8a2 2 0 0 1 4 0v1\"/>", // Elektronik ticaret, e-iş
+  "sozlu-ceviri": "<path class=\"d\" d=\"M9 3.500c-3 0-5.500 2.500-5.500 6 0 2 .8 3.300 2 4.500v6.500h5V18H12a1.500 1.500 0 0 0 1.500-1.500V14l1.200-.8-1.500-3.700C13 5.500 11.800 3.500 9 3.500z\"/><path stroke-width=\"2.6\" d=\"M18.500 7q3.500 5.500 0 11\"/>", // Sözlü ve ardıl çeviri (eşzamanlı ve konferans çevirmenliği: ceviri-kabini; toplum çevirmenliği: kopru)
+  "metin-cevirisi": "<path class=\"d\" d=\"M4 4h7v9H4zM13 11h7v9h-7z\"/><path class=\"k\" d=\"M6 7h3M6 10h3M15 14h3M15 17h3\"/><path d=\"M15 4h2.500a2 2 0 0 1 2 2v2M9 20H6.500a2 2 0 0 1-2-2v-2\"/>", // Alan metinleri çevirisi: hukuk, ekonomi, tıp, medya, teknik ve özel amaçlı yazılı çeviri
+  "sosyal-medya": "<path class=\"d\" d=\"M4 11h3v9H4zM10 11l3.200-7c1.500 0 2.500 1 2.300 2.700L15 10h3.800c1.300 0 2.200 1.200 1.900 2.400l-1.600 6c-.3 1-1.1 1.600-2.100 1.600h-7z\"/>", // Sosyal medya, yeni medya uygulamaları, dijital iletişim
+  "musteri": "<path d=\"M5 13v-2a7 7 0 0 1 14 0v2M19 17c0 2.500-2 3.200-5 3.200\"/><rect class=\"d\" x=\"4\" y=\"11.500\" width=\"3.500\" height=\"6\" rx=\"1.200\"/><rect class=\"d\" x=\"16.500\" y=\"11.500\" width=\"3.500\" height=\"6\" rx=\"1.200\"/><circle class=\"d\" cx=\"12.500\" cy=\"20.200\" r=\"1\"/>", // Müşteri ilişkileri ve müşteri hizmetleri
+  "filiz": "<path d=\"M12 20V11\"/><path class=\"d\" d=\"M11.500 12C6.500 12.500 3.500 10 3.500 5.500c5-.5 8 2 8 6.500z\"/><path class=\"d\" d=\"M12.500 10c0-4 3-6.500 8-6 0 4.500-3 6.500-8 6z\"/><path d=\"M6 20.500h12\"/>", // Gelişim psikolojisi, bilişsel ve çocuk gelişimi, ergenlik
+  "sosyal-psikoloji": "<circle class=\"d\" cx=\"6.500\" cy=\"12.500\" r=\"2.300\"/><circle class=\"d\" cx=\"17.500\" cy=\"12.500\" r=\"2.300\"/><path class=\"d\" d=\"M3 20.500c0-2.500 1.500-3.200 3.500-3.200s3.500.7 3.500 3.200zM14 20.500c0-2.500 1.500-3.200 3.500-3.200s3.500.7 3.500 3.200z\"/><path d=\"M7.500 5.500h9M10 3 7.500 5.500 10 8M14 3l2.500 2.500L14 8\"/>", // Sosyal psikoloji, sosyal biliş, tutum, kültürler arası psikoloji
+  "psikometri": "<path class=\"d\" d=\"M3.500 16a8.500 8.500 0 0 1 17 0z\"/><path class=\"k\" d=\"M12 15 16 9.500\"/><circle class=\"kd\" cx=\"12\" cy=\"15\" r=\"2\"/>", // Psikometri, psikolojik testler, ölçek geliştirme ve uyarlama
+  "testi": "<path d=\"M8 3.500h6\"/><path class=\"d\" d=\"M9.500 4h3v4c3.500.8 5.500 3.300 5.500 6.500 0 2.500-1.500 4.500-3.500 5.500v1h-7v-1c-2-1-3.500-3-3.500-5.500C4 11.300 6 8.800 9.500 8z\"/><path d=\"M13 5c4-.5 7 2 6.500 4.500-.3 1.500-1.500 2.5-2.500 3\"/>", // Antropoloji, kültür çalışmaları, popüler kültür, kültürel miras
+  "el": "<path class=\"d\" d=\"M12 11 8 7.200C6.500 5.700 6.800 3.500 8.800 3.200 10 3 11.200 3.600 12 4.800c.8-1.2 2-1.8 3.200-1.6 2 .3 2.300 2.5.8 4z\"/><path class=\"d\" d=\"M7 14.500h5.500a1.500 1.500 0 0 1 1.500 1.500l4.500-2.500c1.800-.8 3.200 1.200 1.800 2.500L14.5 20.500H7z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M9 17.200h5\"/><path stroke-width=\"2.8\" d=\"M3.500 14.500v6\"/>", // Toplumsal hareketler, katılım, gönüllülük, sosyal sorumluluk
+  "diyet": "<path stroke-width=\"1.800\" d=\"M3.300 3.500v5a3.750 3.750 0 0 0 7.500 0v-5M7.050 3.500V12\"/><path stroke-width=\"2.600\" d=\"M7.050 12.500v8\"/><path class=\"d\" d=\"M16.500 8.500h2v2.500H21v2h-2.500v2.500h-2V13H14v-2h2.500z\"/>", // Yetişkin klinik beslenmesi, tıbbi beslenme tedavisi, alerji ve yeme davranışı bozuklukları, metabolizma hastalıkları, enteral-parenteral beslenme
+  "kavanoz": "<rect class=\"d\" x=\"7\" y=\"3.200\" width=\"10\" height=\"2\" rx=\"0.500\"/><path class=\"d\" d=\"M8 9.300h8c2 1 3 2 3 4v5.500a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V13c0-2 1-3 3-4z\"/><rect class=\"kd\" x=\"7.500\" y=\"12.500\" width=\"9\" height=\"4.500\" rx=\"0.800\"/>", // Gıda kimyası, besin kimyası, katkı maddeleri, fonksiyonel besinler, besin toksikolojisi, gıda proses tasarımı
+  "pasta-grafik": "<path class=\"d\" d=\"M10.500 13.500v-7a7 7 0 1 0 7 7z\"/><path class=\"d\" d=\"M14.500 9.500v-6a6 6 0 0 1 6 6z\"/>", // Maliyet muhasebesi, maliyet analizi ve yönetimi
+  "kalkan-onay": "<path class=\"d\" d=\"M12 3.500l7.500 2.800v5.200c0 4.500-3 7.500-7.500 9-4.500-1.500-7.500-4.500-7.500-9V6.300z\"/><path class=\"k\" stroke-width=\"2.3\" d=\"M8.300 11.800l2.600 2.600 4.800-5\"/>", // Denetim, güvence, iç kontrol, adli muhasebe
+  "kemer": "<path class=\"d\" d=\"M5 20V11a7 7 0 0 1 14 0v9h-3.500v-9a3.500 3.500 0 0 0-7 0v9z\"/><path class=\"d\" d=\"M3.500 12.500h6.500v1H3.500zM14 12.500h6.500v1H14zM3.500 19h6.500v1H3.500zM14 19h6.500v1H14z\"/>", // Mimarlık kuramı ve eleştirisi, klasik tarih-kuram dersleri, bellek ve mimarlık (modern/çağdaş mimarlık ve akımlar için: modern-villa)
+  "hukuk-ingilizcesi": "<path class=\"d\" d=\"M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M12 6.500v8M6.800 8h10.400\"/><path class=\"kd\" d=\"M6.800 7.500 4.300 13.500h5zM17.200 7.500l-2.500 6h5z\"/>", // Hukuk İngilizcesi
+  "tip-ingilizcesi": "<path class=\"d\" d=\"M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\"/><path class=\"kd\" d=\"M10.200 5.800h3.600v2.900h2.900v3.600h-2.900v2.900h-3.600v-2.900H7.300V8.700h2.900z\"/>", // Tıbbi, klinik ve sağlık alanı İngilizcesi
+  "aski": "<path stroke-width=\"2.200\" d=\"M9.500 6.900a2.500 2.500 0 1 1 3.800 2.100c-.8.500-1.300 1-1.300 2.100v.6\"/><path stroke-width=\"2.400\" d=\"M12 11.900 4 17.700c-.9.700-.5 1.900.6 1.900h14.800c1.1 0 1.500-1.200.6-1.900z\"/>", // Moda yönetimi, moda satın alma, satış planlama, trend ve moda editörlüğü
+  "makas": "<circle cx=\"6.500\" cy=\"17\" r=\"2.800\"/><circle cx=\"17.500\" cy=\"17\" r=\"2.800\"/><path stroke-width=\"2.500\" d=\"M8.500 15 17 3.500M15.500 15 7 3.500\"/><circle class=\"kd\" cx=\"12\" cy=\"10.300\" r=\"1.200\"/>", // Kalıp hazırlama, dikim, giysi oluşturma
+  "film-makarasi": "<circle class=\"d\" cx=\"11.5\" cy=\"11.5\" r=\"8.5\"/><path d=\"M11.500 20.500h9.5\"/><path class=\"kd\" d=\"M11.500 5.200a2.100 2.100 0 1 0 .01 0zM11.500 13.600a2.100 2.100 0 1 0 .01 0zM7.300 9.400a2.100 2.100 0 1 0 .01 0zM15.700 9.400a2.100 2.100 0 1 0 .01 0z\"/>", // Sinema kuramı, film analizi ve eleştirisi, film seminerleri (hareketli görüntü tarihi ve pratiği: projektor; belgesel: durbun; deneysel: uc-boyut-gozlugu)
+  "ziplayan-top": "<path d=\"M3 20.500h18\"/><path stroke-width=\"2.200\" d=\"M4 20C4.500 9 10.500 9 11.500 20c.2-3 .8-5 2-6.500\"/><circle class=\"d\" cx=\"16\" cy=\"8\" r=\"4.200\"/>", // Animasyon ve canlandırma
+  "piramit": "<path class=\"d\" d=\"M12 3.500V20.500L3.500 16.500z\"/><path d=\"M12 3.500l8.500 13L12 20.500\"/>", // 3 boyutlu modelleme ve 3B animasyon, yapı bilgi modellemesi (fiziksel maket yapımı için: maket-bicagi)
+  "kurgu": "<rect class=\"d\" x=\"3.500\" y=\"3.500\" width=\"17\" height=\"5.500\" rx=\"1\"/><path class=\"k\" d=\"M7.500 6.200v.1M12 6.200v.1M16.500 6.200v.1\"/><path d=\"M8 11.500 14.800 17M16 11.500 9.200 17\"/><circle cx=\"7.700\" cy=\"18.500\" r=\"2.200\"/><circle cx=\"16.300\" cy=\"18.500\" r=\"2.200\"/>", // Kurgu ve post-prodüksiyon
+  "ruzgar": "<path class=\"d\" stroke-width=\"1.6\" d=\"M11.60 8.00C11.00 6.00 11.60 4.00 12.30 2.60C12.60 4.50 13.20 6.50 12.80 8.00zM13.93 10.65C15.96 11.13 17.40 12.65 18.26 13.96C16.46 13.27 14.43 12.79 13.33 11.69zM10.47 11.35C9.04 12.87 7.00 13.35 5.44 13.44C6.94 12.23 8.37 10.71 9.87 10.31z\"/><path stroke-width=\"1.8\" d=\"M12 10l-.5 11M12 10l.5 11\"/><circle class=\"d\" cx=\"12\" cy=\"10\" r=\"1.5\"/>", // Yenilenebilir enerji: rüzgar, güneş, biyoenerji
+  "varil": "<rect class=\"d\" x=\"5.5\" y=\"3.5\" width=\"13\" height=\"17\" rx=\"1\"/><path stroke-width=\"2.8\" d=\"M5 3.500h14M5 20.500h14\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M5 8h14M5 16h14\"/><path class=\"kd\" d=\"M12 9c1.300 1.600 2.200 2.700 2.200 3.700a2.200 2.200 0 0 1-4.400 0c0-1 .9-2.1 2.200-3.700z\"/>", // Enerji politikaları, enerji hukuku, enerji jeopolitiği
+  "saat": "<circle class=\"d\" cx=\"12\" cy=\"12\" r=\"8.500\"/><path class=\"k\" d=\"M12 7v5l3.500 2.500\"/>", // Çizelgeleme, sıralama, üretim planlama, kapasite
+  "depo": "<path class=\"d\" d=\"M3.500 9 12 4l8.500 5v11h-17z\"/><path class=\"kd\" d=\"M6.500 11h11v10h-11z\"/><path class=\"d\" d=\"M9 18h1.500v2H9zM13.500 18H15v2h-1.500zM11.250 13.500h1.500V15h-1.500z\"/>", // Depo, stok ve envanter yönetimi
+  "zincir": "<path stroke-width=\"2.600\" d=\"M10 13.500a4.200 4.200 0 0 0 6.300.5l3-3a4.200 4.200 0 0 0-6-6l-1.700 1.700M14 10.500a4.200 4.200 0 0 0-6.300-.5l-3 3a4.200 4.200 0 0 0 6 6l1.700-1.700\"/>", // Tedarik zinciri yönetimi, stratejileri, yapısı, analizi ve uygulamaları (bilgi sistemleri ve standartlar: barkod)
+  "arayuz": "<path d=\"M9 18.500H4.500a1.500 1.500 0 0 1-1.500-1.500V5.500A1.500 1.500 0 0 1 4.500 4h13A1.500 1.500 0 0 1 19 5.500V8\"/><path class=\"d\" d=\"M11 10.500l10 4-4.300 1.700-1.700 4.300z\"/>", // Kullanıcı arayüzü ve deneyimi, etkileşim tasarımı, insan-bilgisayar etkileşimi
+  "surgu": "<path d=\"M5 4v16M12 4v16M19 4v16\"/><circle class=\"d\" cx=\"5\" cy=\"15\" r=\"2\"/><circle class=\"d\" cx=\"12\" cy=\"8\" r=\"2\"/><circle class=\"d\" cx=\"19\" cy=\"13\" r=\"2\"/>", // Kontrol sistemleri, otomatik kontrol, sistem dinamiği
+  "yapboz": "<path class=\"d\" transform=\"translate(.5 .5)\" d=\"M4 8h5.800V6.800a2.700 2.700 0 1 1 3.400 0V8H19v4.300h-.5a2.700 2.700 0 1 0 0 5.400h.5V20H4z\"/>", // Dilbilim, söylem analizi, sözcükbilim, göstergebilim, dil edinimi (karşılaştırmalı dilbilgisi: iki-sutun)
+  "ingiliz-anahtari": "<path class=\"d\" transform=\"rotate(45 12 12)\" d=\"M9.500 2.800V7l2.500 1.800L14.500 7V2.800a4.800 4.800 0 0 1-.6 8.800V20a1.900 1.900 0 0 1-3.8 0v-8.400a4.800 4.800 0 0 1-.6-8.800z\"/><circle class=\"kd\" cx=\"12\" cy=\"19.300\" r=\"1.300\" transform=\"rotate(45 12 12)\"/>", // Mesleki beceri laboratuvarı, temel ve teknik uygulamalar, atölye
+  "kurukafa": "<path class=\"d\" d=\"M12 3.500c-5 0-8 3.200-8 7.500 0 2.500 1.200 4.300 3 5.300V19c0 .8.6 1.500 1.500 1.500h7c.9 0 1.500-.7 1.500-1.500v-2.700c1.800-1 3-2.800 3-5.3 0-4.300-3-7.500-8-7.500z\"/><circle class=\"kd\" cx=\"8.500\" cy=\"11.500\" r=\"2.300\"/><circle class=\"kd\" cx=\"15.500\" cy=\"11.500\" r=\"2.300\"/><path class=\"k\" stroke-width=\"1.600\" d=\"M12 15v.5M10 18.500v2.500M14 18.500v2.500\"/>", // Tehlikeli maddeler, toksikoloji, zehirli kimyasallar
+  "siren": "<path class=\"d\" d=\"M7.500 16.500V12a4.500 4.500 0 0 1 9 0v4.500z\"/><rect class=\"d\" x=\"5\" y=\"19\" width=\"14\" height=\"1.500\" rx=\".5\"/><path d=\"M12 3v1.500M3.500 6.500 5.500 8M20.500 6.500 18.500 8M2.800 13h1M20.200 13h1\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M10 13v-1a2 2 0 0 1 2-2\"/>", // Acil durum yönetimi, afet planları, acil durum risk analizi
+  "televizyon": "<path d=\"M8 3.500 12 8l4-4.500\"/><rect class=\"d\" x=\"3.5\" y=\"8.5\" width=\"17\" height=\"12\" rx=\"2\"/><rect class=\"kd\" x=\"6\" y=\"11\" width=\"8.6\" height=\"7\" rx=\"1.2\"/><path class=\"k\" stroke-width=\"2.2\" d=\"M17.500 12h.01M17.500 16h.01\"/>", // Medya çalışmaları, kitle iletişimi, televizyon yayıncılığı ve türleri
+  "dosya": "<path class=\"d\" d=\"M4 5h5.500l2 2.500H20V19H4z\"/><path class=\"k\" stroke-width=\"2.800\" d=\"M12 10.500v6M9 13.500h6\"/>", // Tıbbi dokümantasyon, tıbbi sekreterlik, tıbbi terminoloji ve bilişim
+  "embriyo": "<circle class=\"d\" cx=\"12\" cy=\"12\" r=\"9\"/><circle class=\"kd\" cx=\"13.8\" cy=\"9\" r=\"3.3\"/><path class=\"k\" stroke-width=\"2.8\" d=\"M10.500 10C7 12 7 17 11 17.500c2.500.3 4.500-1 5-2.500l-3-1\"/><circle class=\"d\" cx=\"14.8\" cy=\"8.5\" r=\"1.2\"/>", // Embriyoloji, fertilizasyon, plasenta, üreme sistemi, gelişim biyolojisi
+  "molekul": "<path stroke-width=\"1.8\" d=\"M11 12.500 5 8M11 12.500 18 6M11 12.500 14 19.500\"/><circle class=\"d\" cx=\"11\" cy=\"12.5\" r=\"3\"/><circle class=\"d\" cx=\"4.8\" cy=\"7.8\" r=\"1.7\"/><circle class=\"d\" cx=\"18.2\" cy=\"5.8\" r=\"2.1\"/><circle class=\"d\" cx=\"14.2\" cy=\"19.8\" r=\"1.5\"/>", // Nanoteknoloji, nanomalzeme, moleküler yapı
+  "gezegen": "<path transform=\"rotate(-25 12 12)\" d=\"M2 12c0-2 4.500-3.800 10-3.800S22 10 22 12\"/><circle class=\"d\" cx=\"12\" cy=\"12\" r=\"5.500\"/><path class=\"k\" stroke-width=\"2.800\" transform=\"rotate(-25 12 12)\" d=\"M5 14c2 .5 4.500.6 7 .6s5-.1 7-.6\"/><path transform=\"rotate(-25 12 12)\" d=\"M2 12c0 2 4.500 3.800 10 3.800S22 14 22 12\"/>", // Astrofizik, görelilik, yörünge mekaniği, uzay ortamı
+  "sarmal": "<path stroke-width=\"2.200\" transform=\"translate(0 -1)\" d=\"M12 12a2 2 0 0 1 4 0 4 4 0 0 1-8 0 6 6 0 0 1 12 0 8 8 0 0 1-16 0\"/>", // Diferansiyel ve integral denklemler, dinamik sistemler, kaos
+  "yol-ayrimi": "<path stroke-width=\"2.500\" d=\"M12 20.500V15c0-4-5.500-3.500-5.500-8.500V5M12 15c0-4 5.500-3.500 5.500-8.500V5M3.500 7.500l3-3.500 3 3.500M14.500 7.500l3-3.500 3 3.500\"/>", // Karar teorisi, karar verme teknikleri
+  "para-kesesi": "<path class=\"d\" d=\"M8.500 4h7l-2 4.500c3.800 2 5.800 5.200 5.800 7.700 0 3.100-3 4.300-7.300 4.300s-7.300-1.200-7.300-4.300c0-2.500 2-5.700 5.800-7.700z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M9 8.700h6\"/><circle class=\"kd\" cx=\"12\" cy=\"15\" r=\"2.700\"/>", // İşletme finansmanı, finansal yönetim
+  "kursu": "<path class=\"d\" d=\"M5 4l4 2h6l4-2v10c0 4-3 6.500-7 6.500S5 18 5 14z\"/><circle class=\"k\" stroke-width=\"1.8\" cx=\"8.8\" cy=\"11\" r=\"2.4\"/><circle class=\"k\" stroke-width=\"1.8\" cx=\"15.2\" cy=\"11\" r=\"2.4\"/><path class=\"kd\" d=\"M10.600 14.800h2.800L12 17.500z\"/>", // Siyasi düşünce tarihi ve siyaset teorisi, siyaset felsefesi
+  "konum": "<path class=\"d\" d=\"M12 21c-4-4.500-7-8-7-11.500a7 7 0 0 1 14 0c0 3.500-3 7-7 11.500z\"/><circle class=\"kd\" cx=\"12\" cy=\"9.500\" r=\"2.600\"/>", // Bölge çalışmaları (Balkan, Kafkasya, Ortadoğu), bölgesel siyaset
+  "iklim": "<circle class=\"d\" cx=\"16.500\" cy=\"8\" r=\"1.800\"/><path stroke-width=\"1.800\" d=\"M16.500 3.300v.7M20.500 8h.7M19.800 4.700l.4-.4\"/><path class=\"d\" d=\"M6.700 20.500a3.500 3.500 0 0 1-.3-7 4.500 4.500 0 0 1 8.500 0 3.500 3.500 0 0 1-.2 7z\"/>", // İklim değişikliği, iklim hukuku, meteoroloji
+  "geri-donusum": "<path stroke-width=\"2.6\" d=\"M9.29 8.97L11.00 6.03Q12.00 4.30 13.00 6.03L13.81 7.41M16.87 12.71L18.56 15.66Q19.56 17.39 17.56 17.40L15.96 17.40M9.84 17.41L6.44 17.40Q4.44 17.40 5.44 15.66L6.23 14.27\"/><path class=\"d\" stroke-width=\"1.6\" d=\"M11.97 8.82L15.31 10.01 15.95 6.52zM15.66 15.10L12.96 17.41 15.66 19.70zM8.37 15.16L7.73 11.67 4.39 12.86z\"/>", // Geri dönüşüm, atık yönetimi, yaşam döngüsü analizi, tersine lojistik
+  "kule": "<path class=\"d\" d=\"M4 6h16l-3 6H7zM10.500 14h3l.5 6.500h-4z\"/><path d=\"M12 3v2\"/><path class=\"kd\" d=\"M6.500 7.500h11L16 10.500H8z\"/>", // Havalimanı, terminal ve yer hizmetleri, hava trafik
+  "cerceve": "<path stroke-width=\"1.800\" d=\"m8 8 4-4.500L16 8\"/><rect class=\"d\" x=\"4\" y=\"8\" width=\"16\" height=\"12\" rx=\"1\"/><path class=\"kd\" d=\"m7 17.500 3.500-5 2.500 3 1.500-1.500 2.500 3.500z\"/>", // Sanat tarihi, sanat kuramı, sergileme, güzel sanatlar
+  "sandalye": "<path class=\"d\" d=\"M6.500 4H8v8h9.500v2.500h-11z\"/><path stroke-width=\"2.400\" d=\"M7.500 15v5M16.500 15v5\"/>", // Mobilya tasarımı ve tarihi (imalat ve üretim: testere; panel mobilya, donatı ve konstrüksiyon: dolap)
+  "asci-sapkasi": "<path class=\"d\" d=\"M7 14.500C4.500 14 3.500 12 3.500 10c0-2.500 2-4.300 4.500-4C8.800 4.5 10.200 3.500 12 3.500s3.200 1 4 2.500c2.500-.3 4.500 1.500 4.500 4 0 2-1 4-3.5 4.500v5.500H7z\"/><path class=\"k\" d=\"M7 16.500h10\"/>", // Gastronomi kültürü: gastronomiye giriş, tarih, terminoloji, turizm, etik, eğilimler, dünya mutfağı (başka özel simgesi yoksa)
+  "bocek": "<path class=\"d\" d=\"M9 7.400a3 3 0 0 1 6 0z\"/><rect class=\"d\" x=\"7.5\" y=\"9\" width=\"9\" height=\"10\" rx=\"4.5\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M12 9v10\"/><path stroke-width=\"2\" d=\"M6.500 11 3.500 8.500M6.500 14H3M6.500 17l-3 3M17.500 11l3-2.500M17.500 14H21M17.500 17l3 3M10 4 8.800 3M14 4l1.200-1\"/>", // Yazılım testi, sınama, doğrulama ve bakım
+  "mala": "<path class=\"d\" d=\"M3.500 20.500 5.500 10l6.500 2 2 6.500z\"/><path d=\"M12 12l3.500-3.500\"/><rect class=\"d\" x=\"15\" y=\"5.700\" width=\"5.500\" height=\"1.600\" rx=\".8\" transform=\"rotate(-45 17.750 6.500)\"/>", // Restorasyon, konservasyon, koruma-onarım
+  "deprem": "<path class=\"d\" d=\"M4 11 12 4l8 7v9H4z\"/><path class=\"k\" d=\"M12.500 2.500 10.500 9l4 4-4 4 1.500 5\"/>", // Deprem mühendisliği, depreme dayanıklı tasarım
+  "miknatis": "<path class=\"d\" d=\"M4.500 4h4v8a3.500 3.500 0 0 0 7 0V4h4v8a7.500 7.500 0 0 1-15 0z\"/><path class=\"k\" d=\"M2.500 8.500h8M13.500 8.500h8\"/>", // Elektromanyetik teori ve dalgalar
+  "cetvel": "<path class=\"d\" d=\"M3.500 15.500 15.500 3.500l5 5-12 12z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"m7 12 2.500 2.500M10 9l1.500 1.500M13 6l2.500 2.500\"/>", // Ölçme tekniği, enstrümantasyon, metraj
+  "yuva": "<path class=\"d\" d=\"M3.500 11 12 3.500l8.500 7.500H19v9H5v-9z\"/><path class=\"kd\" d=\"M12 18 8.500 14.500c-1.300-1.400-1-3.500.7-4 1.100-.3 2.200.2 2.800 1.200.6-1 1.700-1.500 2.800-1.200 1.7.5 2 2.600.7 4z\"/>", // Aile hukuku, aile mahkemeleri, evlilik ve aile, aile eğitimi ve sosyolojisi
+  "galton": "<path class=\"d\" d=\"M12 4c2.200 3 7.500 5 7.500 8.700 0 3.300-4.300 4.300-7.500 1.3-3.200 3-7.500 2-7.500-1.300C4.500 9 9.800 7 12 4z\"/><path class=\"d\" d=\"M12 14.500 14.800 20H9.200z\"/>", // Olasılık teorisi, mühendisler için olasılık
+  "rastgele-yuruyus": "<path d=\"M4.500 19.500h5v-5h-5v-5h10v5h5v-10\"/><circle class=\"d\" cx=\"4.500\" cy=\"19.500\" r=\"1.200\"/><circle class=\"d\" cx=\"19.500\" cy=\"4.500\" r=\"1.200\"/>", // Stokastik ve rassal süreçler, finansta stokastik süreçler, olasılıksal sistem analizi
+  "histogram": "<path class=\"d\" d=\"M3.100 15h1.600v5H3.100zM8.500 5h1.600v15H8.500zM13.900 9h1.600v11h-1.600zM19.300 14h1.600v6h-1.600z\"/>", // İstatistik (genel), istatistiğe giriş, uygulamalı istatistik ve istatistiksel analiz, mühendislik ve işletme istatistiği, biyoistatistik
+  "konveyor": "<rect class=\"d\" x=\"5\" y=\"4.500\" width=\"5\" height=\"5.500\" rx=\"0.5\"/><rect class=\"d\" x=\"14\" y=\"4.500\" width=\"5\" height=\"5.500\" rx=\"0.5\"/><path class=\"d\" d=\"M6 14h12a3.250 3.250 0 0 1 0 6.500H6a3.250 3.250 0 0 1 0-6.500z\"/><path class=\"kd\" d=\"M5.1 17.250a1.400 1.400 0 1 0 2.800 0 1.400 1.400 0 1 0-2.800 0zM10.6 17.250a1.400 1.400 0 1 0 2.800 0 1.400 1.400 0 1 0-2.800 0zM16.1 17.250a1.400 1.400 0 1 0 2.800 0 1.400 1.400 0 1 0-2.800 0z\"/>", // Üretim ve imalat sistemleri, üretim sistemleri analizi, üretim yönetimi, yalın ve ileri üretim
+  "kuyruk": "<path class=\"d\" d=\"M3.8 12.4v-1a1.4 1.4 0 0 1 2.8 0v1zM10.6 12.4v-1a1.4 1.4 0 0 1 2.8 0v1zM17.4 12.4v-1a1.4 1.4 0 0 1 2.8 0v1z\"/><path class=\"d\" d=\"M4 5a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0M10.8 5a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0M17.6 5a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0\"/><path d=\"M3.500 18.200H20M17.500 15.700 20 18.200l-2.500 2.500\"/>", // Benzetim/simülasyon, kuyruk sistemleri, rassal modeller, sistem modelleme
+  "matkap": "<path class=\"d\" d=\"M3.500 6.500C3.500 5.500 4.500 4.500 5.500 4.500H15.500v1.500H17v5h-2l-1 1.500h-2.500L10.500 17H12v3.500H4V17h2l1.500-4.500h-2c-1 0-2-1-2-2z\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M14.200 2.500v12M2 17h12\"/><path d=\"M19 8.500h2.500\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M6.500 8.500h3.500\"/>", // İmalat teknolojileri ve imalat mühendisliği, takım tezgahları, bilgisayar destekli üretim, üretim teknolojileri
+  "satranc": "<path class=\"d\" d=\"M7.500 17c0-3.500 4-4.500 4.500-7l-3 1.800L6.500 10l4-5.500.5-1.5 2 1.800c3.500.7 5 3.700 5 7.200 0 2-.5 3.500-.5 5z\"/><rect class=\"d\" x=\"6\" y=\"20\" width=\"12\" height=\"1\" rx=\"0.5\"/><circle class=\"kd\" cx=\"12.3\" cy=\"8\" r=\"1.1\"/>", // Oyun kuramı/teorisi, endüstriyel organizasyon, stratejik etkileşim; Strateji ve rekabet: rekabet hukuku, stratejik yönetim, pazarlama stratejisi, jeopolitik, dış politika analizi
+  "konteyner": "<path d=\"M12 3v3M4.500 6.500h15M6.500 7v5M17.500 7v5\"/><rect class=\"d\" x=\"3.500\" y=\"12.500\" width=\"17\" height=\"7.500\" rx=\".8\"/><path class=\"k\" d=\"M7.500 15v2.500M12 15v2.500M16.500 15v2.500\"/>", // Küresel, uluslararası ve intermodal lojistik ve taşımacılık, uluslararası fiziksel dağıtım
+  "tren": "<rect class=\"d\" x=\"6\" y=\"4\" width=\"12\" height=\"12\" rx=\"3\"/><path class=\"k\" stroke-width=\"2.800\" d=\"M8.500 8h7\"/><path class=\"k\" d=\"M8.500 13.500h.5M15 13.500h.5\"/><path d=\"M8.500 18 6.500 21M15.500 18l2 3\"/>", // Demiryolu taşımacılığı, kentsel lojistik ve toplu ulaşım, intermodal dışı raylı sistemler
+  "otoyol": "<path class=\"d\" d=\"M9 4h6l5.500 16h-17z\"/><path class=\"k\" d=\"M12 5v1.500M12 10.500V13M12 17.500V20\"/>", // Karayolu yük taşımacılığı, ulaştırma mühendisliği, taşımacılık yönetimi ve yasal çerçevesi, taşıma hukuku
+  "rota": "<path d=\"M6 20h10a2.500 2.500 0 0 0 0-5H8a3 3 0 0 1 0-6h2\"/><circle class=\"d\" cx=\"5\" cy=\"20\" r=\"1\"/><path class=\"d\" d=\"M17 12s-3.500-3.200-3.500-5.800a3.500 3.500 0 0 1 7 0C20.500 8.800 17 12 17 12z\"/><circle class=\"kd\" cx=\"17\" cy=\"6.500\" r=\"1.500\"/>", // Lojistik planlama ve modelleme, lojistik sistem tasarımı, dağıtım güzergahı planlama
+  "barkod": "<path stroke-width=\"1.800\" d=\"M3.500 5v14M12 5v14M15.700 5v14\"/><path stroke-width=\"2.800\" d=\"M7.800 5v14M20 5v14\"/>", // Tedarik zinciri ve lojistik bilgi sistemleri, kaynak planlama tabanlı yönetim, lojistik dokümantasyonu, tedarik zinciri standartları
+  "sarkac": "<path d=\"M5 4h9M9.500 4 15.800 16.800\"/><circle class=\"d\" cx=\"15.8\" cy=\"16.8\" r=\"3.2\"/><path stroke-width=\"1.8\" d=\"M4.400 14.900A13.300 13.300 0 0 0 9.200 17.300\"/>", // Analitik mekanik, fizik projeleri, fizikte deneysel, matematiksel ve sayısal yöntemler
+  "kuantum": "<path transform=\"translate(0 1.700)\" d=\"M2.500 12.500c1.500 0 1.800-3 3.200-3s1.600 7 3.100 7 1.600-12.500 3.200-12.500 1.700 12.500 3.200 12.500 1.700-7 3.100-7 1.700 3 3.200 3\"/>", // Kuantum mekaniği, açık kuantum sistemleri, kuantum hesaplama ve enformasyon
+  "hizlandirici": "<path transform=\"translate(.8 -1.800)\" stroke-width=\"1.800\" d=\"M10 12a2 2 0 0 1 4 0a4 4 0 0 1-8 0a6 6 0 0 1 12 0a8 8 0 0 1-8 8H8\"/><circle class=\"d\" cx=\"6.800\" cy=\"18.200\" r=\"1.500\"/>", // Nükleer ve parçacık fiziği, hızlandırıcı ve detektör fiziği
+  "prizma": "<path class=\"d\" d=\"M10 5l7 13.500H3z\"/><path stroke-width=\"1.800\" d=\"M2.800 14 9 12M11 12l10-4.500M11 12h10M11 12l10 4.500\"/>", // Optik ve modern fizik, kuantum optiği, fotonik; Fizik ve geometrik optik, görme optiği, optik aletler, fotonik ve lazer, optik mühendisliği, biyomedikal optik, kontakt lens
+  "kristal": "<path stroke-width=\"1.800\" d=\"M12 4.500 18.500 8.200v7.600L12 19.500 5.500 15.800V8.200zM5.500 8.200 12 12l6.500-3.800M12 12v7.500\"/><path class=\"d\" stroke-width=\"1.600\" d=\"M10.900 4.500a1.100 1.100 0 1 0 2.2 0a1.100 1.100 0 1 0-2.2 0zM10.900 19.500a1.100 1.100 0 1 0 2.2 0a1.100 1.100 0 1 0-2.2 0zM4.400 8.200a1.100 1.100 0 1 0 2.2 0a1.100 1.100 0 1 0-2.2 0zM17.400 8.200a1.100 1.100 0 1 0 2.2 0a1.100 1.100 0 1 0-2.2 0zM4.400 15.800a1.100 1.100 0 1 0 2.2 0a1.100 1.100 0 1 0-2.2 0zM17.400 15.800a1.100 1.100 0 1 0 2.2 0a1.100 1.100 0 1 0-2.2 0zM10.900 12a1.100 1.100 0 1 0 2.2 0a1.100 1.100 0 1 0-2.2 0z\"/>", // Katı hal ve yoğun madde fiziği, süperiletkenlik, kristal yapı, malzeme karakterizasyonu, inorganik malzemeler
+  "kazma": "<path class=\"d\" d=\"M3.500 9C7 3.500 17 3.500 20.500 9 16 7.500 8 7.500 3.500 9z\" transform=\"translate(12 12) rotate(45) translate(-12 -12.200)\"/><path stroke-width=\"2.600\" d=\"M15.500 8.500 4.500 19.500\"/>", // Veri madenciliği, büyük veri, veri bilimi
+  "zaman-serisi": "<path d=\"M3 20.500h18M4.500 14 9.500 7l5 6 5-8\"/><path class=\"d\" d=\"M3.500 14a1 1 0 1 0 2 0 1 1 0 1 0-2 0M8.500 7a1 1 0 1 0 2 0 1 1 0 1 0-2 0M13.500 13a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18.500 5a1 1 0 1 0 2 0 1 1 0 1 0-2 0\"/>", // Zaman serileri analizi, ekonometrik zaman serisi, zaman skalaları, tekrarlı ölçümler, dinamik analiz
+  "uml": "<rect class=\"d\" x=\"3\" y=\"3\" width=\"7\" height=\"6\" rx=\".8\"/><rect class=\"d\" x=\"14\" y=\"15\" width=\"7\" height=\"6\" rx=\".8\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M1.500 5.500h10M12.500 17.500h10\"/><path d=\"M11 7.800h6.500V14\"/>", // Sistem analizi ve tasarımı, yazılım belirtimi ve tasarımı, iş sistemleri analizi, yazılım mimarisi modelleme, nesne modelleme
+  "dallanma": "<path d=\"M7 8v8M17 10c0 4-4 4.500-8 5\"/><circle class=\"d\" cx=\"7\" cy=\"5.500\" r=\"2\"/><circle class=\"d\" cx=\"7\" cy=\"18.500\" r=\"2\"/><circle class=\"d\" cx=\"17\" cy=\"7.500\" r=\"2\"/>", // Yazılım geliştirme uygulamaları, yazılım gelişimi ve bakımı, sürüm yönetimi, yeniden kod düzenleme
+  "pencere": "<path d=\"M7 7V4.500A1.500 1.500 0 0 1 8.500 3h11A1.500 1.500 0 0 1 21 4.500v10a1.500 1.500 0 0 1-1.500 1.500H17\"/><rect class=\"d\" x=\"3.500\" y=\"9\" width=\"13\" height=\"11.500\" rx=\"1.200\"/><path class=\"k\" d=\"M2.500 12.800h15\"/>", // Uygulama yazılımları ve yazılım paketleri, yazılım çerçevesi uygulamaları, görsel ve olay tabanlı programlama
+  "akis-semasi": "<path d=\"M15 8h3.500v8M9 13v4\"/><path class=\"d\" d=\"m9 4 6 4-6 4-6-4z\"/><rect class=\"d\" x=\"5.200\" y=\"17.500\" width=\"7.600\" height=\"3\" rx=\"1.500\"/><rect class=\"d\" x=\"16.500\" y=\"16.500\" width=\"4\" height=\"4\" rx=\".5\"/>", // Algoritma ve programlamaya giriş, programlama temelleri, yapısal programlama, hesaplamalı düşünme
+  "nesne-bloklari": "<rect class=\"d\" x=\"8.200\" y=\"4\" width=\"7.600\" height=\"6.500\" rx=\".8\"/><rect class=\"d\" x=\"3.500\" y=\"13.500\" width=\"7\" height=\"6.500\" rx=\".8\"/><rect class=\"d\" x=\"13.500\" y=\"13.500\" width=\"7\" height=\"6.500\" rx=\".8\"/>", // Nesne yönelimli/tabanlı programlama, programlama paradigmaları, tasarım şablonları
+  "sinir-agi": "<path d=\"M4.500 5 14 12M4.500 12H21M4.500 19 14 12\"/><circle class=\"d\" cx=\"4.5\" cy=\"5\" r=\"1.7\"/><circle class=\"d\" cx=\"4.5\" cy=\"12\" r=\"1.7\"/><circle class=\"d\" cx=\"4.5\" cy=\"19\" r=\"1.7\"/><circle class=\"d\" cx=\"13.5\" cy=\"12\" r=\"3\"/>", // Sinir ağları, derin öğrenme, makine öğrenmesi
+  "kanat": "<path class=\"d\" d=\"M4 12.500c0-2 2-3 4.500-2.800 4 .3 8 2 12 4.800-4-.3-8 0-11.500 0-3 0-5-.5-5-2z\"/><path d=\"M3.500 5C8 3.500 14 4 20.500 9\"/><path d=\"M3.500 19c5 1 11 .8 17-.5\"/>", // Aerodinamik, uçuş mekaniği, uçuş kararlılığı ve kontrol, taşıt aerodinamiği
+  "drone": "<path d=\"M8 8l8 8M16 8l-8 8\"/><rect class=\"d\" x=\"9.500\" y=\"9.500\" width=\"5\" height=\"5\" rx=\"1.500\"/><path stroke-width=\"1.800\" d=\"M3 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0\"/>", // İnsansız hava araçları, hava aracı tasarımı, otonom hava araçları
+  "bilet": "<path class=\"d\" d=\"M3.500 6h17v3.500a2.500 2.500 0 0 0 0 5V18h-17v-3.500a2.500 2.500 0 0 0 0-5z\"/><path class=\"k\" d=\"M15 7v1.500M15 11.300v1.400M15 15.500V17\"/>", // Havayolu rezervasyon ve bilet satışı, havayolu kargo ve operasyon planlama; Ülke ve dünya sinemaları: Türk, Hollywood, İspanyol, Latin Amerika, çağdaş küresel sinema; sinema ve toplum
+  "ucak-penceresi": "<rect class=\"d\" x=\"5\" y=\"3.500\" width=\"14\" height=\"17\" rx=\"7\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M8 11v-.7a4 4 0 0 1 8 0v.7\"/><path class=\"kd\" d=\"M7 11h10v2.500a5 5 0 0 1-10 0z\"/><path d=\"M11 12.500h2\"/>", // Kabin memurluğu, sivil havacılığa giriş, havacılık esasları ve genel uçak bilgisi, uçuş psikolojisi ve fizyolojisi
+  "sonsuzluk": "<path stroke-width=\"2.700\" d=\"M12 12c-1.700-2.400-2.900-4-4.900-4a4 4 0 0 0 0 8c2 0 3.200-1.600 4.900-4s2.900-4 4.900-4a4 4 0 0 1 0 8c-2 0-3.200-1.600-4.900-4z\"/>", // Matematiksel analiz: Analiz I-II, ileri analiz, fonksiyonel analiz
+  "abakus": "<path d=\"M3.500 4v16M20.500 4v16\"/><path stroke-width=\"1.800\" d=\"M3.500 8h17M3.500 16h17\"/><path stroke-width=\"2.800\" d=\"M7.500 6v4M12.300 6v4M11.700 14v4M16.500 14v4\"/>", // Psikolojide niceliksel yöntemler, sayısal biliş
+  "sonlu-eleman": "<path class=\"d\" d=\"M12 4 21 19.500H3z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M12 4l-1.500 10L3 19.500M10.500 14 21 19.500\"/>", // Sonlu elemanlar, hesaplamalı akışkanlar dinamiği/mekaniği, kısmi diferansiyel denklemlerin sayısal çözümü, matematiksel hesaplama ve simülasyon
+  "vektor": "<path d=\"M4 3.500V20h16.500\"/><path stroke-width=\"2.400\" d=\"M8 16l8.500-8.500\"/><path class=\"d\" d=\"M19 5v7l-7-7z\"/>", // Lineer/doğrusal cebir, matris analizi, mühendisler için doğrusal cebir
+  "simetri": "<path class=\"d\" d=\"M8.500 5.500v13H3zM15.500 5.500v13H21z\"/><path stroke-width=\"1.800\" d=\"M12 3.500v2.500M12 10.750v2.500M12 18v2.500\"/>", // Soyut cebir, grup ve temsil teorisi, değişmezlik teorisi, değişmeli cebir, sonlu cisimler
+  "cizge": "<path stroke-width=\"1.800\" d=\"M5.500 6h13v12h-13zM5.500 18 18.500 6\"/><circle class=\"d\" cx=\"5.500\" cy=\"6\" r=\"2\"/><circle class=\"d\" cx=\"18.500\" cy=\"6\" r=\"2\"/><circle class=\"d\" cx=\"5.500\" cy=\"18\" r=\"2\"/><circle class=\"d\" cx=\"18.500\" cy=\"18\" r=\"2\"/>", // Çizge ve grafik kuramı, kombinatorik
+  "uygun-bolge": "<path d=\"M3.500 3.500v17h17\"/><path class=\"d\" d=\"M8 16V7l6 2 4.500 5.500V16z\"/>", // Doğrusal, tamsayı ve matematiksel programlama, yöneylem araştırması
+  "cukur-egri": "<path d=\"M3.500 4C5 14 8 18 12 18s7-4 8.500-14\"/><circle class=\"d\" cx=\"12\" cy=\"18\" r=\"2\"/>", // Doğrusal olmayan, konveks ve dinamik optimizasyon, mühendislik optimizasyonu, optimal kontrol
+  "ag-akisi": "<path d=\"M4.500 12 12 5l6 7-6 7z\"/><circle class=\"d\" cx=\"4.5\" cy=\"12\" r=\"2\"/><circle class=\"d\" cx=\"12\" cy=\"5\" r=\"2\"/><circle class=\"d\" cx=\"12\" cy=\"19\" r=\"2\"/><path class=\"d\" d=\"M15.500 9 21 12l-5.500 3z\"/>", // Ağ/şebeke optimizasyonu, ağ akışları
+  "labirent": "<path stroke-width=\"2.300\" d=\"M7.500 3.500h13v17h-17v-17M3.500 8h12.500v8H8v-4h4\"/>", // Öğrenme psikolojisi, deneysel psikoloji
+  "transistor": "<path d=\"M4.500 12h6M11 9.500l7.500-5M11 14.500l5.500 3.500\"/><path stroke-width=\"2.800\" d=\"M11 5.500v13\"/><path class=\"d\" d=\"M19.500 20l-5-.5 2.700-4.200z\"/>", // Analog elektronik, mikroelektronik aygıtlar, tümleşik devre ve VLSI tasarımı, biyomedikal elektronik
+  "diyot": "<path d=\"M3 12h18\"/><path class=\"d\" d=\"M7 6.500 15 12l-8 5.500z\"/><path stroke-width=\"2.600\" d=\"M16 6v12\"/>", // Güç elektroniği, elektroniğe giriş, yarı iletken aygıtlar, enerji dönüştürücüler
+  "mantik-kapisi": "<path class=\"d\" d=\"M7 5h4a7 7 0 0 1 0 14H7z\"/><path d=\"M3 8.500h3M3 15.500h3M19 12h2\"/>", // Sayısal elektronik, mantık tasarımı, sayısal tasarım, FPGA ve donanım tasarım dili
+  "yuklu-kiris": "<path stroke-width=\"2.8\" d=\"M12 3v3.500\"/><path class=\"d\" d=\"M8.800 6h6.400L12 8.800z\"/><rect class=\"d\" x=\"3.5\" y=\"12.8\" width=\"17\" height=\"1.7\" rx=\"0.5\"/><path class=\"d\" d=\"M6 16.500 8 20H4zM18 16.500l2 3.500h-4z\"/>", // Statik, mukavemet, malzemelerin mekaniği
+  "yay": "<path d=\"M5 3.500h14\"/><path stroke-width=\"1.8\" d=\"M12 3.500 17 6 7 9l10 3-5 2.500V17\"/><rect class=\"d\" x=\"7\" y=\"17\" width=\"10\" height=\"3.5\" rx=\"1\"/>", // Mekanik titreşimler, titreşim analizi, yapı dinamiği
+  "filtre-egrisi": "<path d=\"M3 20h18\"/><path class=\"d\" d=\"M4 19.500V4.500h6.500c5 0 3.500 15 9.500 15z\"/>", // Filtreler ve süzgeçler, uyarlanır filtreleme, sayısal işaret işleme, spektral analiz
+  "baraj": "<path class=\"d\" d=\"M12.500 4.500H15l5.500 15h-8z\"/><path stroke-width=\"2.200\" d=\"M3 11q1.400-1.800 2.800 0t2.800 0M3 17.500q1.400-1.800 2.800 0t2.800 0\"/>", // Hidrolik yapılar, hidroloji ve su kaynakları, hidromekanik
+  "vana": "<path stroke-width=\"2.6\" d=\"M7.500 3.800h9M12 4v6\"/><path class=\"d\" d=\"M3.500 11H5v8H3.500zM19 11h1.500v8H19z\"/><path class=\"d\" d=\"M5 13h14v4H5z\"/><circle class=\"d\" cx=\"12\" cy=\"15\" r=\"4.3\"/>", // Su temini, iletimi ve dağıtımı, atık sular, hidrolik ve pnömatik devreler, boru akışı, kütle taşınımı
+  "uydu": "<path transform=\"rotate(45 12 12)\" d=\"M7 12h10M12 15v3M8.800 21.200a3.500 3.500 0 0 1 6.400 0\"/><rect class=\"d\" x=\"2\" y=\"8.5\" width=\"4.5\" height=\"7\" rx=\"0.5\" transform=\"rotate(45 12 12)\"/><rect class=\"d\" x=\"17.5\" y=\"8.5\" width=\"4.5\" height=\"7\" rx=\"0.5\" transform=\"rotate(45 12 12)\"/><rect class=\"d\" x=\"10.5\" y=\"8\" width=\"3\" height=\"7\" rx=\"0.5\" transform=\"rotate(45 12 12)\"/><path transform=\"rotate(45 12 12)\" class=\"k\" stroke-width=\"1.6\" d=\"M2 12h4.500M17.500 12H22\"/>", // Uydu haberleşmesi, uzay aracı iletişimi, uzaktan algılama
+  "radar": "<path class=\"d\" d=\"M5 6.500a8 8 0 0 0 11.500 11.500z\"/><path d=\"M11 12l3.500-3.500M9 18 7.500 20.500h7.500L14 19M15 3.500a5.500 5.500 0 0 1 5.500 5.500\"/><circle class=\"d\" cx=\"15\" cy=\"8.500\" r=\"1.200\"/>", // Radar, sonar ve sismik işaret işleme, mikrodalga, sezim ve kestirim, RFID
+  "beton-mikseri": "<path class=\"d\" d=\"M3.500 8 6 6c3-2.200 6.500-1.800 8 .5l1 3.500c-1 2.500-3.500 3.500-6.500 3.500S4.500 11.500 3.500 8z\"/><path class=\"d\" d=\"M17 9h2.500l1.500 3.500V15H3v-.500h14z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M8 3.500 11 14\"/><path class=\"d\" d=\"M5.700 18a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0zM15.800 18a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0z\"/>", // Beton teknolojisi, betonarme, öngerilmeli ve prefabrik beton
+  "termometre": "<path class=\"d\" d=\"M7.500 5a2.500 2.500 0 0 1 5 0v8.300a4.500 4.500 0 1 1-5 0z\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M10 7v9\"/><circle class=\"kd\" cx=\"10\" cy=\"17\" r=\"2.2\"/><path d=\"M16.500 6h3M16.500 10.500h3\"/>", // Termodinamik, ısı geçişi
+  "civata": "<path class=\"d\" d=\"M7.500 3.500h9L18.500 5v3L17 9.500H7L5.500 8V5z\"/><path class=\"d\" d=\"M9.500 9h5v10.500L13 21h-2l-1.500-1.500z\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M10 4.500v4M14 4.500v4\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M7.500 15.800l9-2.500M7.500 19.800l9-2.500\"/>", // Makine elemanları, makine tasarımı, mekanik tasarım, hassas makine tasarımı
+  "ahsap": "<path class=\"d\" d=\"M5.500 7.500v8c0 2-1 3-2.500 4h5l1.500-1 2 1.500 2.500-1.500 2.500 1h4.500c-1.500-1-2.500-2-2.500-4v-8z\"/><ellipse class=\"d\" cx=\"12\" cy=\"7.500\" rx=\"6.500\" ry=\"3.500\"/><ellipse class=\"k\" stroke-width=\"1.800\" cx=\"12\" cy=\"7.500\" rx=\"6\" ry=\"3\"/><ellipse class=\"kd\" cx=\"12\" cy=\"7.500\" rx=\"2\" ry=\"1\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M10 14v4\"/>", // Ahşap ve geleneksel yapım malzemeleri, doğal taş dışı doğal yapı malzemeleri, mobilya malzemesi
+  "forklift": "<path class=\"d\" d=\"M4 12h8v4H4z\"/><path d=\"M5 11V5h4.500l2 6M15 3.500V18.500h6\"/><path class=\"d\" d=\"M17.500 13h2.500v3h-2.500z\"/><path class=\"d\" d=\"M4.800 19a1.200 1.200 0 1 0 2.400 0a1.200 1.200 0 1 0-2.400 0M9.800 19a1.200 1.200 0 1 0 2.400 0a1.200 1.200 0 1 0-2.400 0\"/>", // Lojistik operasyonları yönetimi, lojistikte uygulamalı atölye, fiziksel elleçleme
+  "pil": "<rect class=\"d\" x=\"9.500\" y=\"3\" width=\"5\" height=\"2\" rx=\".5\"/><rect class=\"d\" x=\"6.500\" y=\"6\" width=\"11\" height=\"15\" rx=\"1.500\"/><path class=\"k\" d=\"M12 10.500v6M9 13.500h6\"/>", // Elektrik devreleri ve devre analizi, elektrik-elektronik mühendisliğine giriş
+  "klima": "<rect class=\"d\" x=\"3.5\" y=\"4\" width=\"17\" height=\"8\" rx=\"2\"/><path class=\"k\" d=\"M6 9.500h12\"/><path d=\"M7 16v1a2.500 2.500 0 0 1-2.500 2.500M12 16v4.500M17 16v1a2.500 2.500 0 0 0 2.500 2.500\"/>", // Isıtma, havalandırma ve iklimlendirme, çevresel kontrol sistemleri, kurutma teknolojisi
+  "buyutec-sayfa": "<path class=\"d\" d=\"M4.500 4h11v16h-11z\"/><path class=\"k\" d=\"M7.500 8h5\"/><circle class=\"kd\" cx=\"14.500\" cy=\"13.500\" r=\"6\"/><circle cx=\"14.500\" cy=\"13.500\" r=\"3.500\"/><path stroke-width=\"2.600\" d=\"M17 16l3 3\"/>", // Yalnızca psikolojide araştırma yöntemleri, psikolojide ileri araştırma yöntemleri, psikolojide araştırma projesi geliştirme/uygulama/raporlama
+  "maske": "<path class=\"d\" d=\"M4.500 4c4.500 1.700 10.500 1.700 15 0v8c0 5-3.500 8.500-7.500 8.500S4.500 17 4.500 12z\"/><path class=\"k\" d=\"M7.500 10.500c.6-1.600 2.400-1.600 3 0M13.500 10.500c.6-1.600 2.400-1.600 3 0\"/><path class=\"kd\" d=\"M7.500 13.500h9c-.3 2.800-2.200 4.500-4.500 4.500s-4.200-1.700-4.500-4.500z\"/>", // Kişilik kuramları, bireysel farklılıklar, duygular (duygu psikolojisi)
+  "evrim-izi": "<path class=\"d\" d=\"M7.500 14c.5-3 8.500-3.500 9-.5.3 1.8-2 2.5-2.300 4.200s-.7 3-2.900 3-3-1.500-2.600-3.300-1.500-2-1.200-3.400z\"/><circle class=\"d\" cx=\"5.6\" cy=\"7\" r=\"1.2\"/><path stroke-width=\"2.5\" d=\"M9.800 4.600h.01M13.600 4h.01M17 5.500h.01M19.300 8.600h.01\"/>", // Evrimsel psikoloji, öğrenme ve bilişin evrimsel temelleri, davranışın evrimi; Göç: uluslararası göç sosyolojisi ve siyaseti
+  "bust": "<path class=\"d\" d=\"M10 3.800c3.800-.8 6.8 1.700 6.500 5.200-.2 2-1.500 2.800-1.500 4 0 1 2.500 1 3 3H7c.5-2 3-2 3-3v-1c-1.500-.2-2-.8-2-2l-1.500-.5L8 7c0-1.700.5-2.700 2-3.200z\"/><rect class=\"d\" x=\"7\" y=\"19\" width=\"11\" height=\"1.800\" rx=\".5\"/>", // Psikoloji tarihi (sistemler ve kuramlar), psikolojinin felsefi temelleri, psikolojiye giriş I-II, psikolojide okuma ve yazma
+  "imkansiz-kup": "<path class=\"d\" d=\"M12 3.500 21 19.500H3z\"/><path class=\"k\" d=\"M12 10.500 15 15.800H9z\"/><path class=\"kd\" d=\"M12 10.500 15 15.800H9z\"/><path class=\"k\" d=\"M12 10.500 15.500 4.500M15 15.800l3 5.500M9 15.800H2\"/>", // Algı psikolojisi, algıda kuram ve uygulama, görsel algı ve yanılsamalar (psikoloji)
+  "noron": "<path stroke-width=\"2.2\" d=\"M8.500 8.500 3.500 4.500M8.500 8.500 11.500 3M8.500 8.500 3.500 13.500M8.500 8.500l8.500 8.500 4-1M17 17l-1 4\"/><circle class=\"d\" cx=\"8.5\" cy=\"8.5\" r=\"3.4\"/><circle class=\"kd\" cx=\"8.5\" cy=\"8.5\" r=\"1.3\"/>", // Sinirbilim, bilişsel sinirbilim, nöroanatomi, fizyolojik psikoloji, nörofizyolojik yaklaşımlar, biyopsikoloji; Beyin görüntüleme yöntemleri, biyopsikolojide fizyolojik süreçlerin ölçülmesi, davranışın biyofizyolojik temelleri, EEG
+  "hafiza-kartlari": "<rect x=\"4.500\" y=\"5\" width=\"9\" height=\"12\" rx=\"1.500\" transform=\"rotate(-15 9 11)\"/><rect class=\"k\" x=\"9\" y=\"7\" width=\"11\" height=\"13.5\" rx=\"2\" stroke-width=\"2.800\"/><rect class=\"d\" x=\"10\" y=\"7.500\" width=\"10\" height=\"13\" rx=\"1.500\"/><path class=\"kd\" d=\"M15 10l3 4-3 4-3-4z\"/>", // Bilişsel psikoloji, ileri bilişsel psikoloji, öğrenme ve bellek, karar vermenin psikolojisi
+  "sigara": "<rect class=\"d\" x=\"3.500\" y=\"16\" width=\"13\" height=\"3.500\" rx=\".5\"/><path class=\"k\" d=\"M8 15v6\"/><path d=\"M20.500 16v3.500\"/><path stroke-width=\"1.800\" d=\"M20.500 12.500c0-2.500-3.500-2-3.500-4.500s2-2.500 2-4.500M15.500 12.500c0-2-3-2-3-4.500\"/>", // Bağımlılık, bağımlılıkla mücadele, madde kullanımı
+  "kirik-kalp": "<path class=\"d\" d=\"M9.800 18.200C5.500 15 3 12.300 3 9c0-2.700 2-4.700 4.600-4.700 1.200 0 2.200.4 3 1.200L8.500 9.500l3.5 3-2.500 3z\"/><path class=\"d\" d=\"M14.800 18.500C18.500 15.500 21 12.500 21 9c0-2.700-2-4.700-4.600-4.700-1 0-1.900.3-2.7 1L12 9l3.500 3.500-2 3z\"/>", // Psikolojik travma ve müdahale, travma psikolojisi, stresle başa çıkma
+  "yumak": "<circle class=\"d\" cx=\"11\" cy=\"11\" r=\"7\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M5 8c5 0 10 4 11 10.500M9 4.500c5 .5 9 4 9.500 8.500M4 13c3 0 6 2 6.500 5.500\"/><path d=\"M13 18.500c2 2.500 5 2.500 7.500 1\"/>", // Bilişsel davranışçı terapi (BDT) kuramları
+  "bulut-simsek": "<path class=\"d\" d=\"M7 13a3.500 3.500 0 0 1-.3-7 5.500 5 0 0 1 10.600 0 3.500 3.500 0 0 1-.3 7z\" transform=\"translate(0 .5)\"/><path class=\"kd\" d=\"M11.500 9 6.5 16.500h3.500l-1.5 6 8.500-9h-3.500l2-4.500z\"/><path class=\"d\" stroke-width=\"1.600\" d=\"m12.5 11.500-3.200 4.300H12l-1.300 5 4.800-6.300h-2.700l1.200-3z\"/>", // Psikopatoloji, çocuk ve ergen psikopatolojisi, ileri psikopatoloji. Terapi ve danışmanlık değil
+  "iki-koltuk": "<path class=\"d\" d=\"M3.500 5.500h1.500v7h4.500v4h-6zM20.500 5.500H19v7h-4.500v4h6z\"/><path d=\"M4 17v3M9 17v3M20 17v3M15 17v3\"/>", // Psikolojik danışmanlık uygulamaları/ilkeleri/rehberlik, klinik gözlem ve görüşme, klinik öngörüşme, süpervizyon
+  "kafa-kalp": "<path class=\"d\" d=\"M11 3.500c4.500 0 8 3.200 8 7.500 0 2.700-1.300 4.200-2.500 5.500v4h-7V18H8c-1 0-1.500-.7-1.500-1.500V14L4 13l2.500-4C7 5.500 8.500 3.500 11 3.500z\"/><path class=\"kd\" d=\"M12.500 14.500 9.200 11.200c-2.300-2.300 1-5.400 3.300-2.700 2.300-2.700 5.600.4 3.300 2.700z\"/>", // Ruh sağlığı ve hastalıkları hemşireliği, konsültasyon-liyezon psikiyatrisi hemşireliği, çocuk ruh sağlığı, sağlık psikolojisi, uygulamalı sağlık psikolojisi
+  "su-tedavi": "<path class=\"d\" d=\"M3.500 12.500h17V14a5 5 0 0 1-5 5h-7a5 5 0 0 1-5-5z\"/><path d=\"M5.500 12V6a2.300 2.300 0 0 1 4.600 0M7 19.500 6 21M17 19.500l1 1.500\"/><circle class=\"d\" cx=\"14\" cy=\"8\" r=\".8\"/><circle class=\"d\" cx=\"18\" cy=\"5.500\" r=\"1\"/>", // Hidroterapi ve balneoterapi, su içi fizik tedavi
+  "masaj": "<circle transform=\"translate(0 .9)\" class=\"d\" cx=\"15\" cy=\"4.500\" r=\"1.800\"/><path transform=\"translate(0 .9)\" stroke-width=\"2.400\" d=\"M16 8.500 19 11v5M15 9 9.500 12\"/><circle transform=\"translate(0 .9)\" class=\"d\" cx=\"4.800\" cy=\"15\" r=\"1.700\"/><path transform=\"translate(0 .9)\" class=\"d\" d=\"M8.500 16c.5-1.3 1.5-1.700 3-1.700 2 0 3.500.7 4.5 1.700z\"/><path transform=\"translate(0 .9)\" d=\"M3 19.500h18\"/>", // Manuel terapi, ileri manuel teknikler, masaj teknikleri
+  "elektrot-ped": "<path d=\"M6.500 9c0 6 5.500 3 5.500 9M17.500 9c0 6-5.500 3-5.500 9M10.500 20.500h3\"/><circle class=\"d\" cx=\"6.500\" cy=\"7\" r=\"3.500\"/><circle class=\"d\" cx=\"17.500\" cy=\"7\" r=\"3.500\"/><path class=\"k\" stroke-width=\"1.600\" d=\"M4.800 7a1.700 1.700 0 1 0 3.400 0 1.700 1.700 0 1 0-3.4 0M15.800 7a1.700 1.700 0 1 0 3.400 0 1.700 1.700 0 1 0-3.4 0\"/>", // Elektrofiziksel ajanlar, elektroterapi, fizik tedavi yöntemleri ve prensipleri
+  "gonyometre": "<path stroke-width=\"2.6\" d=\"M6.500 16h14M6.500 16l9.500-11\"/><path stroke-width=\"1.8\" d=\"M16 16a9.500 9.500 0 0 0-3.300-7.200\"/><circle class=\"d\" cx=\"6.5\" cy=\"16\" r=\"3\"/><circle class=\"kd\" cx=\"6.5\" cy=\"16\" r=\"1.2\"/>", // Fizyoterapide ölçme ve değerlendirme, kinezyoloji, yüzeyel anatomi ve palpasyon
+  "kosu": "<circle class=\"d\" cx=\"15.500\" cy=\"4.800\" r=\"1.800\"/><path stroke-width=\"2.400\" d=\"M12.500 8.500 10.500 13.500l4 2.500v4.500M10.500 13.500 8 17H4M7 11 9.500 8h3l3 4h4.500\"/>", // Fiziksel aktivite ve sağlıklı yaşam, yaşlılarda fiziksel aktivite, egzersiz fizyolojisi, sağlığın geliştirilmesi ve projeleri
+  "lam": "<rect x=\"2.500\" y=\"8\" width=\"19\" height=\"8\" rx=\".5\" stroke-width=\"1.800\" transform=\"rotate(-45 12 12)\"/><path class=\"d\" transform=\"rotate(-45 12 12)\" d=\"M3 8.500h4v7H3z\"/><path class=\"d\" transform=\"rotate(-45 12 12)\" stroke-width=\"1.600\" d=\"M13.500 11.500c1-1 3-1 3.500.2s-.8 1.6-2 1.400-2.200-.8-1.5-1.600z\"/>", // Patoloji, histoloji ve histolojik teknikler, ince yapı, doku incelemesi
+  "akciger": "<path d=\"M12 3.500V10l-3 3M12 10l3 3\"/><path class=\"d\" d=\"M8.500 7C5.500 7.500 3.500 13 3.500 17.500c0 2.500 1.500 3.200 3.500 2.500l2-.8c1-.4 1.500-1.200 1.500-2.200v-1.500L8.500 14z\"/><path class=\"d\" d=\"M15.500 7c3 .5 5 6 5 10.500 0 2.500-1.500 3.200-3.500 2.500l-2-.8c-1-.4-1.500-1.200-1.5-2.200v-1.500l2-1.5z\"/>", // Kardiyopulmoner hastalıklar, kardiyopulmoner rehabilitasyon, kardiyopulmoner tıp, solunum
+  "siringa": "<path transform=\"translate(-.9 .9) rotate(45 12 12)\" d=\"M12 17v5.500M12 8V2M9 2h6M7 7.500h10\"/><rect class=\"d\" x=\"9\" y=\"8\" width=\"6\" height=\"9\" rx=\"0.5\" transform=\"translate(-.9 .9) rotate(45 12 12)\"/><path class=\"k\" stroke-width=\"1.8\" transform=\"translate(-.9 .9) rotate(45 12 12)\" d=\"M9 11h2.500M9 14h2.500\"/>", // Aşılar ve immün tedaviler, acil ilaç uygulamaları, akılcı ilaç kullanımı, enjeksiyon
+  "sabun-pompa": "<path d=\"M12 10V4.500M12 4.500H8L6.500 6.500\"/><path d=\"M9.500 9.500h5\"/><rect class=\"d\" x=\"7\" y=\"11.500\" width=\"10\" height=\"9\" rx=\"2.500\"/><path class=\"kd\" d=\"M12 13.500c1.2 1.5 2 2.5 2 3.500a2 2 0 0 1-4 0c0-1 .8-2 2-3.500z\"/>", // Hijyen ve sanitasyon, gıda ve personel hijyeni, sterilizasyon ve dezenfeksiyon
+  "petri": "<ellipse cx=\"12\" cy=\"10\" rx=\"9\" ry=\"5.500\"/><path d=\"M3 10v3.500c0 3 4 5.500 9 5.500s9-2.500 9-5.500V10\"/><path class=\"d\" stroke-width=\"1.600\" d=\"M7 10.500a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0zM13.500 8.500a.7.7 0 1 0 1.400 0a.7.7 0 1 0-1.400 0zM14.500 11.800a.8.8 0 1 0 1.600 0a.8.8 0 1 0-1.600 0z\"/>", // Mikrobiyoloji (genel, tıbbi, gıda, endüstriyel), mikrobiyal biyofilm/genetik/biyoteknoloji, hücre kültürü
+  "mr-cihazi": "<rect class=\"d\" x=\"3.500\" y=\"3.500\" width=\"17\" height=\"13\" rx=\"4\"/><circle class=\"kd\" cx=\"12\" cy=\"10\" r=\"4.600\"/><path class=\"k\" d=\"M9.500 11.500 7.500 20.500h9l-2-9z\"/><path class=\"d\" d=\"M10.300 11.800h3.400l1.500 8.700H8.800z\"/>", // Tıbbi görüntüleme, BT ve MR teknikleri, tıbbi görüntüleme analizi, fizyoterapide görüntüleme
+  "kursun-onluk": "<path class=\"d\" d=\"M7 3.500h2c0 2 1.300 3 3 3s3-1 3-3h2v3c0 2 1 3.500 2.500 4V20.500h-15v-10c1.500-.5 2.500-2 2.500-4z\"/><path class=\"kd\" transform=\"rotate(180 12 14)\" d=\"M12 14l-2.200-3.800a4.400 4.400 0 0 1 4.400 0zM12 14h4.400a4.400 4.400 0 0 1-2.200 3.800zM12 14l-2.200 3.800A4.400 4.400 0 0 1 7.600 14z\"/>", // Radyasyon güvenliği ve korunma, radyasyon kazaları, radyobiyoloji, radyasyon iş ve çevre güvenliği
+  "defibrilator": "<path d=\"M12 20C6 16 3 12.800 3 9c0-2.700 2-4.700 4.600-4.700 1.900 0 3.400 1 4.400 2.700 1-1.700 2.500-2.700 4.400-2.700C19 4.300 21 6.300 21 9c0 3.800-3 7-9 11z\"/><path stroke-width=\"2.2\" d=\"M13.500 7.500 9.500 12.500h5L10.500 17\"/>", // Resüsitasyon, ileri yaşam desteği uygulamaları, yoğun bakım
+  "yara-bandi": "<rect class=\"d\" x=\"2\" y=\"7.5\" width=\"20\" height=\"9\" rx=\"4.5\" transform=\"rotate(-45 12 12)\"/><path class=\"k\" stroke-width=\"1.8\" transform=\"rotate(-45 12 12)\" d=\"M8 7v10M16 7v10\"/><circle class=\"kd\" cx=\"12\" cy=\"12\" r=\"1.4\"/>", // İlk yardım (ilk ve acil yardım dahil), yara bakımı, ostomi/stoma ve yara bakım hemşireliği, travma (acil)
+  "sedye": "<path class=\"d\" d=\"M4.900 6a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0-3.200 0M10.500 7.500h6.500l2 2h-8.500z\"/><path stroke-width=\"2.600\" d=\"M3.500 12.500h17\"/><path d=\"M7 13.500 16.500 19M17 13.500 7.500 19\"/><path class=\"d\" d=\"M5.500 19.500a1 1 0 1 0 2 0a1 1 0 1 0-2 0M16.500 19.500a1 1 0 1 0 2 0a1 1 0 1 0-2 0\"/>", // Acil hasta bakımı, acil sağlık hizmetleri ve operasyonları, paramedik
+  "cerrah-maskesi": "<path stroke-width=\"1.8\" d=\"M6.500 9C2.500 8.500 2.500 15.500 6.500 15M17.500 9c4-.5 4 6.500 0 6\"/><path class=\"d\" d=\"M7 7.500Q12 5 17 7.500v9q-5 4-10 0z\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M8.500 10.500h7M8.500 14.500h7\"/>", // Ameliyathane hemşireliği, anesteziyoloji, cerrahi ve anesteziyoloji (intörnlük dahil), transplantasyon
+  "optik-gozluk": "<circle cx=\"7\" cy=\"14\" r=\"3.800\" stroke-width=\"2.200\"/><circle cx=\"17\" cy=\"14\" r=\"3.800\" stroke-width=\"2.200\"/><path stroke-width=\"2\" d=\"M10.800 13c.7-.8 1.700-.8 2.400 0M3.200 13.500 5 7.500c.4-1.200 1.500-1.500 2.500-1M20.800 13.500 19 7.500c-.4-1.200-1.500-1.500-2.500-1\"/>", // Optisyenlik I-II-III, optisyenliğe giriş, optisyenlik paket program ve mesleki uygulamaları; Klasik ve çağdaş sosyoloji kuramları, sosyolojinin felsefi temelleri, modernite ve eleştirileri, iletişim kuramları
+  "koruyucu-gozluk": "<path stroke-width=\"2.400\" d=\"M6.500 7h11c1 0 1.500.5 1.500 1.500v5c0 2-1.500 3.500-3.500 3.500-2.500 0-2-3-3.500-3s-1 3-3.500 3C6.500 17 5 15.500 5 13.500v-5C5 7.500 5.500 7 6.500 7z\"/><path stroke-width=\"2.800\" d=\"M3 11h1.500M19.500 11H21\"/><path stroke-width=\"1.800\" d=\"M8.500 12l2-2\"/>", // Kişisel koruyucu giysi ve donanımlar, makine ve teçhizat koruyucuları, laboratuvar güvenliği
+  "solunum-maskesi": "<path class=\"d\" d=\"M12 3.500c3 0 4 4 5.500 8 1 3 1.500 6-1 7.500-2.500 2-6.500 2-9 0-2.500-1.500-2-4.500-1-7.500C8 7.500 9 3.500 12 3.500z\"/><circle class=\"d\" stroke-width=\"1.8\" cx=\"6.5\" cy=\"15.5\" r=\"4\"/><circle class=\"d\" cx=\"17.5\" cy=\"15.5\" r=\"4\"/><path class=\"k\" stroke-width=\"1.6\" d=\"M6.500 15.500m-4 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0M17.500 15.500m-4 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0\"/><path class=\"k\" stroke-width=\"2.8\" d=\"M6.500 15.500h.01M17.500 15.500h.01\"/>", // Endüstriyel hijyen, iş hijyeni, çalışma ortamı ve risk etmenleri, meslek hastalıkları, iş kollarına özel sağlık riskleri
+  "masa-basi": "<circle class=\"d\" cx=\"6\" cy=\"4.500\" r=\"1.800\"/><path stroke-width=\"2.800\" d=\"M4.500 10.500V16H11v4.500\"/><path d=\"M9.500 12h11.500M19.500 12v8.500M16.500 9v3\"/><rect class=\"d\" x=\"14.500\" y=\"4.500\" width=\"5\" height=\"4\" rx=\"0.500\"/>", // Ergonomi, insan faktörleri ve insan faktörleri mühendisliği, iş fizyolojisi, iş sağlığı psikolojisi
+  "madenci-lambasi": "<path class=\"d\" d=\"M3 16.500v-1.500a6 7 0 0 1 12 0v1.500z\"/><path d=\"M3 19.500h14\"/><rect class=\"d\" x=\"16\" y=\"10\" width=\"1\" height=\"4\" rx=\"0.5\"/><path d=\"M20 12h1.500M19.500 7.500 21 6M19.500 16.500 21 18\"/>", // Maden işletmelerinde iş sağlığı ve güvenliği, madenlerde İSG, madencilikte güvenlik
+  "yangin-tupu": "<rect class=\"d\" x=\"7\" y=\"9\" width=\"8\" height=\"12\" rx=\"2.500\"/><path d=\"M11 8V5M8 4h8\"/><path d=\"M11 5.500c4 0 8 1 7.500 8\" stroke-width=\"1.800\"/><path class=\"k\" d=\"M7 14h8\"/>", // Acil durum emniyet kuralları, normal emniyet kuralları, acil durum planları, emniyet yönetim sistemi, yangın güvenliği
+  "tabldot": "<rect class=\"d\" x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.500\"/><circle class=\"kd\" cx=\"16.300\" cy=\"9.500\" r=\"3\"/><path class=\"kd\" d=\"M4.800 6.700h6.700v5.600H4.800zM4.800 14.200h14.400v3.100H4.800z\"/>", // Toplu beslenme sistemleri ve uygulaması, beslenme ve menü planlama, beslenme hizmetleri yönetimi
+  "mezura": "<circle class=\"d\" cx=\"10\" cy=\"11\" r=\"6.500\"/><path class=\"d\" d=\"M10 14.500h10.500v4H10z\"/><path class=\"k\" stroke-width=\"1.700\" d=\"M10 14.500a3.500 3.500 0 1 1 3.500-3.500M11.500 14.500h10\"/><path class=\"k\" stroke-width=\"1.600\" d=\"M13.500 19.500V17M17 19.500V17\"/>", // Beslenme durumunu saptama, beslenme epidemiyolojisi, sporcu beslenmesi, toplum sağlığında beslenme uygulaması
+  "havuc": "<path class=\"d\" d=\"M4 20l4.500-9.500c1.200-2 3.500-2.500 5-1s1 3.800-1 5z\"/><path class=\"k\" d=\"M8 13l2 2M6.500 16.500l1.3 1.3\" stroke-width=\"1.800\"/><path d=\"M14.500 9.500V3.500M14.500 9.500h6M14.500 9.500 19 5\"/>", // Vejetaryen mutfağı, sebze yemekleri, beslenme ve sağlıklı sebze temelli mutfak (genel beslenme ilkeleri ve menü planlama değil)
+  "biberon": "<path class=\"d\" d=\"M10 8c0-1.800 1-1.800 1-3.500a1 1 0 0 1 2 0c0 1.700 1 1.700 1 3.500z\"/><path class=\"d\" d=\"M7.500 10h9v9a1.500 1.500 0 0 1-1.500 1.500H9A1.500 1.500 0 0 1 7.500 19z\"/><path class=\"k\" d=\"M6 12.200h12\" stroke-width=\"1.800\"/><path class=\"k\" d=\"M6.500 16.500h5\" stroke-width=\"1.800\"/>", // Ana-çocuk beslenmesi, çocuk beslenmesi, çocuk hastalıklarında beslenme, pediatrik klinik beslenme
+  "buzdolabi": "<rect class=\"d\" x=\"6\" y=\"3\" width=\"12\" height=\"18\" rx=\"2\"/><path class=\"k\" d=\"M5 10h14\"/><path class=\"k\" d=\"M9 6v1.500M9 13.500v3\"/>", // Gıdalarda raf ömrü, soğuk mutfak, gıda saklama, besin güvenliği, güvenli gıda
+  "bugday": "<path d=\"M12 10v11\"/><path class=\"d\" d=\"M12 3c1.500 1.200 1.500 3.300 0 4.500-1.500-1.200-1.500-3.300 0-4.500z\"/><path class=\"d\" d=\"M11 13c-3 0-4.500-1.500-4.500-4.500 3 0 4.500 1.500 4.500 4.500zM13 13c3 0 4.500-1.500 4.500-4.500-3 0-4.500 1.500-4.500 4.500z\"/><path class=\"d\" d=\"M11 19c-3 0-4.500-1.500-4.500-4.500 3 0 4.500 1.500 4.500 4.500zM13 19c3 0 4.500-1.500 4.500-4.500-3 0-4.500 1.500-4.500 4.500z\"/>", // Gıda bilimi, gıda teknolojisi, gıda üretiminde malzeme bilgisi ve satın alma, gıda sektöründe ürün geliştirme; Kır sosyolojisi, köy ve tarım toplumu, tarımsal ürünlerin ticareti ve ihracatı
+  "zeytin": "<ellipse class=\"d\" cx=\"8.500\" cy=\"15\" rx=\"4.300\" ry=\"5.500\" transform=\"rotate(35 8.500 15)\"/><circle class=\"kd\" cx=\"10\" cy=\"13\" r=\"1.600\"/><path d=\"M12.500 10.500 16 7.500\"/><path class=\"d\" d=\"M15 6.500c-3.500.5-6-.8-7-3 3-1.500 6-.5 7 3z\"/><path class=\"d\" d=\"M16.500 8.500c3 .5 4.500 2.800 4 6-3-.5-4.500-2.800-4-6z\"/>", // Zeytin, zeytinyağı ve mutfak kültürü, Ege mutfağı
+  "cubuk-kase": "<path class=\"d\" d=\"M4 13.500h16c0 3.500-3.500 6-8 6s-8-2.500-8-6z\"/><path d=\"M9 21h6\"/><path d=\"M3.500 6.500 19 3M4 9.500 20.500 7.500\" stroke-width=\"1.800\"/>", // Asya mutfakları
+  "pizza": "<path class=\"d\" d=\"M4.500 7c4.800-3 10.200-3 15 0L12 20.500z\"/><path class=\"k\" d=\"M4.500 9c4.800-2.800 10.200-2.800 15 0\"/><circle class=\"kd\" cx=\"10\" cy=\"11.300\" r=\"1.600\"/><circle class=\"kd\" cx=\"13.300\" cy=\"14.800\" r=\"1.500\"/>", // Bölgesel İtalyan mutfağı, Avrupa mutfakları, geleneksel Avrupa mutfağı, Amerika mutfakları
+  "cezve": "<path class=\"d\" d=\"M3 7.500h10.500L11.800 11c1.900 1.700 2.900 3.600 2.900 5.800 0 1.200-.3 2.200-.8 3.200H4.600c-.5-1-.8-2-.8-3.200 0-2.200 1-4.100 2.900-5.800L5 9z\"/><path stroke-width=\"2.400\" d=\"M13 11l8-5.500\"/>", // Türk mutfağı ve mutfak kültürü, yöresel Türk mutfakları (tatlılar ve içecek dersleri hariç)
+  "satir": "<path class=\"d\" d=\"M4 6.500h10.500v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z\"/><circle class=\"kd\" cx=\"11.800\" cy=\"9.300\" r=\"1.400\"/><path stroke-width=\"2.800\" d=\"M16 7h4.500\"/>", // Mutfakla ilgili kavram ve beceriler, şarküteri, kesim ve doğrama becerileri
+  "tava": "<path class=\"d\" d=\"M3.500 14.500h11l-1.200 2.500a1.500 1.500 0 0 1-1.300.8H6a1.500 1.500 0 0 1-1.300-.8z\"/><path stroke-width=\"2.400\" d=\"M16 14l5-1.500\"/><path d=\"M7 10.500c-1-1.500 1-2.500 0-4.500M11.500 10.500c-1-1.500 1-2.500 0-4.500\"/>", // Pişirme teknikleri, pişirme kimyası, gastronomide uygulama atölyeleri, ticari yiyecek üretimi
+  "cirpici": "<path transform=\"translate(-.9 .9) rotate(45 12 12)\" stroke-width=\"1.800\" d=\"M12 14c-2-2-5.800-4-5.800-7C6.200 4.500 8.800 3 12 3s5.800 1.500 5.800 4c0 3-3.800 5-5.800 7zM12 14c-1.300-2-2.200-4-2.200-7 0-2.500 1-4 2.200-4s2.200 1.500 2.200 4c0 3-.9 5-2.2 7z\"/><path transform=\"translate(-.9 .9) rotate(45 12 12)\" stroke-width=\"2.800\" d=\"M12 15v6\"/>", // Temel pastacılık ve hamur işleri I-II (yalnızca temel dersler)
+  "ekmek": "<path class=\"d\" d=\"M3.500 13c0-4 3.800-6.500 8.500-6.500s8.500 2.500 8.500 6.500c0 1-.5 1.700-1 2v1.500a1.500 1.500 0 0 1-1.500 1.500H6a1.500 1.500 0 0 1-1.500-1.500V15c-.5-.3-1-1-1-2z\"/><path class=\"k\" d=\"M7 12l2.500-3M11 13l3-4M15.500 13l2-2.500\"/>", // Ekmek yapımı, ileri ekmekçilik, fırınlama teknikleri
+  "seker": "<circle class=\"d\" cx=\"12\" cy=\"12\" r=\"4.500\"/><path class=\"d\" d=\"M7 12 3 8.500v7zM17 12l4-3.500v7z\"/><path class=\"k\" d=\"M10 14.500l4-5\"/>", // Şeker süsleme ve şekerleme, çikolata, Osmanlı ve Türk tatlıları
+  "deney-tupleri": "<path d=\"M3.500 3.500h6M14.500 3.500h6M4.500 3.500V18.500a2 2 0 0 0 4 0V3.500M15.500 3.500V18.500a2 2 0 0 0 4 0V3.500\"/><path class=\"d\" d=\"M4.500 12h4v6.500a2 2 0 0 1-4 0zM15.500 8.500h4v10a2 2 0 0 1-4 0z\"/>", // Temel laboratuvar uygulamaları, klinik biyokimya, hormon biyokimyası, tıbbi laboratuvarda organizasyon/analitik süreçler, laboratuvar kimyası, hematoloji
+  "buret": "<path d=\"M6.500 3.500v17M4 20.500h6M6.500 7h8.500\"/><rect class=\"d\" x=\"15\" y=\"3\" width=\"2\" height=\"9\"/><path d=\"M13 15h6M16 13v4\"/><path stroke-width=\"2.800\" d=\"M16 20.500h0\"/>", // Analitik kimya, enstrümental analiz, biyomoleküllerin enstrümental analizi, enzim kinetiği
+  "biyoreaktor": "<rect class=\"d\" x=\"9\" y=\"3\" width=\"6\" height=\"2.500\" rx=\".5\"/><path d=\"M4 8h16M6 8v9a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4V8M12 6v6M10 12h4\"/><path class=\"d\" d=\"M6 16h12v1a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4z\"/>", // Biyoproses mühendisliği, biyoteknoloji, fermantasyon teknolojisi, biyomühendislik tasarımı
+  "kromozom": "<path class=\"d\" d=\"M7.500 3.500c2 0 2.500 2.500 4.500 4.500 2-2 2.500-4.500 4.500-4.500s2.500 1.800 1.500 3.500L15 10l3.500 7c1 2 .5 3.500-1.300 3.500S14 17 12 12.500C10 17 8.600 20.500 6.800 20.500S4.500 19 5.500 17L9 10 6 7C5 5.300 5.500 3.500 7.500 3.500z\"/>", // Genetik (genel), kanser biyolojisi ve genetiği, epigenetik, gen kontrolü, preimplantasyon genetik tanı, beslenme ve genetik
+  "pipet": "<path class=\"d\" d=\"M13.500 8 16 5a2.100 2.100 0 0 1 3 3l-3 2.500z\"/><path d=\"M11 6.500l6.500 6.500M12 9.500 5.500 16 4 20l4-1.500 6.500-6.500\"/>", // Genetik mühendisliği teknikleri, PCR tabanlı moleküler tanı, moleküler biyolojik yöntemler, gen terapisi/tedavisi
+  "basamak": "<path class=\"d\" d=\"M3.500 20.500v-3.500h5.500V14h5.500v-3h6v9.500z\"/><circle class=\"d\" cx=\"7\" cy=\"5\" r=\"1.6\"/><path stroke-width=\"2.8\" d=\"M7 9.500V12\"/>", // Toplumsal tabakalaşma, statü, eşitsizlik, yoksulluk ve sosyal politika, refah
+  "nufus-piramidi": "<path stroke-width=\"2.800\" d=\"M9.800 4.900H8M14.200 4.900H16M9.800 9.600H6.500M14.200 9.600h3.300M9.800 14.300H5M14.200 14.300h4.800M9.800 19H3.500M14.200 19h6.300\"/>", // Nüfusbilim (demografi), Türkiye'nin toplumsal yapısı, toplum üzerine nicel saha araştırmaları
+  "alisveris-torbasi": "<path class=\"d\" d=\"M6 4h12l1.500 16.500h-15z\"/><path class=\"k\" d=\"M9 7v2a3 3 0 0 0 6 0V7\"/>", // Tüketim sosyolojisi, tüketim kültürü, tüketici kimlikleri, reklam ve tüketici kültürü
+  "akilli-telefon": "<rect class=\"d\" x=\"6.500\" y=\"3\" width=\"11\" height=\"18\" rx=\"2\"/><path class=\"kd\" d=\"M8.500 6h7v10h-7z\"/><path class=\"k\" d=\"M11 18.800h2\"/>", // Teknoloji ve toplum: teknoloji bağımlılığı, teknoloji ve değişen toplum, teknoloji iktisadı, uluslararası ilişkilerde bilim ve teknoloji
+  "kelebek": "<path class=\"d\" d=\"M10.500 11C9 6 6 4 3.500 4.500c-1 3.500 0 7 3 8-3 1-3 4.500-1.500 6.500 2.5 1.5 5 0 5.500-3.500z\"/><path class=\"d\" d=\"M10.500 11C9 6 6 4 3.500 4.500c-1 3.500 0 7 3 8-3 1-3 4.500-1.500 6.500 2.5 1.5 5 0 5.500-3.500z\" transform=\"matrix(-1 0 0 1 24 0)\"/><path class=\"k\" stroke-width=\"1.7\" d=\"M4 12.500h5M15 12.500h5\"/><path stroke-width=\"1.8\" d=\"M12 9v10M12 8 9.800 3.800M12 8l2.200-4.200\"/>", // Toplumsal değişim, dönüşüm ve gelişim: toplumsal değişim, devrimler tarihi, geçiş dönemleri
+  "tac": "<path class=\"d\" d=\"M4 7l4.500 4L12 5l3.500 6L20 7l-1.500 8.500h-13z\"/><path stroke-width=\"2.400\" d=\"M6 19.800h12\"/>", // Elitler, iktidar ilişkileri ve liderlik: statü ve iktidar, liderlik ve yöneticilik, liderlik ve yönetişim
+  "gozetim-kamerasi": "<path d=\"M3 13v8M3 17h6v-4\"/><rect class=\"d\" transform=\"rotate(20 11 9)\" x=\"4\" y=\"6\" width=\"13\" height=\"6\" rx=\"1\"/><path class=\"d\" transform=\"rotate(20 11 9)\" d=\"M19.500 7.500v3\"/>", // Gözetim ve denetim toplumu: iktidar ve toplumsal kontrol, mağaza güvenliği
+  "anket": "<rect class=\"d\" x=\"5\" y=\"5\" width=\"14\" height=\"16\" rx=\"1.5\"/><rect class=\"d\" x=\"9\" y=\"3\" width=\"6\" height=\"3.6\" rx=\"1\"/><path class=\"k\" stroke-width=\"1.7\" d=\"M8 11.500l1.500 1.500 2.500-3M8 17l1.500 1.500 2.500-3M14.500 12h1.500M14.500 17.500h1.500\"/>", // Anket ve saha araştırması: sosyoloji projesi, toplumsal araştırmalar, pazarlama ve tüketici araştırması, kamuoyu yoklaması
+  "kimlik-karti": "<rect class=\"d\" x=\"3.500\" y=\"5\" width=\"17\" height=\"14\" rx=\"2\"/><circle class=\"kd\" cx=\"8.500\" cy=\"9.800\" r=\"2.300\"/><path class=\"kd\" d=\"M4.800 16.500c0-2.500 1.500-3.700 3.700-3.700s3.700 1.200 3.700 3.700z\"/><path class=\"k\" d=\"M14.500 10h3.500M14.500 14h3.500\"/>", // Kimlik, etnisite ve ırk, azınlıklar, milliyetçilik, vatandaşlık, çokkültürlülük
+  "tekerlekli-sandalye": "<circle class=\"d\" cx=\"10\" cy=\"4.2\" r=\"1.3\"/><path d=\"M10 8v6h6l2.500 5h2M10 10.500h5.500\"/><path d=\"M6.500 11.500a5.200 5.200 0 1 0 7.800 6.600\"/>", // Engellilik ve toplum, sosyal rehabilitasyon, erişilebilirlik, evrensel tasarım; Yaşlı bakım ilke ve uygulamaları, evde yaşlı bakım, fiziksel rehabilitasyon (yaşlı)
+  "ucurtma": "<path class=\"d\" transform=\"rotate(35 13 10)\" d=\"M13 3 19 9l-6 8-6-8z\"/><path class=\"k\" transform=\"rotate(35 13 10)\" stroke-width=\"1.800\" d=\"M13 3v14M7 9h12\"/><path d=\"M9 15c-.5 3-4 1.500-5 5.500\"/>", // Çocuk konulu sosyal ve hukuki dersler: çocuk hakları ve koruma, çocuk hukuku, küresel dünyada çocuk, çocukla iletişim
+  "hakem-dudugu": "<path class=\"d\" d=\"M9 8h11.500v4H15a6 6 0 1 1-6-4z\"/><circle class=\"kd\" cx=\"9\" cy=\"14\" r=\"2.300\"/><path d=\"M9 3v1.500M13.500 3.500 12.500 5M4.500 3.500 5.500 5\"/>", // Tahkim (hakemlik), alternatif uyuşmazlık çözümü, arabuluculuk, uluslararası ticari tahkim
+  "cuppe": "<path stroke-width=\"2.6\" d=\"M15 5.500C14.500 4 13.300 3.500 12 3.500c-1.700 0-3 1-3 2.500 0 3.500 7 4 7 7.500 0 1.400-.8 2.300-2 2.700M9 18.500c.5 1.500 1.700 2 3 2 1.700 0 3-1 3-2.500 0-3.500-7-4-7-7.500 0-1.400.8-2.300 2-2.700\"/>", // Avukatlık mesleği, farazi dava, mahkeme uygulamaları, hukuk klinikleri (§ işareti)
+  "kirik-para": "<path class=\"d\" d=\"M9.500 3.800 8 8.500l3 3.500-3 3.500 1.500 4.700C5.700 19.200 3 15.900 3 12s2.700-7.200 6.500-8.200z\"/><path class=\"d\" d=\"M14.500 3.800 13 8.500l3 3.500-3 3.500 1.500 4.700c3.800-1 6.500-4.300 6.500-8.200s-2.700-7.200-6.500-8.200z\"/>", // İcra ve iflas hukuku, iflas tasfiyesi, kamu icra ve alacak takibi
+  "kelepce": "<ellipse stroke-width=\"2.4\" cx=\"6.8\" cy=\"15.5\" rx=\"3.6\" ry=\"4.4\" transform=\"rotate(30 6.8 15.5)\"/><ellipse stroke-width=\"2.4\" cx=\"17.2\" cy=\"15.5\" rx=\"3.6\" ry=\"4.4\" transform=\"rotate(-30 17.2 15.5)\"/><path class=\"d\" stroke-width=\"1.8\" d=\"M7.800 9.600 10.600 11.200 9.600 13 6.800 11.400zM16.200 9.600 13.400 11.200l1 1.8 2.8-1.600z\"/><path stroke-width=\"1.8\" d=\"M8.800 8.500c0-5 6.400-5 6.400 0\"/>", // Ceza usul (muhakeme) hukuku, polis hukuku, yakalama, temel haklara müdahale tedbirleri; Adli psikoloji, adalet psikolojisi, hukuk ve psikoloji
+  "parmaklik": "<path stroke-width=\"2.4\" d=\"M4.500 20.500V11a7.5 7.5 0 0 1 15 0v9.500z\"/><path stroke-width=\"1.8\" d=\"M9.500 4.500v16M14.500 4.500v16M4.500 13.500h15\"/>", // İnfaz hukuku, cezaevi idaresi, hapis cezası
+  "hirsiz-maskesi": "<path class=\"d\" d=\"M3 8.500c3-1.500 6-1.300 9 .2 3-1.500 6-1.700 9-.2.500 4.500-1.500 8-4.800 8-2.200 0-2.700-2.300-4.200-2.300s-2 2.300-4.200 2.300c-3.300 0-5.300-3.500-4.800-8z\"/><ellipse class=\"kd\" cx=\"7.6\" cy=\"11.8\" rx=\"2.4\" ry=\"1.6\"/><ellipse class=\"kd\" cx=\"16.4\" cy=\"11.8\" rx=\"2.4\" ry=\"1.6\"/>", // Kriminoloji, suç bilimi, suç sosyolojisi, belirli suç türleri (mali suçlar, devlete karşı suçlar, ekonomi ceza hukuku)
+  "koruma-kalkani": "<path d=\"M12 3l8 3v5.500c0 4.500-3 8-8 9.500-5-1.500-8-5-8-9.500V6z\"/><circle class=\"d\" cx=\"12\" cy=\"9\" r=\"1.5\"/><path class=\"d\" stroke-width=\"1.6\" d=\"M9 15.500c0-4 6-4 6 0z\"/>", // Koruma hukuku: kadına yönelik ve cinsel şiddetle mücadele, cinsel suçlar, mobbinge (psikolojik taciz) karşı koruma, dezavantajlı grupların korunması
+  "olta": "<circle cx=\"16.200\" cy=\"5.300\" r=\"2\"/><path stroke-width=\"2.600\" d=\"M16.200 7.800V15a5 5 0 0 1-10 0v-3.500l3.500 3.500\"/>", // Bilişim suçları, çevrimiçi suç araştırmaları, sosyal medyada işlenen suçlar, internet dolandırıcılığı
+  "tomar": "<rect class=\"d\" x=\"6.500\" y=\"5\" width=\"11\" height=\"14\" rx=\"0.500\"/><path stroke-width=\"2.800\" d=\"M4 4.500h16M4 19.500h16\"/><path class=\"k\" d=\"M9 9.500h6M9 14h6\"/>", // Eski metinler ve hukuk/meslek tarihi: Roma hukuku, Türk hukuk tarihi, anayasa tarihi, halkla ilişkiler tarihi, reklamcılık tarihi; Çeviri tarihi, çeviri kuramı ve eleştirisi, edimbilim ve çeviri
+  "bilisim-hukuku": "<rect class=\"d\" x=\"4.5\" y=\"4\" width=\"15\" height=\"12\" rx=\"1\"/><path stroke-width=\"2.4\" d=\"M3 20h18\"/><path class=\"k\" stroke-width=\"1.6\" d=\"M12 6.500v7M9.500 13.500h5M7.500 7.500h9\"/><path class=\"kd\" d=\"M7.500 7.500 5.700 12h3.600zM16.500 7.500 14.700 12h3.600z\"/>", // Bilişim hukuku, internet hukuku, bilgi teknolojileri hukuku, yapay zeka hukuku
+  "pasaport": "<rect class=\"d\" x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"1.5\"/><circle class=\"kd\" cx=\"12\" cy=\"10\" r=\"4.2\"/><path stroke-width=\"1.6\" d=\"M8 10h8M12 6v8\"/><path class=\"k\" d=\"M9 17.8h6\"/>", // Pasaport ve sınır ötesi kişiler: uluslararası özel hukuk, vatandaşlık ve yabancılar hukuku, AB'de serbest dolaşım
+  "anayasa": "<path class=\"d\" d=\"M5 4.500A1.500 1.500 0 0 1 6.500 3H19v15H6.500A1.500 1.500 0 0 1 5 16.500z\"/><path class=\"d\" d=\"M14 18.500v3l1.500-1 1.500 1v-3z\" stroke-width=\"1.600\"/><path class=\"kd\" d=\"M7.500 9 12 5.500 16.500 9zM7.500 13.500h9v2h-9z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M9 10.500v3M12 10.500v3M15 10.500v3\"/>", // Anayasa hukuku, anayasa yargısı, anayasacılık, karşılaştırmalı anayasa hukuku
+  "cek": "<rect class=\"d\" x=\"3\" y=\"6.500\" width=\"18\" height=\"11\" rx=\"1\"/><path class=\"k\" d=\"M6 10.200h8\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M11 14.500c1.200-2.200 2.400-2.200 3.200-.5s2.300 1.500 3.800-.5\"/>", // Kıymetli evrak hukuku, çek hukuku, dış ticarette ödeme şekilleri, uluslararası ödemeler
+  "emlak-tabelasi": "<path d=\"M5 21V4h15\"/><path stroke-width=\"1.800\" d=\"M10.500 4v3M17.500 4v3\"/><path class=\"d\" d=\"M9 8h10v10H9z\"/><path class=\"kd\" d=\"M14 9.500 18 13h-1.500v3.500h-5V13H10z\"/>", // Emlak ve gayrimenkul: alım-satım, komisyonculuk, emlak yönetimi, değerleme, gayrimenkul hukuku
+  "miras-sandigi": "<path class=\"d\" d=\"M4 10.500c0-3.500 2-5.500 4.500-5.500h7c2.500 0 4.500 2 4.500 5.500V19H4z\"/><path class=\"k\" d=\"M3 11h18\"/><rect class=\"kd\" x=\"9.5\" y=\"9\" width=\"5\" height=\"6\" rx=\"1\"/><rect class=\"d\" stroke-width=\"1.6\" x=\"11.3\" y=\"10.8\" width=\"1.4\" height=\"2.4\" rx=\"0.5\"/>", // Miras hukuku, ölüme bağlı tasarruflar, vakıflar ve dernekler hukuku
+  "parsel": "<path d=\"M5 8 17 5.500 19 18 5 19zM11 7v11.500\"/><circle class=\"d\" cx=\"5\" cy=\"8\" r=\"1.500\"/><circle class=\"d\" cx=\"17\" cy=\"5.500\" r=\"1.500\"/><circle class=\"d\" cx=\"19\" cy=\"18\" r=\"1.500\"/><circle class=\"d\" cx=\"5\" cy=\"19\" r=\"1.500\"/>", // Tapu ve kadastro, kamulaştırma, arazi ve parsel
+  "kagit-ucak": "<path class=\"d\" d=\"M3.500 10.500 20.500 3.500l-7 17-3.200-6.800z\"/><path class=\"k\" d=\"M10.300 13.700 20 4\"/>", // Girişimcilik, küçük işletmeler, yeni iş kurma
+  "hisse-senedi": "<path class=\"d\" d=\"M4 4h10v16H4z\"/><path class=\"k\" d=\"M7.300 8.300h3.400M7.300 12.500h1.200\"/><circle class=\"kd\" cx=\"16\" cy=\"15.500\" r=\"7\"/><path class=\"d\" d=\"M15.300 11.500v5h4.800a4.800 4.800 0 1 1-4.800-5z\"/><path class=\"d\" d=\"M18.800 10.800v2.200H21a2.500 2.500 0 0 0-2.200-2.200z\"/>", // Anonim ve limited şirketler hukuku: pay sahipliği, sermaye artırımı ve korunması, yönetim kurulu sorumluluğu, şirketler topluluğu, birleşme ve bölünme
+  "mali-rapor": "<path class=\"d\" d=\"M5 4h9l5 5v11H5z\"/><path class=\"k\" stroke-width=\"2.200\" d=\"M8.500 17v-4M12 17V8.500M15.500 17v-6\"/>", // Finansal raporlama, mali tablolar ve finansal tablo analizi, UFRS
+  "bilgisayarli-muhasebe": "<rect class=\"d\" x=\"4.500\" y=\"4\" width=\"15\" height=\"12\" rx=\"1\"/><path d=\"M3 19.500h18\"/><path class=\"k\" d=\"M7 10h4M9 8v4M13.500 10h3.500\"/>", // Bilgisayarlı muhasebe, muhasebe bilgi sistemleri, dış ticaret paket programları
+  "boga": "<path stroke-width=\"2.800\" d=\"M7 9.500C3.800 9.500 2.800 7 3.800 3.800M17 9.500c3.200 0 4.200-2.500 3.200-5.700\"/><path class=\"d\" d=\"M7.500 8.500h9l1 5.500-2 2.500v2c0 1.300-1.500 2-3.500 2s-3.500-.7-3.500-2v-2l-2-2.5z\"/><path stroke-width=\"2.400\" d=\"M6 12 3.500 13M18 12l2.500 1\"/><circle class=\"kd\" cx=\"10\" cy=\"17.500\" r=\"1.300\"/><circle class=\"kd\" cx=\"14\" cy=\"17.500\" r=\"1.300\"/>", // Borsa ve spekülatif piyasalar: vadeli işlemler borsası, piyasa analizi, davranışsal finans, sermaye piyasaları işlemleri
+  "bozuk-para": "<circle class=\"d\" cx=\"15\" cy=\"9\" r=\"5\"/><circle class=\"kd\" cx=\"9\" cy=\"15\" r=\"7.800\"/><circle class=\"d\" cx=\"9\" cy=\"15\" r=\"5\"/><path class=\"k\" d=\"M9 12.500v5\"/>", // Para teorisi ve politikası, fon yönetimi, finansal yatırım araçları, faiz ve birikim
+  "fintek": "<rect class=\"d\" x=\"4.500\" y=\"3.500\" width=\"10\" height=\"17\" rx=\"2\"/><path class=\"k\" d=\"M8 6.500h3\"/><circle class=\"kd\" cx=\"15.500\" cy=\"15\" r=\"7\"/><circle class=\"d\" cx=\"15.500\" cy=\"15\" r=\"4.200\"/><path class=\"kd\" d=\"M15.500 11.800 18 15l-2.500 3.200L13 15z\"/>", // Fintech, dijital kıymetler, kripto varlıklar, yeni finansal ekosistem, ticaret ve finansta teknolojik gelişmeler
+  "dusus-grafik": "<path stroke-width=\"2.600\" d=\"M3.500 6l6 6.500 4-4 5 5.500\"/><path class=\"d\" d=\"M20.500 10v7.500H13z\"/>", // Kriz: küresel ekonomik ve finansal krizler, işletmelerde kriz yönetimi, ekonomide güncel sorunlar
+  "doviz": "<rect class=\"d\" x=\"4\" y=\"9\" width=\"16\" height=\"6\" rx=\"1\"/><circle class=\"kd\" cx=\"12\" cy=\"12\" r=\"2.300\"/><path d=\"M4 4.800h15M16.500 2.800l3 2-3 2M20 19.200H5M7.500 17.200l-3 2 3 2\"/>", // Döviz ve kambiyo işlemleri, uluslararası para ve finans, uluslararası ekonomi (ödemeler dengesi), parasal birlik
+  "bariyer": "<path d=\"M3 20h9\"/><rect class=\"d\" x=\"4\" y=\"5\" width=\"3.5\" height=\"15\" rx=\"1\"/><rect class=\"d\" x=\"6\" y=\"6.5\" width=\"14.5\" height=\"3.5\" rx=\"0.5\"/><path class=\"k\" d=\"M13.500 6.500 10 10M19 6.500 15.500 10\"/><circle class=\"kd\" cx=\"5.75\" cy=\"8.25\" r=\"1.2\"/>", // Gümrük işlemleri, dış ticaret mevzuatı ve düzenlemeleri, ticaretin düzenleyici unsurları
+  "merdiven": "<path class=\"d\" d=\"M4 20v-4h5v-4h5V8h6v12z\"/><path d=\"M4 9.500 9.500 4M5.500 4h4v4\"/>", // İş gücü eğitimi ve gelişimi, örgütsel gelişim, iş motivasyonu, performans ve kariyer
+  "kisi-ekle": "<circle class=\"d\" cx=\"9\" cy=\"7.500\" r=\"3.300\"/><path class=\"d\" d=\"M3.500 20v-1.500c0-3 2.400-5 5.500-5s5.500 2 5.500 5V20z\"/><path stroke-width=\"2.400\" d=\"M18 7.500v6M15 10.500h6\"/>", // İnsan kaynakları yönetimi: işe alım, personel, insan kaynakları uygulamaları
+  "catisma": "<path stroke-width=\"2.400\" d=\"M2.800 14.500h6M6 10.500l4 4-4 4M21.200 14.500h-6M18 10.500l-4 4 4 4\"/><path d=\"M12 4.500v4M7.500 5.500l1.200 2.200M16.500 5.500l-1.200 2.200\"/>", // Çatışma yönetimi ve çözümlemesi, müzakere, diyalog ve arabulucu iletişim
+  "capraz-bayrak": "<path d=\"M12 20 9.500 4M12 20l2.500-16M7.500 20.500h9\"/><path class=\"d\" d=\"M9.200 4.200 3 5.200l1 6.300 6.200-1zM14.800 4.200l6.200 1-1 6.300-6.200-1z\"/>", // Diplomasi ve dış politika: Türk ve Amerikan dış politikası, diplomasi tarihi, diplomatik ilişkiler
+  "kale": "<path class=\"d\" d=\"M4 4h3v3.500h3.500V4h3v3.500H17V4h3v16H4z\"/><path class=\"kd\" d=\"M9.500 21v-5a2.500 2.500 0 0 1 5 0v5z\"/>", // Uluslararası güvenlik, savunma, askeri tarih, geleneksel güvenlik
+  "defne": "<path transform=\"translate(0 -.4)\" class=\"d\" stroke-width=\"1.6\" d=\"M8.7 18.1Q7.5 15.2 4.4 15.6Q5.6 18.5 8.7 18.1zM5.5 14.4Q6.5 11.4 3.9 9.6Q2.9 12.6 5.5 14.4zM5.6 9.4Q8.3 7.9 7.6 4.8Q4.8 6.3 5.6 9.4z\"/><path transform=\"translate(0 -.4)\" class=\"d\" stroke-width=\"1.6\" d=\"M15.3 18.1Q16.5 15.2 19.6 15.6Q18.4 18.5 15.3 18.1zM18.5 14.4Q17.5 11.4 20.1 9.6Q21.1 12.6 18.5 14.4zM18.4 9.4Q15.7 7.9 16.4 4.8Q19.2 6.3 18.4 9.4z\"/><path transform=\"translate(0 -.4)\" d=\"M8.500 19.800q3.500 1.600 7 0\"/>", // Uluslararası örgütler ve kurumlar, Dünya Ticaret Örgütü, uluslararası iş ve ekonomi kuruluşları
+  "dumen": "<circle cx=\"12\" cy=\"12\" r=\"6\" stroke-width=\"2.200\"/><path d=\"M12 2.800v7M12 14.200v7M2.800 12h7M14.200 12h7M5.500 5.500l5 5M13.500 13.500l5 5M18.500 5.500l-5 5M10.500 13.500l-5 5\"/><circle class=\"d\" cx=\"12\" cy=\"12\" r=\"1.800\"/>", // Yönetişim ve politika yapımı: AB'de yönetişim, kurumsal yönetim, kamu politikası
+  "anit": "<path class=\"d\" d=\"M12 3.500 13.500 6l.8 9H9.700l.8-9z\"/><path class=\"d\" d=\"M7.500 17.500h9V18h-9z\"/><path class=\"d\" d=\"M4.500 20h15v.500h-15z\"/>", // Hafıza siyaseti, Atatürk İlkeleri ve İnkılap Tarihi, ulusal tarih ve anıtlar
+  "mesale": "<path class=\"d\" stroke-width=\"1.6\" d=\"M13 2.500c0 2.500 4.500 3 4.500 6a5.500 2.8 0 0 1-11 0c0-2 1-3 2.500-4 0 1.500.5 2 1.500 2.300-.5-2 .5-3.3 2.500-4.3z\"/><path class=\"kd\" d=\"M12 7c1 1 1.700 1.700 1.700 2.6a1.700 1.400 0 0 1-3.4 0c0-.9.7-1.6 1.700-2.6z\"/><path stroke-width=\"2.6\" d=\"M7 14.500h10\"/><path class=\"d\" stroke-width=\"1.8\" d=\"M10.200 15.500h3.600L12.800 21h-1.600z\"/>", // Siyasi özgürlük düşüncesi: liberalizm, modern siyasi düşünce, yurttaşlık ve demokrasi tartışmaları
+  "yatak": "<path d=\"M3.500 5v15M3.500 17h17M20.500 13v7\"/><rect class=\"d\" x=\"4\" y=\"12.5\" width=\"16.5\" height=\"4\" rx=\"1\"/><rect class=\"d\" x=\"6.5\" y=\"8.5\" width=\"4.5\" height=\"1.5\" rx=\"0.7\"/>", // Otel işletmeciliği, ön büro, kat hizmetleri, konaklama; Tıbbın Klinik Temelleri I-VI, İç Hastalıkları (tıp) ve intörnlüğü, terminal dönem yaşlı bakımı, evde sağlık hizmetleri
+  "cadir": "<path d=\"M10 3.500l2 2.500 2-2.500\"/><path class=\"d\" d=\"M12 6.500 20.500 19.500h-17z\"/><path class=\"kd\" d=\"M12 11.500 16 21H8z\"/>", // Alternatif turizm, kamp ve doğa turizmi, rekreasyon
+  "katli-harita": "<path class=\"d\" d=\"M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z\"/><path class=\"k\" d=\"M9 4v14M15 6v14\" stroke-width=\"1.800\"/>", // Turizm coğrafyası, destinasyonlar, coğrafi bilgi sistemleri, siyasi coğrafya; Kent analizi, imar hukuku ve mevzuatı, mekânsal analiz, yapılı çevrenin analizi, kentleşme
+  "huni": "<path class=\"d\" d=\"M4 4h16l-6 8v7l-4 2v-9z\"/><path class=\"k\" d=\"M5.500 8.500h13\"/>", // Pazarlama metrikleri ve satış hunisi, tutundurma, satış organizasyonu ve yönetimi
+  "etiket": "<path class=\"d\" d=\"M4 4h8l8.500 8.500-8 8L4 12z\"/><circle class=\"kd\" cx=\"8.500\" cy=\"8.500\" r=\"2\"/><path class=\"k\" d=\"m11.500 14.500 3-3\"/>", // Pazarlama ilkeleri ve satış, fiyatlandırma, perakende satış, ürün pazarlama
+  "kravat": "<path class=\"d\" d=\"M9.500 3.500h5L13.500 7l2.5 10-4 4-4-4 2.5-10z\"/><path class=\"k\" d=\"M9 7.800h6\"/>", // Protokol ve sosyal davranış kuralları, meslek yaşamı, kurumsal davranış ve görgü
+  "isaret-dili": "<path class=\"d\" d=\"M9 13h6v2.500c0 2.800-1.300 4.500-3 4.500-1.500 0-2.500-1-3-3z\"/><path stroke-width=\"2.200\" d=\"M9.500 13 8 5.500M12 13V4M14 13l1.800-7.500M15 15.500 18 10M9.500 17.500 6 13\"/><path stroke-width=\"1.800\" d=\"M4.500 3.500Q2.500 6 3 9.500M21 14.500q.5 3.500-2 6\"/>", // İşaret dili (Türk İşaret Dili dahil)
+  "pompa": "<rect class=\"d\" x=\"5\" y=\"4\" width=\"9\" height=\"16\" rx=\"1.5\"/><rect class=\"kd\" x=\"7\" y=\"6\" width=\"5\" height=\"4.5\" rx=\"0.8\"/><path d=\"M3.500 20.500h12\"/><path stroke-width=\"1.8\" d=\"M14 12h1.500a2 2 0 0 1 2 2v2.500a1.750 1.750 0 0 0 3.500 0V9l-3-3\"/>", // Fosil yakıt piyasaları, petrol ve doğalgaz, enerji ticareti ve enerji piyasaları
+  "yumruk": "<path class=\"d\" d=\"M5.500 6.500a1.600 1.600 0 0 1 3.250 0 1.600 1.600 0 0 1 3.250-1 1.600 1.600 0 0 1 3.250 0 1.600 1.600 0 0 1 3.250 1V13c0 1.700-1 2.700-2 3.500v.5h-9v-1c-1.300-1-2-2-2-3.500z\"/><rect class=\"d\" x=\"8\" y=\"17\" width=\"8\" height=\"4\" rx=\".5\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M8.750 6.500V10M12 5.500V10M15.250 6.500V10\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M5 12.500h8.500q2 .3 2 2.500\"/>", // Toplu iş hukuku ve güncel sorunları, toplu iş sözleşmesi, sendika, grev, toplumsal hareketlerde emek mücadelesi
+  "agac": "<path class=\"d\" d=\"M7 15a4 4 0 0 1-1.500-7.500C5.500 5 8 3.500 9.500 4.500c1-2 4-2 5 0 1.500-1 4 .5 4 3A4 4 0 0 1 17 15z\"/><path stroke-width=\"2.4\" d=\"M12 16v4.500M8.500 20.500h7\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M12 15V8M12 13 9.200 10.200M12 11l2.500-2.500\"/>", // Ekonomik büyüme ve kalkınma: ekonomik büyüme teorileri, kalkınma ekonomisi, büyüme ve gelişme
+  "evrak-dolabi": "<rect class=\"d\" x=\"5.500\" y=\"4\" width=\"13\" height=\"16\" rx=\"1\"/><path class=\"k\" d=\"M4.500 12h15M10 8h4M10 16h4\"/>", // İdare hukuku, idari yargılama, idari bilimler, kalem işlemleri, evrak ve büro mevzuatı
+  "asma-kopru": "<path d=\"M7 4v16M17 4v16\"/><path stroke-width=\"1.800\" d=\"M3 12c2.500-1 4-4 4-7.500 2 11 8 11 10 0 0 3.500 1.500 6.500 4 7.500\"/><path stroke-width=\"2.600\" d=\"M3 16h18\"/>", // Çeviri ve kültür, karşılaştırmalı kültür çalışmaları, uluslararası kurumlar
+  "ithalat-ihracat": "<path stroke-width=\"2.400\" d=\"M8 13V4M4.500 7.500 8 4l3.500 3.500M16 3.500v9M12.500 9 16 12.500 19.500 9\"/><path class=\"d\" d=\"M4 17h16v3H4z\"/>", // İhracat ve ithalat işlemleri ve yönetimi, ihracat destekleri ve planlaması
+  "posta-kutusu": "<path class=\"d\" d=\"M4 12a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4H4z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M8 6a4.500 4.500 0 0 1 4.500 4.500v7\"/><path d=\"M12 18.500V21\"/><path stroke-width=\"2.200\" d=\"M16.500 7V3.500H20\"/><path class=\"k\" d=\"M16.500 9v3.500\"/>", // Tebligat, diplomatik yazışma teknikleri, doğrudan pazarlama; Mesleki yazışma teknikleri ve uygulamaları, yazışma
+  "yol-tabelasi": "<path d=\"M12 3.500V21M8.500 21h7\"/><path class=\"d\" d=\"M6 5h11l2.500 2.500L17 10H6z\"/><path class=\"d\" d=\"M18 13H7l-2.500 2.500L7 18h11z\"/>", // Seyahat acentacılığı, yolcu hizmetleri, rezervasyon, rehberli gezi ve güzergah
+  "kurek": "<path transform=\"rotate(45 12 12)\" d=\"M9.500 3h5M12 3v10\"/><path class=\"d\" transform=\"rotate(45 12 12)\" d=\"M8 12.500h8V17c0 2.500-2 4-4 5-2-1-4-2.500-4-5z\"/>", // Çalışma ve meslek sosyolojisi, modern toplumda iş ve meslekler, emek
+  "kat-plani": "<path stroke-width=\"2.600\" d=\"M11 20H4V4h16v16h-4M4 10h5M14 4v8h6\"/><path stroke-width=\"1.800\" d=\"M11 20a5 5 0 0 1 5-5v5\"/>", // Mimari tasarım stüdyoları (Mimari Tasarım I-V), mekânsal planlama, mimari programlama, tasarım yarışmaları (mimari)
+  "t-cetveli": "<path class=\"d\" d=\"M4 4h16v4.500h-5.700V20.500H9.700V8.500H4z\"/><path class=\"k\" stroke-width=\"1.600\" d=\"M12.500 11.500h3M12.500 14.500h3M12.500 17.500h3\"/>", // Mimarlığa giriş dersleri, mimari çizim ve reprezantasyon, temsil, mimari grafik, mimari araştırma ve iletişim
+  "iskele": "<path d=\"M5.500 3v18M18.500 3v18\"/><path stroke-width=\"2.800\" d=\"M3 7.500h18M3 16h18\"/><path stroke-width=\"1.800\" d=\"M6 8.500l12 6.500M18 8.500 6 15\"/>", // Bina yapım projeleri, yapı tasarımı, mimarlıkta uygulamalı atölye çalışması, yapım stüdyosu, yaz okulu
+  "cati": "<path stroke-width=\"2.400\" d=\"M3 12.500 12 4.500l9 8M17.500 8V4.500\"/><path class=\"d\" d=\"M12 10.500 19 16.500V20H5V16.500z\"/>", // Yapı örtü sistemleri, çatı, yalıtım teknolojisi, hijyenik ve sağlıklı yapılı çevre
+  "orumcek-agi": "<path stroke-width=\"2.2\" d=\"M3.500 3.500H20.500M3.500 3.500V20.500\"/><path stroke-width=\"1.8\" d=\"M3.500 3.500 18.500 12.200M3.500 3.500 12.200 18.500\"/><path stroke-width=\"1.8\" d=\"M11.500 3.500q-1.500 2.300-.6 4.300-2.100.8-3.100 3.1-1.900-1.200-4.3.6M19.500 3.500q-3.500 3.800-1 8.700-5 .7-6.300 6.300-3.700-2.800-8.700 0\"/>", // Biyomimikri, doğal algoritmalar, işlemsel/hesaplamalı ve dijital temelli tasarım
+  "kapi": "<path class=\"d\" d=\"M7 4h10v16H7z\"/><circle class=\"kd\" cx=\"14.500\" cy=\"12\" r=\"1.400\"/><path d=\"M3.500 20.500h17\"/>", // Konut çalışmaları, konut politikaları, geleneksel konutlar, ev kültürü, herkes için mimarlık, erişilebilir mekân
+  "modern-villa": "<path class=\"d\" d=\"M3 5h18v6H3zM4 11h8v8H4z\"/><path class=\"kd\" d=\"M5.500 7h13v2h-13zM6.500 13.500h3V20h-3z\"/><circle class=\"d\" cx=\"17.500\" cy=\"16.200\" r=\"1.200\"/><path stroke-width=\"1.800\" d=\"M17.500 17v3M3 20.500h18\"/>", // Modern ve çağdaş mimarlık, mimari akımlar, mimarlık söylemleri, avangart ve ütopya
+  "sokak-lambasi": "<path stroke-width=\"2.400\" d=\"M6 20.500V7.500a3.500 3.500 0 0 1 3.5-3.500H13M3 20.500h6\"/><path class=\"d\" d=\"M12.500 4h5.500a2.500 3 0 0 1 2.5 3h-8z\"/><path d=\"M13.500 10.500 12 15.500M19 10.500l1.500 5\"/>", // Kentsel tasarım ilkeleri ve kuramları, kentsel mimarlık, kamusal alan, sanat-tasarım ve kent
+  "oda-kosesi": "<path d=\"M7 3v12l-4 4.500M7 15h5\"/><circle class=\"d\" cx=\"16.500\" cy=\"7\" r=\"2\"/><path class=\"d\" d=\"M14.500 12h4l1 3.500V16H18v4h-3v-4h-1.500v-.5z\"/>", // Mekân kuramları, mekânsal pratikler, mekân-kimlik-kültür, iç mekânı duyumsamak, iç mekan tasarım kuramı
+  "lambader": "<path class=\"d\" d=\"M8.500 4h7l2.500 7H6z\"/><path d=\"M12 12v8.500M8 20.500h8\"/>", // Aydınlatma: mimari, iç mekân, medya aydınlatma teknikleri ve tasarımı
+  "boya-rulosu": "<rect class=\"d\" x=\"4\" y=\"4\" width=\"13\" height=\"5\" rx=\"1\"/><path d=\"M18 6.500h2v6h-8v3\"/><rect class=\"d\" x=\"11\" y=\"16.500\" width=\"2\" height=\"4\" rx=\".5\"/>", // İç mekânda renk ve doku, dekorasyon üretim teknikleri, iç mekan uygulama atölyesi, ahşap süsleme, boya
+  "dolap": "<rect class=\"d\" x=\"5\" y=\"4\" width=\"14\" height=\"15\" rx=\"1\"/><path class=\"k\" d=\"M12 4v15M9.500 10v3M14.500 10v3\" stroke-width=\"1.800\"/><path d=\"M7 20.500v.5M17 20.500v.5\"/>", // Mekan donatı, panel mobilya, mobilya konstrüksiyonu ve detayları, depolama elemanları
+  "testere": "<path class=\"d\" d=\"M3.500 9 14 7v9.500H3.500z\"/><path class=\"kd\" d=\"m2 18 2.800-5 2.200 5 2.200-5 2.200 5 2.200-5 1.900 5z\"/><path class=\"d\" d=\"M15 6.500h4a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500h-4z\"/><rect class=\"kd\" x=\"16.300\" y=\"9.500\" width=\"2.300\" height=\"5\" rx=\"1.100\"/>", // Masif mobilya, mobilya imalatı ve üretim teknolojisi, ahşap atölyesi, döşeme yapımı
+  "maket-bicagi": "<path class=\"d\" transform=\"translate(.6 -.3) rotate(-45 12 12)\" d=\"M2.500 9h8.500v6H2.500z\"/><path class=\"d\" transform=\"translate(.6 -.3) rotate(-45 12 12)\" d=\"M12 10h10l-3 4h-7z\"/><path class=\"k\" stroke-width=\"1.800\" transform=\"translate(.6 -.3) rotate(-45 12 12)\" d=\"M5 12h3.500\"/><path class=\"k\" stroke-width=\"1.600\" transform=\"translate(.6 -.3) rotate(-45 12 12)\" d=\"m18.800 8.500-2 7\"/>", // Maket yapımı (mimari, iç mekân, geleneksel yapı), model yapımı, kil ve alçı ile tasarım
+  "altyazi": "<rect class=\"d\" x=\"3\" y=\"4.500\" width=\"18\" height=\"15\" rx=\"2\"/><path class=\"k\" stroke-width=\"2\" d=\"M6 12.500h6M15.500 12.500H18M6 16h3M12.500 16H18\"/>", // Altyazı çevirisi, görsel-işitsel çeviri, sesli betimleme, filmde altyazı
+  "divit": "<path class=\"d\" d=\"M8 4h8v3H8zM7 10h10l1 3-6 8-6-8z\"/><path class=\"k\" d=\"M12 15.500V21\" stroke-width=\"1.800\"/><circle class=\"kd\" cx=\"12\" cy=\"14\" r=\"1.800\"/>", // Edebi çeviri, edebiyat ve çeviri, edebiyatta temel kavramlar, biçembilim, Batı edebiyatı
+  "ceviri-bilgisayari": "<rect class=\"d\" x=\"4.500\" y=\"4.500\" width=\"15\" height=\"11\" rx=\"1\"/><path d=\"M2.800 19.500h18.400\"/><path class=\"kd\" d=\"M8 6h8a.5.5 0 0 1 .5.5V12a.5.5 0 0 1-.5.5h-4L8.500 15v-2.5H8a.5.5 0 0 1-.5-.5V6.500A.5.5 0 0 1 8 6z\"/>", // Bilgisayar destekli çeviri, yerelleştirme, teknoloji ve çeviri, yapay zekâ ve çeviri
+  "iki-sutun": "<path class=\"d\" d=\"M3.500 4H10v16H3.500zM14 4h6.500v16H14z\"/><path class=\"k\" d=\"M5.500 8h2.500M5.500 12h2.500M5.500 16h2.500M16 8h2.500M16 12h2.500M16 16h2.500\"/>", // Karşılaştırmalı dilbilgisi, karşıtsal çözümleme, iki dillilik, çeviri ve dil, çevirmenler için Türkçe
+  "ceviri-kabini": "<rect x=\"3\" y=\"3.500\" width=\"18\" height=\"17\" rx=\"2\"/><circle class=\"d\" cx=\"9.800\" cy=\"9.500\" r=\"2.200\"/><path class=\"d\" d=\"M6.500 20v-2.500c.5-1.200 2-1.800 3.300-1.800s2.800.6 3.300 1.800V20z\"/><circle class=\"d\" cx=\"16.500\" cy=\"11.500\" r=\"1\"/><path stroke-width=\"1.800\" d=\"M16.500 12v8\"/>", // Eşzamanlı ve konferans çevirmenliği, konferans ortamında çeviri, terminoloji
+  "balon-ucak": "<path class=\"d\" d=\"M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\"/><path class=\"kd\" d=\"M12 4.800c.7 0 1.200.7 1.200 1.600v2.500l5 3v1.700l-5-1.500v2l1.600 1.300v1l-2.8-.7-2.8.7v-1l1.600-1.300v-2l-5 1.500v-1.700l5-3V6.400c0-.9.5-1.600 1.200-1.600z\"/>", // Havacılık İngilizcesi: kabin hizmetleri ve yer hizmetleri İngilizcesi
+  "balon-kep": "<path class=\"d\" d=\"M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\"/><path class=\"kd\" d=\"M12 6 5 9l7 3 7-3z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M8.500 11.500v2.200c2 1.500 5 1.500 7 0v-2.200\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M18.500 9.500v4\"/>", // Akademik İngilizce, İngilizcede akademik beceriler, akademik amaçlı İngilizce, ileri İngilizceye geçiş
+  "palmiye": "<path stroke-width=\"2.8\" d=\"M13 8c-.5 4.500-1.5 8.500-3.500 11.800\"/><path d=\"M13 7.500C11 4 6.500 4 4 8.500M13 7.500C13.500 4 17.500 2.500 20 6M13 7.500c3.5-.5 6 1.500 6.500 5.500M13 7.500C9.500 7.500 7 9.500 6.500 13\"/><path d=\"M5 20.500h11\"/>", // Turizm İngilizcesi, turizm ve otel Almancası, turizm için yabancı dil
+  "kursu-konusmaci": "<circle class=\"d\" cx=\"11\" cy=\"6\" r=\"2.5\"/><path class=\"d\" d=\"M4.500 13h15v1.500h-2.500l-1 6H8l-1-6H4.500z\"/><path stroke-width=\"1.8\" d=\"M18 12V9l-2.500-1.500\"/>", // Hitabet, savunma dili, konuşma ve sunma becerileri, sözlü iletişim becerileri
+  "halka-oyuncak": "<circle class=\"d\" cx=\"12\" cy=\"4.300\" r=\"1.500\"/><rect class=\"d\" x=\"8.500\" y=\"7.800\" width=\"7\" height=\"3\" rx=\"1.500\"/><rect class=\"d\" x=\"6.500\" y=\"12.800\" width=\"11\" height=\"3\" rx=\"1.500\"/><rect class=\"d\" x=\"4\" y=\"17.800\" width=\"16\" height=\"3\" rx=\"1.500\"/><path class=\"k\" stroke-width=\"1.600\" d=\"M8 11.800h8M6 16.800h12\"/>", // Okul öncesi eğitim, okul öncesi matematik öğretimi, çocuk ve drama/sanat etkinlikleri, özel eğitim; Uğraşı terapisi, iş ve uğraşı terapisi, fonksiyonel hareket gelişimi
+  "manken": "<path d=\"M12 3v2.500M12 17v3.500M8.500 20.800h7\"/><path class=\"d\" d=\"M9.800 5.500h4.400c3 .3 4 2.500 2.800 4.800-1.200 2-1.200 3.200 0 6.200H7c1.200-3 1.200-4.200 0-6.200-1.2-2.3-.2-4.500 2.800-4.800z\"/><path class=\"k\" stroke-width=\"1.600\" d=\"M12 7v10\"/>", // Moda tasarım stüdyosu koleksiyon dersleri, moda stüdyosuna giriş, denim ve drapaj
+  "topuklu": "<path class=\"d\" d=\"M4 6c1.500 4.500 5.500 6.500 9 5.500 2 3.500 5 3.500 8 6V19h-6c-3 0-4-4-6.500-5.500-1.500-.8-3-.5-4.500-1.500z\"/><path stroke-width=\"2.200\" d=\"M4.200 12v7\"/>", // Ayakkabı ve çanta tasarımı, deri giyim ve aksesuar tasarımı, moda ürünleri
+  "gomlek": "<path class=\"d\" d=\"M8.500 4 3.500 7l2 4.500L7 10.800V20h10v-9.200l1.500.7 2-4.500-5-3L12 7.500z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M12 8.500V21\"/><path class=\"k\" stroke-width=\"1.600\" d=\"M7.800 4.500 9.500 9 12 7.500 14.500 9l1.700-4.500\"/>", // Erkek giyimi, kurumsal giysi ve üniforma tasarımı, film giysileri
+  "silindir-sapka": "<path class=\"d\" d=\"M7.500 4.500c3-.7 6-.7 9 0L15.800 17.500H8.200z\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M7.500 13.500h9\"/><path stroke-width=\"2.6\" d=\"M3 17c1 1.200 2.500 1.500 4 1.500h10c1.500 0 3-.3 4-1.500\"/>", // Giysi tarihi, moda tarihi ve kültürü, moda teorisi, geriye bakış, çağdaş moda tasarımcıları, kostüm tasarımı
+  "kroki": "<path class=\"d\" d=\"M5 4v3.500L7 10v1.500L3.500 20h10L10 11.500V10l2-2.500V4L8.500 6.500z\"/><path class=\"d\" d=\"M17 4h3v11.500L18.500 19 17 15.500z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M15 7.500h7\"/>", // Moda çizimi, moda grafiği ve sunumu, moda için çizim ve portfolyo
+  "uc-sekil": "<path class=\"d\" d=\"M12 3.500 16.500 10.500h-9z\"/><circle class=\"d\" cx=\"7\" cy=\"17\" r=\"3\"/><rect class=\"d\" x=\"14\" y=\"14\" width=\"6\" height=\"6\"/>", // Temel tasarım, temel tasarım ilke ve prensipleri, görsel tasarım, tasarım stüdyosu I-II (temel)
+  "bezier": "<path stroke-width=\"1.800\" d=\"M5.500 6h13\"/><path stroke-width=\"2.200\" d=\"M4.500 18C4.500 10 8 6 12 6s7.500 4 7.500 12\"/><path class=\"d\" d=\"M10.500 4.500h3v3h-3zM3.500 16.500h2.500V19H3.500zM18 16.500h2.500V19H18z\"/><path class=\"d\" d=\"M3.8 6a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0zM18.8 6a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0z\"/>", // Bilgisayar destekli grafik tasarım, vektör çizim, grafik uygulamaları, grafik tasarım projeleri
+  "yazici": "<path d=\"M7.500 8V3.500h9V8\"/><rect class=\"d\" x=\"3.5\" y=\"9\" width=\"17\" height=\"8\" rx=\"1.5\"/><rect class=\"kd\" x=\"5.5\" y=\"12.5\" width=\"13\" height=\"9\" rx=\"0\"/><rect class=\"d\" x=\"8.7\" y=\"15.3\" width=\"6.6\" height=\"4.7\" rx=\"0.5\"/>", // Baskı teknikleri, baskı için çizim, yayın tasarımı, yayına hazırlama
+  "infografik": "<rect class=\"d\" x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"1.500\"/><path class=\"kd\" d=\"M12 4.800a3.500 3.500 0 1 0 3.500 3.500H12z\"/><path class=\"k\" d=\"M8 18.500v-2M12 18.500v-3.800M16 18.500v-2.800\"/>", // Bilgilendirme tasarımı, infografi, görsel iletişim
+  "su-isiticisi": "<path class=\"d\" d=\"M4 4.500h11l1.500 11h-10L7 8z\"/><path d=\"M16 6h2.500a2 2 0 0 1 2 2v4.500a2 2 0 0 1-2 2H17\"/><path d=\"M5.500 19.500h12\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M13 8v4\"/>", // Endüstriyel tasarım ve ürün tasarım stüdyoları, endüstriyel tasarım tarihi ve güncel konular, ürün geliştirme
+  "cizim-ekrani": "<rect class=\"d\" x=\"3\" y=\"3.500\" width=\"18\" height=\"13.500\" rx=\"1.500\"/><path d=\"M12 17v3M8 20.500h8\"/><path class=\"kd\" d=\"M7 5.500v9.500h11zM9.2 10.3l2.8 2.6H9.2z\"/>", // Bilgisayar destekli teknik çizim ve CAD (bilgisayar destekli tasarım/çizim/üretim)
+  "yonetmen-koltugu": "<rect class=\"d\" x=\"5\" y=\"3.5\" width=\"14\" height=\"4\" rx=\"0.5\"/><path d=\"M5 4v10M19 4v10M4 14h16\"/><path d=\"M6 14.500 18 21M18 14.500 6 21\"/>", // Yönetmenlik, yapımcılık, yapım tasarımı, mizansen
+  "film-kamerasi": "<circle class=\"d\" cx=\"7\" cy=\"7\" r=\"3\"/><circle class=\"d\" cx=\"14\" cy=\"7\" r=\"3\"/><rect class=\"d\" x=\"4\" y=\"12\" width=\"12.5\" height=\"8\" rx=\"1.5\"/><path class=\"d\" d=\"M18 15.500 21 13.500v6l-3-2z\"/><path class=\"k\" stroke-width=\"2.4\" d=\"M7 7h.01M14 7h.01\"/>", // Film yapımı, dijital, kurmaca ve deneysel film stüdyoları
+  "durbun": "<circle class=\"d\" cx=\"6.5\" cy=\"15.5\" r=\"3.8\"/><circle class=\"d\" cx=\"17.5\" cy=\"15.5\" r=\"3.8\"/><path class=\"d\" stroke-width=\"1.8\" d=\"M3 14.500 6 6.500V4.500h3.500v2L10.500 14M21 14.500 18 6.500V4.500h-3.500v2L13.500 14M10 9.500h4\"/><circle class=\"kd\" cx=\"6.5\" cy=\"15.5\" r=\"2\"/><circle class=\"kd\" cx=\"17.5\" cy=\"15.5\" r=\"2\"/>", // Belgesel film yapımı, belgesel stüdyosu, belgesel sinema tarihi
+  "projektor": "<rect class=\"d\" x=\"3.500\" y=\"10\" width=\"17\" height=\"8\" rx=\"2\"/><circle class=\"d\" cx=\"14.500\" cy=\"12.500\" r=\"4.500\"/><circle class=\"kd\" cx=\"14.500\" cy=\"12.500\" r=\"2.500\"/><path d=\"M6.500 20h.5M17 20h.5M14.500 3v1.500M8 4.500 9.500 6M21 4.500 19.500 6\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M5.500 12.500H8M5.500 15.500H8\"/>", // Hareketli görüntülerin tarihi, kuramı ve pratiği, görsel kültürde hareketli görüntü
+  "yazi-makinesi": "<path class=\"d\" d=\"M8 3.500h8V9H8z\"/><path class=\"k\" stroke-width=\"1.8\" d=\"M10 6h4\"/><path d=\"M3.500 8v4M20.500 8v4M3.500 10h17\"/><path class=\"d\" d=\"M6.500 14h11a2 2 0 0 1 1.900 1.500l1.100 5H3.500l1.100-5A2 2 0 0 1 6.500 14z\"/><path class=\"k\" stroke-width=\"2.6\" d=\"M7.500 17.300h.01M12 17.300h.01M16.500 17.300h.01\"/>", // Senaryo yazımı, yaratıcı yazarlık, öykü anlatıcılığı
+  "cizgi-roman": "<path class=\"d\" d=\"M4 4h16v6.500L4 13.500zM4 17.500l6.5-1.200V20H4zM14 15.600l6-1.1V20h-6z\"/><path class=\"kd\" d=\"M8 5.500h8a1.500 1.500 0 0 1 1.500 1.500v1a1.500 1.500 0 0 1-1.500 1.500h-4l-3 2v-2H8A1.500 1.500 0 0 1 6.500 8V7A1.500 1.500 0 0 1 8 5.500z\"/>", // Çizgi roman tasarımı, görsel hikâyeleştirme ve görsel hikâye anlatıcılığı, storyboard
+  "portfolyo": "<path d=\"M8.500 7V5A1.500 1.500 0 0 1 10 3.500h4A1.500 1.500 0 0 1 15.500 5v2\"/><rect class=\"d\" x=\"3\" y=\"8\" width=\"18\" height=\"12.500\" rx=\"1.500\"/><path class=\"k\" d=\"M2 13.500 8.500 7M22 13.500 15.500 7M2 17l4.500 4.500M22 17l-4.500 4.500\"/>", // Portfolyo tasarımı (mimarlık, iç mekan, grafik, moda, yeni medya), profesyonel pratik
+  "yazi-tahtasi": "<path d=\"M10 4.500h10.500v12H14\"/><circle class=\"d\" cx=\"6.5\" cy=\"8\" r=\"1.8\"/><path class=\"d\" d=\"M3.500 20.500V17a3 3 0 0 1 6 0v3.5z\"/><path stroke-width=\"2\" d=\"M9 14.500l5-4\"/>", // Sınıf içi uygulamalar, dil öğretimi yaklaşım ve yöntemleri, öğrenme ve öğretme teknikleri, İngilizce öğretimi
+  "uc-boyut-gozlugu": "<path stroke-width=\"1.8\" d=\"M2.800 8.500 5 5h2M21.200 8.500 19 5h-2\"/><path class=\"d\" d=\"M3 8h18v10h-6l-1.800-3h-2.4L9 18H3z\"/><path class=\"kd\" d=\"M5 10.500h5l-.8 5H5zM14 10.500h5v5h-4.2z\"/><path stroke-width=\"2\" d=\"M15.500 14.500l2.200-3\"/>", // Deneysel sinema, video sanatı, sinemada aykırı uygulamalar, film semineri: deneysel ve çağdaş medya sanatları
+  "tablet-kalem": "<rect class=\"d\" x=\"3.500\" y=\"3.500\" width=\"10.500\" height=\"17\" rx=\"1.500\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M6 12.500c1.500-4 2.500-4 3-1.500s1.500 2.500 2.800-1M7.500 17.500h2.500\"/><path class=\"d\" stroke-width=\"1.600\" d=\"M17.800 4h2.400v12L19 20l-1.200-4z\"/>", // Öğretim teknolojileri ve materyal tasarımı, eğitimde dijital yetkinlik, teknoloji entegrasyonu, dijital illüstrasyon ve dijital çizim
+  "dil-almanca": "<path stroke-width=\"2.6\" d=\"M7 20.500V7.500a4 4 0 0 1 4-4c2.500 0 4 1.400 4 3.500s-2 2.800-3.500 4.200c3 .2 5.500 1.800 5.500 4.800 0 3.500-3.500 5.200-6.500 3.700\"/>", // Almanca: ß
+  "dil-fransizca": "<path stroke-width=\"2.6\" d=\"M16.800 5a6.200 6.200 0 1 0 0 8.400\"/><path stroke-width=\"2\" d=\"M12 15.500v2.200c3.500 0 3.300 3.800-1.700 3.300\"/>", // Fransızca: ç
+  "dil-ispanyolca": "<path stroke-width=\"2.6\" d=\"M7 20v-9.500M7 13.500c1-2 2.800-3 5-3 3 0 5 1.800 5 5V20\"/><path stroke-width=\"2.4\" d=\"M7.500 5.400c1-2 2.700-2.200 4.500-1s3.500 1 4.500-1\"/>", // İspanyolca: ñ
+  "dil-italyanca": "<path stroke-width=\"2.4\" d=\"M7.800 11.800c1-1.100 2.500-1.600 4.200-1.600 3 0 4.500 1.500 4.500 4.200V21M16.500 15.200c-6-.4-10 .3-10 3 0 1.700 1.700 2.900 4 2.900 3.500 0 6-1.600 6-4\"/><path stroke-width=\"2.6\" d=\"M9.800 3 12.800 5.300\"/>", // İtalyanca: à
+  "dil-rusca": "<path stroke-width=\"2.7\" d=\"M16.500 20.500v-17H12c-3.300 0-5.500 1.900-5.500 4.700s2.200 4.800 5.500 4.800h4.500M12 13 6.500 20.500\"/>", // Rusça: Я
+  "dil-japonca": "<path stroke-width=\"2\" d=\"M5.500 7c4 .6 8.500.3 12-.8\"/><path stroke-width=\"2\" d=\"M10.500 3c-.6 5-.4 12 1 17\"/><path stroke-width=\"2\" d=\"M15 10c-1 5-5 10-8.500 10-1.700 0-2.500-1-2.500-2.5 0-3.5 4-6 8.500-6s7.5 2 7.5 4.8c0 2.600-2.200 4.600-5.500 5.200\"/>", // Japonca: あ
+  "dil-cince": "<rect x=\"4\" y=\"7\" width=\"16\" height=\"9\" rx=\".5\" stroke-width=\"2.400\"/><path stroke-width=\"2.6\" d=\"M12 3v18\"/>", // Çince: 中
+  "dil-turkce": "<ellipse cx=\"11.800\" cy=\"12.600\" rx=\"4.800\" ry=\"3.500\" stroke-width=\"2.400\"/><path stroke-width=\"2.4\" d=\"M16.600 9v8c0 2.700-2 4-4.600 4-1.800 0-3.200-.5-4-1.400\"/><path stroke-width=\"2.2\" d=\"M8.700 2.800c.5 3 5.900 3 6.400 0\"/>", // Türk Dili: ğ
+  "goc": "<circle class=\"d\" cx=\"8.500\" cy=\"4.500\" r=\"1.800\"/><path stroke-width=\"2.400\" d=\"M8 8.500v6L4 21M8 14.500l3.500 3 .5 3.500M8 9l4 2.500 3 .5\"/><rect class=\"d\" x=\"15.500\" y=\"14\" width=\"5\" height=\"6\" rx=\".8\"/><path stroke-width=\"1.600\" d=\"M16.500 13v-1.500h3V13\"/>", // Uluslararası göç
+  "hastalik": "<path d=\"M3 8v12M3 17h18v3\"/><circle class=\"d\" cx=\"7.500\" cy=\"12.500\" r=\"1.800\"/><path class=\"d\" d=\"M12 14.500v-1c0-1 .8-1.5 1.800-1.5H18c1.500 0 2.500 1 2.500 2.500z\"/><path stroke-width=\"2.400\" d=\"M16 3.500v5M13.500 6h5\"/>", // İç hastalıkları, kronik hastalıklar, fizyopatoloji
+  "sezgisel": "<path class=\"d\" d=\"M3.500 20 7.500 15l3 2.500 5-6.500 5 9z\"/><path d=\"M15.500 10V4\"/><path class=\"d\" d=\"M16 4h4v2.500h-4z\"/><path stroke-width=\"2.600\" d=\"M6 10.500h.01M8 7h.01M11.500 5.500h.01\"/>", // Sezgisel yöntemler, ayrık ve kombinatoryal optimizasyon
+  "dort-islem": "<path d=\"M7 4v6M4 7h6M14 7h6M4.900 14.900l4.200 4.200M9.100 14.900l-4.200 4.200M14 17h6\"/><path stroke-width=\"2.400\" d=\"M17 13.200h0M17 20.800h0\"/>", // Genel, temel ve mesleki matematik
+  "sayilar": "<path stroke-width=\"2.700\" d=\"M10 4 8 20M16 4l-2 16M5 9h15M4 15h15\"/>", // Sayılar teorisi
+  "topoloji": "<ellipse class=\"d\" cx=\"12\" cy=\"12\" rx=\"9\" ry=\"6.500\"/><ellipse class=\"kd\" cx=\"12\" cy=\"11\" rx=\"4\" ry=\"2\"/>", // Topoloji, homoloji
+  "wifi": "<path stroke-width=\"2.200\" d=\"M3.200 8.800a12.500 12.500 0 0 1 17.600 0M6 11.600a8.500 8.500 0 0 1 12 0M8.800 14.400a4.500 4.500 0 0 1 6.400 0\"/><circle class=\"d\" cx=\"12\" cy=\"18.200\" r=\"1.400\"/>", // Kablosuz haberleşme, kablosuz ağlar
+  "kurdele": "<path stroke-width=\"2.8\" d=\"M6.500 19.500 14.500 9c1.700-2.500.5-5.500-2.500-5.500S7.800 6.500 9.500 9l8 10.500\"/>", // Onkoloji, kanser
+  "ay-yildiz": "<path class=\"d\" stroke-width=\"1.6\" d=\"M13.890 7.610A6 6 0 1 0 13.890 16.390 5 5 0 1 1 13.890 7.610z\"/><path class=\"d\" stroke-width=\"1.6\" d=\"M14.200 12 16.510 11.210 16.550 8.770 18.020 10.720 20.350 10 18.950 12 20.350 14 18.020 13.280 16.550 15.230 16.510 12.790z\"/>", // Türkiye siyaseti, Türk siyasi hayatı ve düşüncesi, Türkiye ekonomisi
+  "terazi-para": "<circle class=\"d\" cx=\"12\" cy=\"12\" r=\"8.800\"/><path class=\"k\" stroke-width=\"1.700\" d=\"M12 6v11M7 8h10M9.500 17.300h5\"/><path class=\"kd\" d=\"M7.300 8.500 9.800 13.800H4.800zM16.700 8.500 19.200 13.800H14.200z\"/>", // Politik ekonomi, ekonomi hukuku
+  "zemin-kesiti": "<path class=\"d\" d=\"M10.500 3.500h3V10h-3zM3.500 10h17v10.500h-17z\"/><path class=\"k\" stroke-width=\"1.800\" d=\"M9 8v5.500H6.500v3h11v-3H15V8\"/><path class=\"k\" stroke-width=\"2.400\" d=\"M5 19.200h0M9.700 19.200h0M14.300 19.200h0M19 19.200h0\"/>", // Zemin mekaniği, temel inşaatı
+  "i-profil": "<path class=\"d\" d=\"M3 8l7-4h11v2l-7 4h-3.500v8H14l7-4v2l-7 4H3v-2h4.500v-8H3z\"/>", // Çelik yapı tasarımı
+  "implant": "<circle class=\"d\" cx=\"7.5\" cy=\"6\" r=\"3\"/><path stroke-width=\"2.4\" d=\"M9.500 8l3.500 3.500\"/><path stroke-width=\"2.2\" d=\"M9.800 14.800 16.300 8.300\"/><path class=\"d\" d=\"M12 14.500l4-4c2 2 2.500 5 1.500 10-.2 1.200-1.800 1.300-2.200.2z\"/>", // Biyomalzeme
+  "seker-olcer": "<rect class=\"d\" x=\"7\" y=\"2.8\" width=\"3\" height=\"5\" rx=\"0.3\"/><rect class=\"d\" x=\"4.5\" y=\"8\" width=\"8\" height=\"12.5\" rx=\"2.5\"/><rect class=\"kd\" x=\"6.5\" y=\"10.5\" width=\"4\" height=\"3.5\" rx=\"0.3\"/><circle class=\"kd\" cx=\"8.5\" cy=\"17.5\" r=\"1.2\"/><path class=\"d\" d=\"M18 10c1.500 2 2.500 3.500 2.500 5a2.500 2.500 0 0 1-5 0c0-1.500 1-3 2.500-5z\"/>", // Biyosensörler
+  "dambil": "<path stroke-width=\"2.800\" d=\"M8 12h8\"/><path class=\"d\" d=\"M5.500 6.500h2v11h-2zM16.500 6.500h2v11h-2z\"/><path class=\"d\" d=\"M3 9.500h1.500v5H3zM19.500 9.500H21v5h-1.500z\"/>", // Beden eğitimi ve vücut geliştirme
+  "otel-zili": "<path class=\"d\" d=\"M5 15.5a7 7 0 0 1 14 0z\"/><path d=\"M12 8V6\"/><path d=\"M10 5h4\"/><rect class=\"d\" x=\"4\" y=\"18\" width=\"16\" height=\"1.5\" rx=\".5\"/>", // Otel işletmeciliği, önbüro
+  "yer-hizmetleri": "<path d=\"M2.800 6.500 5.500 17H21\"/><path stroke-width=\"1.800\" d=\"M10.500 7V4.500H13V7M16.500 11V9h1.500v2\"/><path class=\"d\" d=\"M9 7.500h5.500v6.500H9zM17.500 11.500h2.500V14h-2.500z\"/><circle class=\"d\" cx=\"8\" cy=\"20\" r=\".8\"/><circle class=\"d\" cx=\"18\" cy=\"20\" r=\".8\"/>", // Havaalanı yer hizmetleri, ramp ve apron
+  "insan-gezegen": "<circle class=\"d\" cx=\"12.500\" cy=\"7.500\" r=\"4.500\"/><path class=\"k\" stroke-width=\"1.600\" d=\"M7.500 7.500h10M12.500 2.500c-3 2.800-3 7.200 0 10c3-2.800 3-7.200 0-10\"/><path class=\"d\" d=\"M7 15.500c2-1.300 3.500-1 5.500 0H15c1.300 0 1.300 1.500 0 1.500l4.500-2.500c1.300-.6 2.200.8 1 1.800l-4.500 3.700c-.7.6-1.500 1-2.500 1H7z\"/><path d=\"M3.500 15v5.500\"/>", // İnsan Toplum Gezegen
 };
 // Kod: ad, düzey (Ö ön lisans, L lisans, Y yüksek lisans, D doktora), simge.
 const OKUL_DERSLERI = {
@@ -432,13 +458,13 @@ const OKUL_DERSLERI = {
   "ACC 407": ["Vergilendirmede İleri Konular","L","vergi"],
   "ACC 410": ["Performans Ölçme Semineri","L","merdiven"],
   "ACC 420": ["Kurumsal Risk Yönetimi","L","zar"],
-  "ACC 430": ["Kurumsal Yönetim Semineri","L","insan-kaynaklari"],
+  "ACC 430": ["Kurumsal Yönetim Semineri","L","dumen"],
   "ACC 435": ["Uygulamalı Muhasebe ve Denetim Becerilerini Geliştirme","L","hesap-defteri"],
   "ACC 440": ["Muhasebe ve Denetim Semineri","L","hesap-defteri"],
   "ACC 444": ["Finansal Düzenleme ve Denetim","L","kalkan-onay"],
   "ACC 450": ["İleri Yönetim Muhasebesi","L","hesap-defteri"],
   "ACC 460": ["Özellikli Sektörler için Muhasebe","L","hesap-defteri"],
-  "ACC 482": ["Muhasebe Etik Projesi","L","hesap-defteri"],
+  "ACC 482": ["Muhasebe Etik Projesi","L","etik"],
   "ACCST 405": ["Staj (4 hafta)","L","staj"],
   "ADL 101": ["Anayasa Hukuku","Ö","anayasa"],
   "ADL 102": ["Medeni Usul Hukuku Bilgisi","Ö","tokmak"],
@@ -477,7 +503,7 @@ const OKUL_DERSLERI = {
   "AE 305": ["Otomatik Kontrol","L","surgu"],
   "AE 306": ["Yüksek Hız Aerodinamiği","L","kanat"],
   "AE 307": ["Havacılık ve Uzay Malzemeleri","L","malzeme"],
-  "AE 308": ["Kablosuz Haberleşmeye Giriş","L","anten"],
+  "AE 308": ["Kablosuz Haberleşmeye Giriş","L","wifi"],
   "AE 310": ["Isı Geçişinin Temelleri","L","termometre"],
   "AE 311": ["Yörünge Mekaniği","L","gezegen"],
   "AE 312": ["İtki Sistemleri","L","roket"],
@@ -487,22 +513,22 @@ const OKUL_DERSLERI = {
   "AE 352": ["Uzay Plazması","L","gezegen"],
   "AE 401": ["Roket Tahrik","L","roket"],
   "AE 404": ["Uzay Aracı İletişimi","L","uydu"],
-  "AE 405": ["Hava Aracı Tasarımı","L","drone"],
+  "AE 405": ["Hava Aracı Tasarımı","L","ucak"],
   "AE 409": ["Itki Sistemleri","L","roket"],
-  "AE 411": ["Hava Aracı Tasarımı","L","drone"],
+  "AE 411": ["Hava Aracı Tasarımı","L","ucak"],
   "AE 412": ["Uçuş Kararlılığı ve Kontrol","L","kanat"],
   "AE 414": ["Uzay Aracı Tasarımı","L","roket"],
   "AE 416": ["Insansız Hava Aracı","L","drone"],
   "AE 418": ["Mühendislik Optimizasyonu","L","cukur-egri"],
   "AE 419": ["Hesaplamalı Akışkanlar Dinamiğine Giriş","L","sonlu-eleman"],
-  "AE 420": ["Nano Cihazların Uzay Mühendisliğinde Uygulamaları","L","roket"],
+  "AE 420": ["Nano Cihazların Uzay Mühendisliğinde Uygulamaları","L","molekul"],
   "AE 421": ["Rüzgar Enerjisi Mühendisliği","L","ruzgar"],
   "AE 422": ["Isıl Radyasyon","L","termometre"],
   "AE 423": ["Antenlere Giriş","L","anten"],
   "AE 424": ["Astrofizik ve Yörünge Mekaniğinde Özel Konular","L","gezegen"],
   "AE 426": ["Havacılık Yapıları","L","ucak"],
   "AE 428": ["Hipersonik Sistemler","L","roket"],
-  "AE 430": ["Gelişmiş Hafif Yapı","L","tugla"],
+  "AE 430": ["Gelişmiş Hafif Yapı","L","kiris"],
   "AE 441": ["Uzay Mühendisliğinde Özel Görelilik Uygulamalari","L","gezegen"],
   "AE 442": ["Uzay Mühendisliğinde Genel Görelilik Uygulamaları","L","gezegen"],
   "AE 451": ["Astrofizik Sistemleri","L","gezegen"],
@@ -545,7 +571,7 @@ const OKUL_DERSLERI = {
   "ARCH 301": ["Mimari Tasarım III","L","kat-plani"],
   "ARCH 302": ["Mimari Tasarım IV","L","kat-plani"],
   "ARCH 303": ["Bina Yapım Projesi","L","iskele"],
-  "ARCH 304": ["Yapı Tasarımı","L","bina"],
+  "ARCH 304": ["Yapı Tasarımı","L","iskele"],
   "ARCH 305": ["Mimarlık için Çevresel Kontrol Sistemleri","L","klima"],
   "ARCH 306": ["Yapım İşletmesi","L","vinc"],
   "ARCH 308": ["Kentsel Mimarlık","L","sokak-lambasi"],
@@ -554,15 +580,15 @@ const OKUL_DERSLERI = {
   "ARCH 321": ["Mimari Aydınlatma Tasarımı","L","lambader"],
   "ARCH 322": ["İşlemsel Tasarıma Giriş","L","orumcek-agi"],
   "ARCH 324": ["Türkiye'de Modern Mimarlık Kültürü","L","modern-villa"],
-  "ARCH 325": ["Mimarlıkta Doğal Taş","L","malzeme"],
+  "ARCH 325": ["Mimarlıkta Doğal Taş","L","tugla"],
   "ARCH 326": ["Mimari Geometri","L","geometri"],
   "ARCH 328": ["Doğa ile Tasarım: Mimari Tasarımda Biyomimikri","L","orumcek-agi"],
   "ARCH 330": ["Yapı Strüktürlerinde Örnek Çalışmalar","L","kiris"],
   "ARCH 332": ["Mimarlık ve Ütopyacı İmgelem","L","modern-villa"],
-  "ARCH 334": ["Bakmak, Düşünmek ve Çizmek","L","palet"],
+  "ARCH 334": ["Bakmak, Düşünmek ve Çizmek","L","pergel"],
   "ARCH 336": ["Mimari Yarışmalar","L","kat-plani"],
   "ARCH 338": ["Mimari Tasarımda Gelecek Öngörüleri","L","modern-villa"],
-  "ARCH 340": ["Mimari Temsiliyetin Kuramsal Temelleri","L","kemer"],
+  "ARCH 340": ["Mimari Temsiliyetin Kuramsal Temelleri","L","t-cetveli"],
   "ARCH 342": ["Bina Yapım Projesi II","L","iskele"],
   "ARCH 350": ["Görsellik ve Mimarlık","L","t-cetveli"],
   "ARCH 360": ["Yapı Örtü Sistemleri","L","cati"],
@@ -584,7 +610,7 @@ const OKUL_DERSLERI = {
   "ARCH 451": ["Mimarlıkta Uygulamalı Atölye Çalışması I","L","iskele"],
   "ARCH 460": ["Kentsel Koruma Politikaları","L","mala"],
   "ARCH 470": ["Mimaride Restorasyon ve Konservasyon","L","mala"],
-  "ARCH 472": ["Mimarlıkta İleri Araştırma ve Akademik Yazı","L","t-cetveli"],
+  "ARCH 472": ["Mimarlıkta İleri Araştırma ve Akademik Yazı","L","arastirma"],
   "ARCH 480": ["Kentsel Tasarım İlkeleri","L","sokak-lambasi"],
   "ARCH 495": ["Mimari Pratiğinde Etik ve Sosyal Sorumluluk","L","etik"],
   "ARCH 498": ["Bitirme Projesi","L","bitirme"],
@@ -601,7 +627,7 @@ const OKUL_DERSLERI = {
   "ARCH 555": ["Mekân Kuramları","Y","oda-kosesi"],
   "ARCH 562": ["Bütünleyici Mekânsal Analiz","Y","katli-harita"],
   "ARCH 564": ["İzmir ve Kentleşme","Y","sehir"],
-  "ARCH 565": ["Hesaplama ve Yapma","Y","sayisal"],
+  "ARCH 565": ["Hesaplama ve Yapma","Y","orumcek-agi"],
   "ARCH 566": ["Mimarlıkta Doğal Algoritmalar","Y","orumcek-agi"],
   "ARCHST 102": ["Staj (2 hafta)","L","staj"],
   "ARCHST 204": ["Staj (4 hafta)","L","staj"],
@@ -643,7 +669,7 @@ const OKUL_DERSLERI = {
   "BA 377": ["Pazarlama Araştırması","L","anket"],
   "BA 380": ["Uluslararası İşletmecilik","L","dis-ticaret"],
   "BA 400": ["Proje Yönetimi","L","pano-plan"],
-  "BA 402": ["İşletme Politikası","L","canta"],
+  "BA 402": ["İşletme Politikası","L","satranc"],
   "BA 406": ["Uluslararası Pazarlama","L","megafon"],
   "BA 409": ["Yönetimsel ve Örgütsel Gelişim","L","merdiven"],
   "BA 410": ["Toplam Kalite Yönetimi","L","kalite"],
@@ -662,7 +688,7 @@ const OKUL_DERSLERI = {
   "BA 507": ["Teknoloji ve İşlemler Yönetimi","Y","fabrika"],
   "BA 508": ["Stratejik Yönetim","Y","satranc"],
   "BA 509": ["İnsan Kaynakları Yönetimi","Y","kisi-ekle"],
-  "BA 513": ["Yönetim Ekonomisi","Y","canta"],
+  "BA 513": ["Yönetim Ekonomisi","Y","arz-talep"],
   "BA 515": ["Pazarlama","Y","megafon"],
   "BA 522": ["Sosyal Ağ Analizi","Y","ag"],
   "BA 533": ["Uluslararası İşletmecilik","Y","dis-ticaret"],
@@ -696,8 +722,8 @@ const OKUL_DERSLERI = {
   "BA 660": ["Muhasebe Teorisi","D","hesap-defteri"],
   "BA 661": ["Muhasebede Güncel Araştırmalar I","D","hesap-defteri"],
   "BA 662": ["Muhasebede Güncel Araştırmalar II","D","hesap-defteri"],
-  "BA 671": ["Pazarlamada Güncel Araştırmalar I: Tüketici Kültürü ve Davranışı","D","megafon"],
-  "BA 672": ["Pazarlamada Güncel Araştırmalar II: Pazarlama Stratejisi ve Modelleri","D","megafon"],
+  "BA 671": ["Pazarlamada Güncel Araştırmalar I: Tüketici Kültürü ve Davranışı","D","alisveris-torbasi"],
+  "BA 672": ["Pazarlamada Güncel Araştırmalar II: Pazarlama Stratejisi ve Modelleri","D","satranc"],
   "BA 697": ["Yeterlilik Sınavı","D","tez"],
   "BA 698": ["Tez Önerisi","D","tez"],
   "BA 699": ["Doktora Tezi","D","tez"],
@@ -722,7 +748,7 @@ const OKUL_DERSLERI = {
   "BEN 520": ["Fonksiyonel Oligonükleotidler","Y","dna"],
   "BEN 521": ["Polimerlerde Yapı, Özellik ve Üretim İlişkisi","Y","malzeme"],
   "BEN 522": ["İleri Tıbbi Görüntüleme Analizi","Y","mr-cihazi"],
-  "BEN 523": ["Nanomalzemelerin Sentezi ve Karakterizasyonu","Y","kristal"],
+  "BEN 523": ["Nanomalzemelerin Sentezi ve Karakterizasyonu","Y","molekul"],
   "BEN 524": ["Aşılar ve İmmün Tedaviler","Y","siringa"],
   "BEN 525": ["Sürdürülebilirlik ve Yaşam Döngüsü Analizi","Y","geri-donusum"],
   "BES 101": ["Anatomi I","L","kemik"],
@@ -744,7 +770,7 @@ const OKUL_DERSLERI = {
   "BES 206": ["Beslenme Durumunu Saptama Yöntemleri","L","mezura"],
   "BES 207": ["Toplum Sağlığı ve Beslenme","L","halk-sagligi"],
   "BES 208": ["Beslenme Biyokimyası ve Laboratuvarı II","L","elma"],
-  "BES 209": ["Beslenme İlintili Hastalıkların Patofizyolojisi","L","diyet"],
+  "BES 209": ["Beslenme İlintili Hastalıkların Patofizyolojisi","L","hastalik"],
   "BES 270": ["Fonksiyonel Besinler","L","kavanoz"],
   "BES 301": ["Toplu Beslenme Sistemleri I","L","tabldot"],
   "BES 302": ["Toplu Beslenme Sistemleri II","L","tabldot"],
@@ -780,17 +806,17 @@ const OKUL_DERSLERI = {
   "BME 201": ["Biyomedikal Mühendisliğine Giriş","L","cihaz"],
   "BME 210": ["Tıbbi Cihaz ve Ürün Temelleri","L","cihaz"],
   "BME 219": ["Biyomedikal Elektronik Devreler I","L","devre"],
-  "BME 301": ["Biyomalzeme","L","hucre"],
+  "BME 301": ["Biyomalzeme","L","implant"],
   "BME 302": ["Biyomedikal Mühendisliğinde Güncel Konular","L","cihaz"],
   "BME 303": ["Elektromanyetik Teori","L","miknatis"],
   "BME 304": ["Biyomekanik","L","kemik"],
   "BME 305": ["Biyomedikal Elektronik","L","transistor"],
   "BME 306": ["Biyomedikal Enstrümentasyon","L","cihaz"],
-  "BME 307": ["Biyosensörler","L","cihaz"],
+  "BME 307": ["Biyosensörler","L","seker-olcer"],
   "BME 308": ["Tıbbi Bilişim","L","dosya"],
   "BME 310": ["Biyoenformatiğe Giriş","L","dna"],
   "BME 311": ["Hesaplamalı Biyoinformatik","L","dna"],
-  "BME 312": ["Biyomalzeme Tasarımı","L","hucre"],
+  "BME 312": ["Biyomalzeme Tasarımı","L","implant"],
   "BME 315": ["Moleküler Biyofizik","L","dna"],
   "BME 317": ["Biyomedikal Kütle Taşınımı ve Kimyasal Reaksiyonlar","L","vana"],
   "BME 318": ["Klinik Mühendisliği","L","cihaz"],
@@ -812,9 +838,9 @@ const OKUL_DERSLERI = {
   "BME 414": ["Nanoteknolojide Karakterizasyon Yöntemleri","L","kristal"],
   "BME 420": ["PCR-tabanlı Moleküler Tanı","L","pipet"],
   "BME 425": ["Biyoistatistik","L","histogram"],
-  "BME 427": ["Biyomedikal Sinyallerin Uyarlanır İşlenmesi","L","sinyal"],
+  "BME 427": ["Biyomedikal Sinyallerin Uyarlanır İşlenmesi","L","filtre-egrisi"],
   "BME 429": ["MATLAB ile Biyomedikal Sinyal İşleme","L","sinyal"],
-  "BME 431": ["Biyomedikal Uygulamalarda Mikro Elektro Mekanik Sistemler","L","cihaz"],
+  "BME 431": ["Biyomedikal Uygulamalarda Mikro Elektro Mekanik Sistemler","L","transistor"],
   "BME 436": ["Tıbbi Cihaz Politikaları ve Yönetmelikleri","L","cihaz"],
   "BMEST 400": ["Mühendislik Stajı (4 Hafta)","L","staj"],
   "BNK 101": ["Bankacılığa ve Sigortacılığa Giriş","Ö","banka"],
@@ -840,13 +866,13 @@ const OKUL_DERSLERI = {
   "BNK 218": ["Risk Yönetimi ve Nakliye Sigortaları","Ö","zar"],
   "BNK 291": ["Veri Analizi","Ö","sacilim"],
   "BNK 293": ["Finansal Risk Yönetimi","Ö","zar"],
-  "BNK 294": ["Finansal Piyasalar ve Kurumlar","Ö","boga"],
+  "BNK 294": ["Finansal Piyasalar ve Kurumlar","Ö","banka"],
   "BNK 295": ["Müşteri İlişkileri ve Satış","Ö","musteri"],
   "BNK 296": ["Kariyer Geliştirme","Ö","pusula"],
   "BNK 297": ["Finansal Okuryazarlık","Ö","mum-grafik"],
   "BUS 210": ["İşletme ve Sosyal Bilimler için Veri Okuryazarlığı","L","sacilim"],
   "BUS 220": ["İşletme ve Ekonomi için Veri Analitiği","L","sacilim"],
-  "BUS 495": ["Uygulamalı İdari Bilimler Becerilerini Geliştirme","L","evrak-dolabi"],
+  "BUS 495": ["Uygulamalı İdari Bilimler Becerilerini Geliştirme","L","canta"],
   "CBM 101": ["Tıbbın Klinik Temelleri I","L","yatak"],
   "CBM 102": ["Tıbbın Klinik Temelleri II","L","yatak"],
   "CBM 201": ["Tıbbın Klinik Temelleri III","L","yatak"],
@@ -856,7 +882,7 @@ const OKUL_DERSLERI = {
   "CCS 400": ["Staj Temeller","L","staj"],
   "CCS 401": ["Genel Cerrahi ve Anesteziyoloji","L","cerrah-maskesi"],
   "CCS 402": ["Kardiyopulmoner Tıp ve Enfeksiyon Hastalıkları","L","akciger"],
-  "CCS 403": ["İç Hastalıkları","L","yatak"],
+  "CCS 403": ["İç Hastalıkları","L","hastalik"],
   "CCS 404": ["Genitoüriner Tıp","L","stetoskop"],
   "CCS 501": ["Çocuk Sağlığı ve Hastalıkları","L","bebek"],
   "CCS 502": ["Duyu Sistemi Hastalıkları","L","goz"],
@@ -890,8 +916,8 @@ const OKUL_DERSLERI = {
   "CDM 306": ["İleri Senaryo Yazımı","L","yazi-makinesi"],
   "CDM 307": ["Stop Motion Animasyon","L","ziplayan-top"],
   "CDM 310": ["Korku Sineması","L","film-makarasi"],
-  "CDM 311": ["Film Semineri III: Deneysel Sinema ve Video Sanatı","L","film-makarasi"],
-  "CDM 312": ["Film Semineri IV: Çağdaş Medya Sanatları","L","film-makarasi"],
+  "CDM 311": ["Film Semineri III: Deneysel Sinema ve Video Sanatı","L","uc-boyut-gozlugu"],
+  "CDM 312": ["Film Semineri IV: Çağdaş Medya Sanatları","L","uc-boyut-gozlugu"],
   "CDM 315": ["Görüntü Yönetmenliği","L","kamera"],
   "CDM 325": ["Yönetmenlik","L","yonetmen-koltugu"],
   "CDM 330": ["Psikanaliz ve Sinema","L","film-makarasi"],
@@ -956,7 +982,7 @@ const OKUL_DERSLERI = {
   "CE 345": ["Makine Öğrenmesine Giriş","L","sinir-agi"],
   "CE 346": ["Bilgisayar Mimarisi ve Organizasyon","L","islemci"],
   "CE 350": ["Linux Araçları ve Kabuk Programlama","L","terminal"],
-  "CE 360": ["Kablosuz İletişim","L","anten"],
+  "CE 360": ["Kablosuz İletişim","L","wifi"],
   "CE 370": ["Dağıtık Veri Tabanı Sistemleri","L","veritabani"],
   "CE 380": ["Hesaplamalı Geometri","L","geometri"],
   "CE 390": ["Algoritma Analizi","L","agac-yapisi"],
@@ -988,8 +1014,8 @@ const OKUL_DERSLERI = {
   "CE 601": ["İleri Algoritmalar","YD","agac-yapisi"],
   "CE 602": ["İleri Bilgisayar Mimarisi","YD","islemci"],
   "CE 603": ["İleri Dağıtık Veri Tabanı Sistemleri","YD","veritabani"],
-  "CE 604": ["İleri Bilgisayar Grafiği","YD","bezier"],
-  "CE 605": ["Kablosuz Sensör Ağları","YD","ag"],
+  "CE 604": ["İleri Bilgisayar Grafiği","YD","resim"],
+  "CE 605": ["Kablosuz Sensör Ağları","YD","wifi"],
   "CE 606": ["Video Kodlama ve Kod Çözme","YD","video"],
   "CE 607": ["Bilgi Güvenliği","YD","kilit"],
   "CE 608": ["Eşzamanlı Sistemlerin Formal Spesifikasyonu ve Doğrulanması","YD","bocek"],
@@ -1017,7 +1043,7 @@ const OKUL_DERSLERI = {
   "CG 203": ["Anne Çocuk Sağlığı ve İlkyardım","Ö","bebek"],
   "CG 204": ["Çocuk Ruh Sağlığı","Ö","kafa-kalp"],
   "CG 205": ["Çocuk ve Drama","Ö","halka-oyuncak"],
-  "CG 206": ["Çocukta Sanat ve Yaratıcılık","Ö","halka-oyuncak"],
+  "CG 206": ["Çocukta Sanat ve Yaratıcılık","Ö","palet"],
   "CG 207": ["Okul Öncesi Dönemde Matematik Öğretimi","Ö","halka-oyuncak"],
   "CG 208": ["Çocuk ve Animasyon","Ö","ziplayan-top"],
   "CG 209": ["Çocuk Sağlığı ve Hastalıkları","Ö","bebek"],
@@ -1027,7 +1053,7 @@ const OKUL_DERSLERI = {
   "CG 213": ["Çocuk ve Müzik","Ö","muzik"],
   "CG 214": ["Çocuk ve Çevre","Ö","yaprak"],
   "CG 215": ["Çocuk ve Spor","Ö","kupa"],
-  "CG 216": ["Davranış Yönetimi","Ö","insan-kaynaklari"],
+  "CG 216": ["Davranış Yönetimi","Ö","zihin"],
   "CG 217": ["Çocuk Edebiyatı ve Medya","Ö","okuma"],
   "CG 218": ["Psikolojik Danışmanlık ve Rehberlik","Ö","iki-koltuk"],
   "CG 219": ["Mesleki İngilizce I","Ö","konusma"],
@@ -1038,7 +1064,7 @@ const OKUL_DERSLERI = {
   "CGST 104": ["Staj (4 hafta)","Ö","staj"],
   "CGST 204": ["Staj (4 hafta)","Ö","staj"],
   "CHEM 100": ["Genel Kimya","L","erlen"],
-  "CHN 101": ["Çince I","Ö","dil"],
+  "CHN 101": ["Çince I","Ö","dil-cince"],
   "CIVE 102": ["Mühendislik Kavramları ve Çözümleri","L","kitap"],
   "CIVE 104": ["İnşaat Mühendisliğine Giriş","L","vinc"],
   "CIVE 201": ["Mühendislik Mekaniği I: Statik","L","yuklu-kiris"],
@@ -1054,20 +1080,20 @@ const OKUL_DERSLERI = {
   "CIVE 219": ["Mühendislik Mekaniği I: Statik","L","yuklu-kiris"],
   "CIVE 301": ["Yapısal Analiz I","L","kiris"],
   "CIVE 302": ["Betonarme I","L","beton-mikseri"],
-  "CIVE 303": ["Zemin Mekaniği I","L","dag"],
-  "CIVE 304": ["Çelik Yapı Tasarımı","L","kiris"],
+  "CIVE 303": ["Zemin Mekaniği I","L","zemin-kesiti"],
+  "CIVE 304": ["Çelik Yapı Tasarımı","L","i-profil"],
   "CIVE 305": ["Hidromekanik","L","baraj"],
   "CIVE 307": ["Yapı Malzemeleri","L","malzeme"],
   "CIVE 309": ["Yapı Statiği","L","kiris"],
   "CIVE 310": ["Yapısal Analiz II","L","kiris"],
   "CIVE 311": ["Betonarme","L","beton-mikseri"],
   "CIVE 312": ["Betonarme Yapıların Tasarımı","L","beton-mikseri"],
-  "CIVE 314": ["Zemin Mekaniği","L","dag"],
+  "CIVE 314": ["Zemin Mekaniği","L","zemin-kesiti"],
   "CIVE 316": ["İnşaat Mühendisleri için Sayısal Yöntemler","L","sayisal"],
-  "CIVE 324": ["Çelik Yapı Tasarımı","L","kiris"],
+  "CIVE 324": ["Çelik Yapı Tasarımı","L","i-profil"],
   "CIVE 410": ["Betonarme II","L","beton-mikseri"],
-  "CIVE 412": ["İleri Çelik Tasarımı","L","kiris"],
-  "CIVE 414": ["Temel İnşaatı","L","dag"],
+  "CIVE 412": ["İleri Çelik Tasarımı","L","i-profil"],
+  "CIVE 414": ["Temel İnşaatı","L","zemin-kesiti"],
   "CIVE 416": ["Sonlu Elemanlar Yöntemi ile Modelleme","L","sonlu-eleman"],
   "CIVE 418": ["Yapı Sağlığı İzlemesi","L","kiris"],
   "CIVE 420": ["İleri Yapı Statiği","L","kiris"],
@@ -1075,7 +1101,7 @@ const OKUL_DERSLERI = {
   "CIVE 424": ["Hidroloji ve Su Kaynakları","L","baraj"],
   "CIVE 425": ["Yapı Mühendisliğinde Bilgisayar Uygulamaları","L","kiris"],
   "CIVE 426": ["Yapı Dinamiğine Giriş","L","yay"],
-  "CIVE 427": ["Tarihi Yapıların Tahribatsız Teknolojilerle İncelenmesi","L","mala"],
+  "CIVE 427": ["Tarihi Yapıların Tahribatsız Teknolojilerle İncelenmesi","L","sutun"],
   "CIVE 428": ["Deprem Mühendisliği","L","deprem"],
   "CIVE 430": ["Akarsularda Katı Madde Taşınımı","L","damla"],
   "CIVE 431": ["Öngerilmeli Beton","L","beton-mikseri"],
@@ -1090,10 +1116,10 @@ const OKUL_DERSLERI = {
   "CIVE 446": ["Depreme Dayanıklı Yapı Tasarımı İlkeleri","L","deprem"],
   "CIVE 450": ["Kıyı ve Liman Mühendisliği","L","gemi"],
   "CIVE 451": ["İnşaat Mühendisleri için Sayısal Yöntemler","L","sayisal"],
-  "CIVE 460": ["Zemin İyileştirme Teknikleri","L","dag"],
+  "CIVE 460": ["Zemin İyileştirme Teknikleri","L","zemin-kesiti"],
   "CIVE 470": ["Kıyı Bölgesi Yönetimi","L","yaprak"],
   "CIVE 480": ["Yapı İşletmesi","L","vinc"],
-  "CIVE 490": ["İleri Zemin Mekaniği","L","dag"],
+  "CIVE 490": ["İleri Zemin Mekaniği","L","zemin-kesiti"],
   "CIVEST 300": ["Mühendislik Stajı I (4 hafta)","L","staj"],
   "CIVEST 400": ["Mühendislik Stajı II (4 hafta)","L","staj"],
   "CLM 101": ["Hijyen ve Sanitasyon","L","sabun-pompa"],
@@ -1126,8 +1152,8 @@ const OKUL_DERSLERI = {
   "CLM 227": ["Yemek Kültürü Gazeteciliği","L","gazete"],
   "CLM 228": ["Mutfak Tarihinde Eğilimler","L","asci-sapkasi"],
   "CLM 232": ["Gastronomide Yeni Eğilimler","L","asci-sapkasi"],
-  "CLM 301": ["Profesyonel Beceri Laboratuvarı I","L","ingiliz-anahtari"],
-  "CLM 302": ["Profesyonel Beceri Laboratuvarı II","L","ingiliz-anahtari"],
+  "CLM 301": ["Profesyonel Beceri Laboratuvarı I","L","tencere"],
+  "CLM 302": ["Profesyonel Beceri Laboratuvarı II","L","tencere"],
   "CLM 304": ["Soğuk Mutfak","L","buzdolabi"],
   "CLM 305": ["Türk Mutfağı","L","cezve"],
   "CLM 306": ["Avrupa Mutfakları","L","pizza"],
@@ -1153,16 +1179,16 @@ const OKUL_DERSLERI = {
   "CLM 346": ["Afet Yönetiminde Beslenme ve Mutfak Operasyonları","L","elma"],
   "CLM 355": ["Gıda ve İçeceklerin Pazarlanması","L","megafon"],
   "CLM 400": ["Şarap Bilimi","L","kadeh"],
-  "CLM 401": ["Profesyonel Beceri Laboratuvarı III","L","ingiliz-anahtari"],
+  "CLM 401": ["Profesyonel Beceri Laboratuvarı III","L","tencere"],
   "CLM 402": ["Maliyet Analizi ve Kontrolü","L","pasta-grafik"],
   "CLM 403": ["Asya Mutfakları","L","cubuk-kase"],
-  "CLM 404": ["Profesyonel Beceri Laboratuvarı IV","L","ingiliz-anahtari"],
+  "CLM 404": ["Profesyonel Beceri Laboratuvarı IV","L","tencere"],
   "CLM 405": ["Restoran Yönetimi","L","servis"],
   "CLM 406": ["Ege Mutfağı","L","zeytin"],
   "CLM 408": ["İçecek Kültürü","L","kadeh"],
   "CLM 410": ["Ekmek Yapımı","L","ekmek"],
   "CLM 412": ["Ziyafet Organizasyonu ve Yönetimi","L","servis"],
-  "CLM 413": ["Profesyonel Beceri Laboratuvarı - III","L","ingiliz-anahtari"],
+  "CLM 413": ["Profesyonel Beceri Laboratuvarı - III","L","tencere"],
   "CLM 414": ["Zeytin, Zeytin Yağı ve Mutfak Kültürü","L","zeytin"],
   "CLM 415": ["Bölgesel İtalyan Mutfağı","L","pizza"],
   "CLM 420": ["İleri Pastacılık - 1","L","pasta"],
@@ -1205,8 +1231,8 @@ const OKUL_DERSLERI = {
   "CLMST 304": ["Staj (8 Hafta)","L","staj"],
   "CLMST 404": ["Staj (12 Hafta)","L","staj"],
   "COMM 101": ["İletişime Giriş","L","halkla-iliskiler"],
-  "COMM 102": ["İletişim Kuramları","L","optik-gozluk"],
-  "COMM 402": ["Meslek Yaşamı","L","kurek"],
+  "COMM 102": ["İletişim Kuramları","L","halkla-iliskiler"],
+  "COMM 402": ["Meslek Yaşamı","L","kravat"],
   "CPSY 510": ["Psikoterapi Kuramları","Y","terapi"],
   "CPSY 511": ["İleri Psikopatoloji","Y","bulut-simsek"],
   "CPSY 512": ["Süpervizyon I","Y","iki-koltuk"],
@@ -1274,38 +1300,38 @@ const OKUL_DERSLERI = {
   "ECON 208": ["Kamu Maliyesi","L","vergi"],
   "ECON 211": ["Mikroekonomi Teorisi I","L","arz-talep"],
   "ECON 212": ["Mikroekonomi Teorisi II","L","arz-talep"],
-  "ECON 213": ["Matematiksel İktisat I","L","arz-talep"],
-  "ECON 214": ["Matematiksel İktisat II","L","arz-talep"],
-  "ECON 215": ["Matematiksel İktisat I","L","arz-talep"],
-  "ECON 216": ["Matematiksel İktisat II","L","arz-talep"],
+  "ECON 213": ["Matematiksel İktisat I","L","cukur-egri"],
+  "ECON 214": ["Matematiksel İktisat II","L","cukur-egri"],
+  "ECON 215": ["Matematiksel İktisat I","L","cukur-egri"],
+  "ECON 216": ["Matematiksel İktisat II","L","cukur-egri"],
   "ECON 280": ["İşletme ve Ekonomi için İstatistik","L","histogram"],
   "ECON 300": ["İleri Makroekonomik Teori","L","buyume"],
   "ECON 301": ["Ekonometri","L","sacilim"],
   "ECON 303": ["Para ve Banka","L","banka"],
   "ECON 304": ["Para Teorisi ve Politikası","L","bozuk-para"],
-  "ECON 305": ["Uluslararası Ekonomi I","L","buyume"],
-  "ECON 306": ["Uluslararası Ekonomi II","L","buyume"],
+  "ECON 305": ["Uluslararası Ekonomi I","L","doviz"],
+  "ECON 306": ["Uluslararası Ekonomi II","L","doviz"],
   "ECON 311": ["Uluslararası Ekonomik Kuruluşlar","L","defne"],
-  "ECON 314": ["İktisadi Düşünceler Tarihi","L","arz-talep"],
+  "ECON 314": ["İktisadi Düşünceler Tarihi","L","dusunur"],
   "ECON 315": ["Bölgesel İktisat","L","buyume"],
   "ECON 317": ["Avrupa Birliği Ekonomisi","L","yildizlar"],
   "ECON 318": ["Makroekonominin Konuları","L","buyume"],
   "ECON 322": ["Teknoloji İktisadı","L","akilli-telefon"],
   "ECON 324": ["Uygulamalı Ekonometri","L","sacilim"],
   "ECON 330": ["Çevre Ekonomisi","L","yaprak"],
-  "ECON 401": ["Türkiye Ekonomisi","L","buyume"],
+  "ECON 401": ["Türkiye Ekonomisi","L","ay-yildiz"],
   "ECON 405": ["Ekonomik Büyüme","L","agac"],
   "ECON 407": ["Uygulamalı İktisadi Analiz","L","arz-talep"],
   "ECON 408": ["İleri Büyüme Teorileri","L","agac"],
-  "ECON 409": ["Politik Ekonomi","L","arz-talep"],
+  "ECON 409": ["Politik Ekonomi","L","terazi-para"],
   "ECON 411": ["Kamu Ekonomisi","L","vergi"],
   "ECON 412": ["Endüstriyel Organizasyon","L","satranc"],
   "ECON 413": ["Hesaplamalı İktisat","L","sayisal"],
   "ECON 414": ["Finans Ekonomisi","L","mum-grafik"],
-  "ECON 415": ["Yönetim Ekonomisi","L","canta"],
+  "ECON 415": ["Yönetim Ekonomisi","L","arz-talep"],
   "ECON 416": ["Zaman Serisi Analizi","L","zaman-serisi"],
   "ECON 418": ["Oyun Teorisi","L","satranc"],
-  "ECON 424": ["Türkiye Ekonomisinde Güncel Sorunlar","L","buyume"],
+  "ECON 424": ["Türkiye Ekonomisinde Güncel Sorunlar","L","ay-yildiz"],
   "ECON 426": ["Kalkınma Ekonomisi","L","agac"],
   "ECON 428": ["Çalışma Ekonomisi","L","is-hukuku"],
   "ECON 430": ["Sosyal ve Ekonomik Ağlar","L","ag"],
@@ -1320,8 +1346,8 @@ const OKUL_DERSLERI = {
   "ECON 515": ["Finans ve Ekonomide Sayısal Uygulamalar","Y","sayisal"],
   "ECON 516": ["Risk Ekonomisi ve Kurumsal Risk Yönetimi","Y","zar"],
   "ECON 517": ["Finansal Ekonometri","YD","sacilim"],
-  "ECON 520": ["Uluslararası Makroekonomi","Y","buyume"],
-  "ECON 522": ["Türkiye Ekonomisi","Y","buyume"],
+  "ECON 520": ["Uluslararası Makroekonomi","Y","doviz"],
+  "ECON 522": ["Türkiye Ekonomisi","Y","ay-yildiz"],
   "ECON 527": ["Finans Ekonomisi","Y","mum-grafik"],
   "ECON 530": ["Enerji Ekonomisi ve Finansmanı","Y","varil"],
   "ECON 531": ["Karar Ekonomisi","Y","yol-ayrimi"],
@@ -1346,12 +1372,12 @@ const OKUL_DERSLERI = {
   "ECON 632": ["Endüstriyel Organizasyon II","D","satranc"],
   "ECON 641": ["Ekonometrik Teori I","D","sacilim"],
   "ECON 642": ["Ekonometrik Teori II","D","sacilim"],
-  "ECON 651": ["Uluslararası Ekonomi I","D","buyume"],
-  "ECON 652": ["Uluslararası Ekonomi II","D","buyume"],
+  "ECON 651": ["Uluslararası Ekonomi I","D","doviz"],
+  "ECON 652": ["Uluslararası Ekonomi II","D","doviz"],
   "ECON 661": ["Teorik Çalısma I","D","arastirma"],
   "ECON 662": ["Bağımsız Çalısma II","D","arastirma"],
-  "ECON 671": ["Politik Ekonomi I","D","arz-talep"],
-  "ECON 672": ["Politik Ekonomi II","D","arz-talep"],
+  "ECON 671": ["Politik Ekonomi I","D","terazi-para"],
+  "ECON 672": ["Politik Ekonomi II","D","terazi-para"],
   "ECON 681": ["Para Teorisi I","D","bozuk-para"],
   "ECON 682": ["Para Teorisi II","D","bozuk-para"],
   "ECON 695": ["Seminer","D","seminer"],
@@ -1360,8 +1386,8 @@ const OKUL_DERSLERI = {
   "ECON 699": ["Doktora Tezi","D","tez"],
   "ECONST 405": ["Staj","L","staj"],
   "EEE 102": ["Elektrik Elektronik Mühendisliğine Giriş","L","pil"],
-  "EEE 201": ["Elektrik Devreleri I","L","devre"],
-  "EEE 202": ["Elektrik Devreleri II","L","devre"],
+  "EEE 201": ["Elektrik Devreleri I","L","pil"],
+  "EEE 202": ["Elektrik Devreleri II","L","pil"],
   "EEE 205": ["Elektrik Devre Temelleri","L","pil"],
   "EEE 206": ["Elektroniğe Giriş","L","diyot"],
   "EEE 207": ["Elektrik Devre Analizi I","L","pil"],
@@ -1387,11 +1413,11 @@ const OKUL_DERSLERI = {
   "EEE 346": ["Kontrol Sistemlerinin Temelleri","L","surgu"],
   "EEE 406": ["Biyomedikal Mühendisliğin Temelleri","L","cihaz"],
   "EEE 411": ["Kontrol Sistemleri","L","surgu"],
-  "EEE 413": ["Sayısal İşaret İşleme","L","sinyal"],
+  "EEE 413": ["Sayısal İşaret İşleme","L","filtre-egrisi"],
   "EEE 416": ["Radar, Sonar ve Sismik İşaret İşleme","L","radar"],
   "EEE 420": ["HDL (Donanım Tasarım Dili) ile FPGA (Yerinde Programlanabilen Kapı Dizisi) Tasarımı","L","mantik-kapisi"],
   "EEE 421": ["Elektromanyetik Dalgalar","L","miknatis"],
-  "EEE 422": ["Mikrodalga Mühendisliği","L","anten"],
+  "EEE 422": ["Mikrodalga Mühendisliği","L","radar"],
   "EEE 424": ["Antenler","L","anten"],
   "EEE 425": ["Fotovoltaik Güç Sistemleri","L","ruzgar"],
   "EEE 426": ["Uzaktan Algılama","L","uydu"],
@@ -1421,7 +1447,7 @@ const OKUL_DERSLERI = {
   "EEE 516": ["Otonom Robotik ve Mobil Algılama","YD","robot"],
   "EEE 517": ["Derin Öğrenme Yöntemleri ve Uygulamaları","YD","sinir-agi"],
   "EEE 519": ["Devreler ve Sistemlerde Seçilmiş Konular","YD","devre"],
-  "EEE 521": ["Mikrodalga Mühendisliği","YD","anten"],
+  "EEE 521": ["Mikrodalga Mühendisliği","YD","radar"],
   "EEE 522": ["RF ID Sistemleri","YD","radar"],
   "EEE 523": ["Anten Mühendisliği","YD","anten"],
   "EEE 525": ["Elektromanyetikte Hesapsal Yöntemler","YD","miknatis"],
@@ -1434,9 +1460,9 @@ const OKUL_DERSLERI = {
   "EEE 536": ["Haberleşme Elektroniği","YD","anten"],
   "EEE 541": ["Haberleşme Kuramı","YD","anten"],
   "EEE 542": ["Sezim ve Kestirim Kuramı","YD","radar"],
-  "EEE 543": ["Kablosuz Haberleşmenin Temelleri","YD","anten"],
+  "EEE 543": ["Kablosuz Haberleşmenin Temelleri","YD","wifi"],
   "EEE 544": ["Uydu Haberleşme","YD","uydu"],
-  "EEE 549": ["Kablosuz Haberleşmede Seçilmiş Konular","YD","anten"],
+  "EEE 549": ["Kablosuz Haberleşmede Seçilmiş Konular","YD","wifi"],
   "EEE 551": ["Doğrusal Sistem Kuramı","YD","surgu"],
   "EEE 561": ["Mikroişlemci Sistemleri","YD","islemci"],
   "EEE 562": ["Gerçek Zamanda İşaret İşleme","YD","sinyal"],
@@ -1493,7 +1519,7 @@ const OKUL_DERSLERI = {
   "ELT 501": ["İkinci Dil Edinim Kuramları","Y","yapboz"],
   "ELT 502": ["Dil Öğretiminde Program ve Materyal Geliştirme","Y","mezun-kep"],
   "ELT 504": ["Eğitimde Dijital Yetkinlik","Y","tablet-kalem"],
-  "ELT 521": ["Dil Öğretiminde Ölçme-Değerlendirme","Y","mezun-kep"],
+  "ELT 521": ["Dil Öğretiminde Ölçme-Değerlendirme","Y","psikometri"],
   "ELT 522": ["Dilbilim ve Dil Eğitimi","Y","yapboz"],
   "ELT 523": ["İngiliz Dili Öğretiminde Yaklaşım ve Yöntemler","Y","yazi-tahtasi"],
   "ELT 524": ["İki Dillilik","Y","iki-sutun"],
@@ -1502,7 +1528,7 @@ const OKUL_DERSLERI = {
   "ELT 527": ["Dil Öğretiminde Sınıfiçi Uygulamalar","Y","yazi-tahtasi"],
   "ELT 528": ["Yansıtmacı Dil Öğretimi","Y","yazi-tahtasi"],
   "ELT 529": ["Öğretim Liderliği ve Okul Yönetimi","Y","mezun-kep"],
-  "ELT 530": ["Dil Öğretiminde Proje Hazırlama ve Ar-Ge Çalışmaları","Y","mezun-kep"],
+  "ELT 530": ["Dil Öğretiminde Proje Hazırlama ve Ar-Ge Çalışmaları","Y","pano-plan"],
   "ENG 101": ["İngilizcede Akademik Beceriler I","ÖL","balon-kep"],
   "ENG 102": ["İngilizcede Akademik Beceriler II","ÖL","balon-kep"],
   "ENG 103": ["İngilizcede Akademik Beceriler III","Ö","balon-kep"],
@@ -1519,13 +1545,13 @@ const OKUL_DERSLERI = {
   "ENG 402": ["Hukuk İngilizcesi VIII","L","hukuk-ingilizcesi"],
   "ENG 410": ["Kariyer gelişimi için İngilizce","L","konusma"],
   "ETI 100": ["Edebiyatta Temel Kavramlar","L","divit"],
-  "ETI 101": ["Karşılaştırmalı Dil ve Kültür Çalışmaları","L","dil"],
+  "ETI 101": ["Karşılaştırmalı Dil ve Kültür Çalışmaları","L","asma-kopru"],
   "ETI 102": ["Çeviriye Giriş I","L","ceviri"],
   "ETI 104": ["Sosyal Bilimler Metinleri Çevirisi","L","metin-cevirisi"],
   "ETI 105": ["Dilbilime Giriş","L","yapboz"],
   "ETI 108": ["Eleştirel Okuma","L","okuma"],
   "ETI 112": ["Çeviriye Giriş II","L","ceviri"],
-  "ETI 114": ["Karşılaştırmalı Dil ve Kültür Çalışmaları","L","dil"],
+  "ETI 114": ["Karşılaştırmalı Dil ve Kültür Çalışmaları","L","asma-kopru"],
   "ETI 116": ["Çevirmenler İçin Türkçe","L","iki-sutun"],
   "ETI 117": ["Sözlü İletişim Becerileri","L","kursu-konusmaci"],
   "ETI 120": ["Dil ve Toplum","L","dil"],
@@ -1566,7 +1592,7 @@ const OKUL_DERSLERI = {
   "ETI 322": ["Eşzamanlı Çeviri","L","ceviri-kabini"],
   "ETI 323": ["Avrupa Birliği Metinleri ve Anlaşmaları Çevirisi","L","metin-cevirisi"],
   "ETI 324": ["İşletme ve Lojistik Metinleri Çevirisi","L","metin-cevirisi"],
-  "ETI 325": ["Güncel Konular","L","kitap"],
+  "ETI 325": ["Güncel Konular","L","seminer"],
   "ETI 337": ["Ardıl Çeviri I","L","sozlu-ceviri"],
   "ETI 338": ["Ardıl Çeviri II","L","sozlu-ceviri"],
   "ETI 360": ["Edimbilim ve Çeviri","L","tomar"],
@@ -1634,7 +1660,7 @@ const OKUL_DERSLERI = {
   "FA 416": ["Yazı ile Tasarım Anlatıları","L","kalem"],
   "FA 417": ["İleri Kalıp Yapımı Teknikleri","L","makas"],
   "FA 419": ["Çağdaş Moda Tasarımcıları","L","silindir-sapka"],
-  "FA 421": ["Filmlerde Giysiler","L","silindir-sapka"],
+  "FA 421": ["Filmlerde Giysiler","L","gomlek"],
   "FA 423": ["Moda Ürünleri ve Teknolojilerindeki Yenilikler","L","elbise"],
   "FA 425": ["Kozmetiklerin Kültürel Tarihi","L","testi"],
   "FA 427": ["Paris, Moda ve Empresyonist Resim","L","cerceve"],
@@ -1655,7 +1681,7 @@ const OKUL_DERSLERI = {
   "FD 313": ["Bilgisayar Destekli Kalıp Hazırlama","L","makas"],
   "FD 401": ["Moda Tasarım Stüdyosu: Koleksiyon IV","L","manken"],
   "FD 404": ["Moda Tasarımı için Portfolyo Tasarımı","L","portfolyo"],
-  "FD 411": ["İleri Çizim Stüdyosu","L","palet"],
+  "FD 411": ["İleri Çizim Stüdyosu","L","kroki"],
   "FD 413": ["Yenilikçi Moda Tasarım Çalışmaları","L","elbise"],
   "FD 415": ["Moda Tasarım Yarışması Projesi","L","elbise"],
   "FD 417": ["İleri Giysi Oluşturma","L","makas"],
@@ -1665,13 +1691,13 @@ const OKUL_DERSLERI = {
   "FE 202": ["Gıda Mikrobiyolojisi","L","petri"],
   "FE 211": ["Madde ve Enerji Denklikleri","L","erlen"],
   "FE 212": ["Akışkanlar Mekaniğine Giriş","L","damla"],
-  "FE 213": ["Gıda Mühendisliğinde Matematiksel Yöntemler","L","abakus"],
+  "FE 213": ["Gıda Mühendisliğinde Matematiksel Yöntemler","L","turev"],
   "FE 250": ["Analitik Kimya","L","buret"],
   "FE 251": ["Termodinamik","L","termometre"],
   "FE 260": ["Organik Kimya","L","erlen"],
   "FE 270": ["Gıda Kimyası","L","kavanoz"],
   "FE 301": ["Isı Transferi","L","termometre"],
-  "FE 302": ["Temel İşlemler","L","ingiliz-anahtari"],
+  "FE 302": ["Temel İşlemler","L","kavanoz"],
   "FE 304": ["Kütle Transferi","L","vana"],
   "FE 311": ["Gıda Teknolojisi I","L","bugday"],
   "FE 312": ["Gıda Teknolojisi II","L","bugday"],
@@ -1680,7 +1706,7 @@ const OKUL_DERSLERI = {
   "FE 360": ["Enstrümental Analiz","L","buret"],
   "FE 402": ["Gıda Proses Tasarım","L","kavanoz"],
   "FE 410": ["Araştırma ve Geliştirme Projeleri","L","arastirma"],
-  "FE 414": ["Gıda Mühendisliği Ekonomisi","L","kavanoz"],
+  "FE 414": ["Gıda Mühendisliği Ekonomisi","L","arz-talep"],
   "FE 430": ["Gıdalarda Raf Ömrü","L","buzdolabi"],
   "FE 431": ["Gıda Ambalaj Sistemleri","L","koli"],
   "FE 440": ["Ambalaj Malzemelerinde Geri Dönüşüm","L","geri-donusum"],
@@ -1703,8 +1729,8 @@ const OKUL_DERSLERI = {
   "FFD 122": ["Sanat ve Tasarım Tarihi 2","L","cerceve"],
   "FFD 142": ["Maket Yapımı","L","maket-bicagi"],
   "FFD 201": ["Bilgisayar Destekli Mimari Grafikler","L","cizim-ekrani"],
-  "FFD 202": ["İleri Tasarım Sunum Teknikleri","L","pergel"],
-  "FFD 300": ["Tasarım Yarışması Projesi","L","tipografi"],
+  "FFD 202": ["İleri Tasarım Sunum Teknikleri","L","portfolyo"],
+  "FFD 300": ["Tasarım Yarışması Projesi","L","uc-sekil"],
   "FFD 301": ["Mobilya Tasarımı","L","sandalye"],
   "FFD 304": ["Tasarım Endüstrisinde Markalaşma","L","marka"],
   "FFD 305": ["Sürdürülebilir Gelecekler içim Tasarım ve Girişimcilik","L","yaprak"],
@@ -1730,21 +1756,21 @@ const OKUL_DERSLERI = {
   "FFD 555": ["Düşsel ve Geleceğe Yönelik Tasarım Çalışmaları","Y","ampul"],
   "FFD 557": ["Ekolojik ve Biyo-İklimsel Tasarım","Y","yaprak"],
   "FFD 563": ["Sanat, Tasarım ve Kent","Y","sokak-lambasi"],
-  "FFD 566": ["Trend Kataloğu Projesi","Y","pano-plan"],
+  "FFD 566": ["Trend Kataloğu Projesi","Y","aski"],
   "FFD 568": ["Çağdaş Modada Geriye Bakış","Y","silindir-sapka"],
   "FFD 569": ["Tasarımda İleri Malzemeler","Y","malzeme"],
-  "FFD 571": ["Yazınsal Mekanlar","Y","okuma"],
+  "FFD 571": ["Yazınsal Mekanlar","Y","divit"],
   "FFD 572": ["Yaratıcılık ve Tasarım Yönetimi","Y","ampul"],
   "FFD 601": ["Tasarım, Sanat, Kültür, Tarih","D","cerceve"],
-  "FFD 602": ["Tasarımda Tümleşik Yaklaşımlar","D","tipografi"],
+  "FFD 602": ["Tasarımda Tümleşik Yaklaşımlar","D","uc-sekil"],
   "FFD 651": ["Sanat ve Tasarım Anlatıları","D","cerceve"],
   "FFD 652": ["Akıllı Tasarım Uygulamalarında Son Gelişmeler","D","ampul"],
   "FFD 653": ["Tarihsel Avangart: Mimarlık ve Sanat","D","modern-villa"],
-  "FFD 654": ["Betimleme Beden ve Politika","D","toplum"],
-  "FFD 655": ["Kitlesel Kişiselleştirme ve Inovatif (Yenilikçi) Ürün Geliştirme","D","ampul"],
-  "FFD 656": ["Çevre-Davranış Çalışmaları","D","yaprak"],
-  "FFD 657": ["Sanat, İllüzyon, Düşgücü ve Yaratıcılık","D","ampul"],
-  "FFD 658": ["Teknoloji ve Tasarım","D","tipografi"],
+  "FFD 654": ["Betimleme Beden ve Politika","D","cerceve"],
+  "FFD 655": ["Kitlesel Kişiselleştirme ve Inovatif (Yenilikçi) Ürün Geliştirme","D","su-isiticisi"],
+  "FFD 656": ["Çevre-Davranış Çalışmaları","D","oda-kosesi"],
+  "FFD 657": ["Sanat, İllüzyon, Düşgücü ve Yaratıcılık","D","imkansiz-kup"],
+  "FFD 658": ["Teknoloji ve Tasarım","D","ampul"],
   "FFD 659": ["Lif Sanatı ve Yaratıcı Uygulamalar","D","iplik"],
   "FFD 660": ["Batı Düşünce Tarihi","D","dusunur"],
   "FFD 661": ["Sanat, Bilim ve Tasarım","D","palet"],
@@ -1774,7 +1800,7 @@ const OKUL_DERSLERI = {
   "FIN 699": ["Doktora Tezi","D","tez"],
   "FM 506": ["Finansta Stokastik Süreçler","YD","rastgele-yuruyus"],
   "FM 551": ["Finansta Bilimsel Hesaplama ve Simulasyon","Y","sayisal"],
-  "FR 103": ["Fransızca I","Ö","dil"],
+  "FR 103": ["Fransızca I","Ö","dil-fransizca"],
   "FTR 101": ["Fizyoterapinin Temelleri I","L","egzersiz"],
   "FTR 102": ["Fizyoterapinin Temelleri II","L","egzersiz"],
   "FTR 103": ["Anatomi I","L","kemik"],
@@ -1794,7 +1820,7 @@ const OKUL_DERSLERI = {
   "FTR 208": ["Manuel Terapi II","L","masaj"],
   "FTR 209": ["Egzersiz Fizyolojisi","L","kosu"],
   "FTR 210": ["Fonksiyonel Nöranatomi","L","noron"],
-  "FTR 211": ["Fizyopatoloji","L","termometre"],
+  "FTR 211": ["Fizyopatoloji","L","hastalik"],
   "FTR 213": ["Fizyoterapistler için Klinik Bilimler ve Farmakoloji","L","hap"],
   "FTR 220": ["Sağlıklı Yaşam ve Fiziksel Aktivite","L","kosu"],
   "FTR 221": ["İş ve Uğraşı Terapisi","L","halka-oyuncak"],
@@ -1812,8 +1838,8 @@ const OKUL_DERSLERI = {
   "FTR 321": ["Romatolojik Rehabilitasyon","L","kemik"],
   "FTR 322": ["Geriatrik Fizyoterapi ve Rehabilitasyon","L","baston"],
   "FTR 323": ["Fizyoterapide Görüntüleme Teknikleri","L","mr-cihazi"],
-  "FTR 324": ["Onkolojik Rehabilitasyon","L","egzersiz"],
-  "FTR 325": ["Yoğun Bakımda Fizyoterapi ve Rehabilitasyon","L","egzersiz"],
+  "FTR 324": ["Onkolojik Rehabilitasyon","L","kurdele"],
+  "FTR 325": ["Yoğun Bakımda Fizyoterapi ve Rehabilitasyon","L","defibrilator"],
   "FTR 326": ["Sporda Fizyoterapi ve Rehabilitasyon","L","kupa"],
   "FTR 401": ["Klinik Eğitim I","L","staj"],
   "FTR 402": ["Klinik Eğitim II","L","staj"],
@@ -1848,8 +1874,8 @@ const OKUL_DERSLERI = {
   "GBE 201": ["Mikrobiyal Biyoteknoloji","L","petri"],
   "GBE 202": ["Biyomühendisliğin Temelleri","L","hucre"],
   "GBE 204": ["İnsan Anatomisi ve Fizyolojisi","L","kemik"],
-  "GBE 205": ["Mühendislikte Kütle ve Enerji Denklikleri","L","alev"],
-  "GBE 206": ["Genetik","L","dna"],
+  "GBE 205": ["Mühendislikte Kütle ve Enerji Denklikleri","L","erlen"],
+  "GBE 206": ["Genetik","L","kromozom"],
   "GBE 208": ["Genel ve Moleküler Biyoloji 2","L","dna"],
   "GBE 210": ["Biyomühendislik Termodinamiği ve Kinetiği","L","termometre"],
   "GBE 212": ["Genel ve Moleküler Biyoloji II","L","dna"],
@@ -1900,13 +1926,13 @@ const OKUL_DERSLERI = {
   "GD 350": ["İleri Tipografi","L","tipografi"],
   "GD 403": ["Reklam Tasarımı ve Sanat Yönetmenliği","L","reklam"],
   "GD 404": ["Portfolyo Tasarımı ve Profesyonel Pratik","L","portfolyo"],
-  "GD 410": ["İletişim Ajansında Profesyonel Uygulamalar","L","megafon"],
+  "GD 410": ["İletişim Ajansında Profesyonel Uygulamalar","L","reklam"],
   "GEAR 203": ["Müzik Tarihinde Başyapıtlar","L","muzik"],
   "GEAR 206": ["Müzikte Dönemler Besteciler","L","muzik"],
-  "GER 101": ["Almanca I","Ö","dil"],
-  "GER 111": ["Turizm ve Otel Yönetimi Almanca Dersi I","Ö","palmiye"],
-  "GER 112": ["Turizm ve Otel Yönetimi Almanca Dersi II","Ö","palmiye"],
-  "GER 210": ["Turizm ve Otel Yönetimi Almanca Dersi","Ö","palmiye"],
+  "GER 101": ["Almanca I","Ö","dil-almanca"],
+  "GER 111": ["Turizm ve Otel Yönetimi Almanca Dersi I","Ö","dil-almanca"],
+  "GER 112": ["Turizm ve Otel Yönetimi Almanca Dersi II","Ö","dil-almanca"],
+  "GER 210": ["Turizm ve Otel Yönetimi Almanca Dersi","Ö","dil-almanca"],
   "GS 591": ["Sosyal Bilimlerde Araştırma Tasarımı ve Yöntemleri","Y","arastirma"],
   "GS 593": ["Mühendislikte Araştırma Tasarımı ve Yöntemleri","Y","arastirma"],
   "GS 595": ["Seminer","Y","seminer"],
@@ -1925,10 +1951,10 @@ const OKUL_DERSLERI = {
   "HBY 230": ["İş Hukuku","Ö","is-hukuku"],
   "HBY 240": ["Hukuk Felsefesi ve Sosyolojisi","Ö","terazi"],
   "HEM 103": ["Sağlığın Temelleri I","L","kalp"],
-  "HEM 105": ["Mesleki Temeller I","L","ingiliz-anahtari"],
+  "HEM 105": ["Mesleki Temeller I","L","hemsire"],
   "HEM 106": ["Hemşirelik Esasları","L","hemsire"],
   "HEM 108": ["Hemşirelik Esasları Uygulaması","L","hemsire"],
-  "HEM 110": ["Mesleki Temeller II","L","ingiliz-anahtari"],
+  "HEM 110": ["Mesleki Temeller II","L","hemsire"],
   "HEM 111": ["Sağlığın Yapısal Temelleri I","L","kemik"],
   "HEM 112": ["Sağlığın Temelleri II","L","kalp"],
   "HEM 113": ["Sağlığın İşlevsel Temelleri I","L","kalp"],
@@ -1937,11 +1963,11 @@ const OKUL_DERSLERI = {
   "HEM 207": ["Sağlığın Temelleri III","L","kalp"],
   "HEM 208": ["Sağlığın Temelleri IV","L","kalp"],
   "HEM 209": ["Sağlığın Değerlendirilmesi","L","kalp"],
-  "HEM 211": ["İç Hastalıkları Hemşireliği","L","termometre"],
+  "HEM 211": ["İç Hastalıkları Hemşireliği","L","hastalik"],
   "HEM 212": ["Kadın Sağlığı Hemşireliği","L","bebek"],
   "HEM 213": ["Cerrahi Hemşireliği","L","nester"],
   "HEM 214": ["Çocuk Sağlığı Hemşireliği","L","bebek"],
-  "HEM 215": ["İç Hastalıkları ve Cerrahi Hemşireliği Uygulaması","L","termometre"],
+  "HEM 215": ["İç Hastalıkları ve Cerrahi Hemşireliği Uygulaması","L","hastalik"],
   "HEM 216": ["Kadın ve Çocuk Sağlığı Hemşireliği Uygulaması","L","bebek"],
   "HEM 220": ["Ameliyathane ve Yoğun Bakım Hemşireliği","L","cerrah-maskesi"],
   "HEM 313": ["Geriatri ve Evde Bakım Hemşireliği","L","baston"],
@@ -1953,18 +1979,18 @@ const OKUL_DERSLERI = {
   "HEM 333": ["Mesleki Uygulama","L","staj"],
   "HEM 334": ["Ruh Sağlığı ve Hastalıkları Hemşireliği","L","kafa-kalp"],
   "HEM 336": ["Halk Sağlığı Hemşireliği","L","halk-sagligi"],
-  "HEM 340": ["Büyüme ve Gelişme","L","agac"],
+  "HEM 340": ["Büyüme ve Gelişme","L","filiz"],
   "HEM 341": ["Stoma ve Yara Bakım Hemşireliği","L","yara-bandi"],
   "HEM 345": ["EKG","L","kalp"],
   "HEM 346": ["Hemşirelikte Profesyonellik","L","hemsire"],
-  "HEM 347": ["Kronik Hastalıklar Hemşireliği","L","termometre"],
+  "HEM 347": ["Kronik Hastalıklar Hemşireliği","L","hastalik"],
   "HEM 350": ["İnfertilite ve Aile Planlaması","L","bebek"],
-  "HEM 400": ["Onkoloji Hemşireliği","L","hemsire"],
+  "HEM 400": ["Onkoloji Hemşireliği","L","kurdele"],
   "HEM 410": ["Kültürlerarası Hemşirelik","L","hemsire"],
   "HEM 420": ["Konsültasyon Liyezon Psikiyatrisi Hemşireliği","L","kafa-kalp"],
   "HEM 426": ["Transplantasyon Hemşireliği","L","cerrah-maskesi"],
   "HEM 501": ["Hemşirelikte Araştırma","Y","hemsire"],
-  "HEM 503": ["Fizyopatoloji","Y","termometre"],
+  "HEM 503": ["Fizyopatoloji","Y","hastalik"],
   "HEM 553": ["Cerrahi Hastalıkları Hemşireliği","Y","nester"],
   "HEM 562": ["Cerrahi Hastalıkları Hemşireliği Uygulama","Y","nester"],
   "HEM 565": ["Konsültasyon-Liyezon Psikiyatri Hemşireliği","Y","kafa-kalp"],
@@ -1978,8 +2004,8 @@ const OKUL_DERSLERI = {
   "HIM 140": ["Etik Karar Verme","L","etik"],
   "HINT 411": ["Cerrahi Birimler Hemşireliği-I","L","nester"],
   "HINT 412": ["Cerrahi Birimler Hemşireliği-II","L","nester"],
-  "HINT 413": ["Dahili Birimler Hemşireliği- I","L","termometre"],
-  "HINT 414": ["Dahili Birimler Hemşireliği- II","L","termometre"],
+  "HINT 413": ["Dahili Birimler Hemşireliği- I","L","hastalik"],
+  "HINT 414": ["Dahili Birimler Hemşireliği- II","L","hastalik"],
   "HIST 100": ["Atatürk İlkeleri ve İnkılap Tarihi","L","anit"],
   "HIST 101": ["Atatürk İlkeleri ve İnkılap Tarihi I","Ö","anit"],
   "HIST 102": ["Atatürk İlkeleri ve İnkılap Tarihi II","Ö","anit"],
@@ -1987,12 +2013,12 @@ const OKUL_DERSLERI = {
   "HS 301": ["Engellilik ve Toplum","L","tekerlekli-sandalye"],
   "HS 302": ["Fiziksel Aktivite ve Sağlıklı Yaşam","L","kosu"],
   "HS 303": ["Sağlık Turizmi","L","bavul"],
-  "HSP 101": ["İnsan Toplum Gezegen I","L","yaprak"],
-  "HSP 102": ["İnsan Toplum Gezegen II","L","yaprak"],
-  "HSP 201": ["İnsan Toplum Gezegen III","L","yaprak"],
-  "HSP 202": ["İnsan Toplum Gezegen IV","L","yaprak"],
-  "HSP 301": ["İnsan Toplum Gezegen V","L","yaprak"],
-  "HSP 302": ["İnsan Toplum Gezegen VI","L","yaprak"],
+  "HSP 101": ["İnsan Toplum Gezegen I","L","insan-gezegen"],
+  "HSP 102": ["İnsan Toplum Gezegen II","L","insan-gezegen"],
+  "HSP 201": ["İnsan Toplum Gezegen III","L","insan-gezegen"],
+  "HSP 202": ["İnsan Toplum Gezegen IV","L","insan-gezegen"],
+  "HSP 301": ["İnsan Toplum Gezegen V","L","insan-gezegen"],
+  "HSP 302": ["İnsan Toplum Gezegen VI","L","insan-gezegen"],
   "HUK 101": ["Hukuka Giriş ve Hukuk Felsefesi","L","terazi"],
   "HUK 102": ["Roma Hukuku","L","tomar"],
   "HUK 103": ["Medeni Hukuka Giriş ve Kişiler Hukuku","L","anahtar"],
@@ -2011,7 +2037,7 @@ const OKUL_DERSLERI = {
   "HUK 125": ["Roma Hukuku","L","tomar"],
   "HUK 126": ["Türk Hukuk Tarihi","L","tomar"],
   "HUK 132": ["Aile Hukuku","L","yuva"],
-  "HUK 134": ["Sağlık Hukuku","Ö","terazi"],
+  "HUK 134": ["Sağlık Hukuku","Ö","stetoskop"],
   "HUK 200": ["Türk Hukuk Tarihi","L","tomar"],
   "HUK 201": ["Borçlar Hukuku Genel Hükümler I","L","sozlesme"],
   "HUK 202": ["Borçlar Hukuku Genel Hükümler II","L","sozlesme"],
@@ -2050,7 +2076,7 @@ const OKUL_DERSLERI = {
   "HUK 293": ["Türk Anayasa Tarihi","L","anayasa"],
   "HUK 294": ["Anayasa Yargısı","L","anayasa"],
   "HUK 295": ["Kriminoloji","L","hirsiz-maskesi"],
-  "HUK 296": ["Sinema ve Edebiyat Eserlerinde Yorumlanan Hukuk Kavramları","L","terazi"],
+  "HUK 296": ["Sinema ve Edebiyat Eserlerinde Yorumlanan Hukuk Kavramları","L","film-makarasi"],
   "HUK 297": ["Bankacılık Hukuku","L","banka"],
   "HUK 298": ["Vakıflar ve Dernekler Hukuku","L","miras-sandigi"],
   "HUK 299": ["Adli Tıp","L","parmak-izi"],
@@ -2116,7 +2142,7 @@ const OKUL_DERSLERI = {
   "HUK 450": ["Kamu İcra Hukuku","L","kirik-para"],
   "HUK 451": ["Mahkeme Uygulamaları I","L","cuppe"],
   "HUK 452": ["Mahkeme Uygulamaları II","L","cuppe"],
-  "HUK 453": ["Sağlık Hukuku","L","terazi"],
+  "HUK 453": ["Sağlık Hukuku","L","stetoskop"],
   "HUK 455": ["Sosyal Güvenlik Hukuku","L","semsiye"],
   "HUK 456": ["Spor Hukuku","L","kupa"],
   "HUK 457": ["Çevre Hukuku","L","yaprak"],
@@ -2129,14 +2155,14 @@ const OKUL_DERSLERI = {
   "HUK 464": ["Enerji Hukuku","L","varil"],
   "HUK 465": ["Yargı Etiği","L","etik"],
   "HUK 466": ["Toplu İş Hukuku","L","yumruk"],
-  "HUK 467": ["Sağlık Hukuku","L","terazi"],
+  "HUK 467": ["Sağlık Hukuku","L","stetoskop"],
   "HUK 469": ["Bilişim Hukuku","L","bilisim-hukuku"],
   "HUK 470": ["Çevre Hukuku","L","yaprak"],
   "HUK 471": ["Kriminoloji","L","hirsiz-maskesi"],
   "HUK 472": ["Uluslararası İnsancıl Hukuk","L","insan-haklari"],
   "HUK 474": ["Sosyal Haklar","L","insan-haklari"],
   "HUK 475": ["Fikri Mülkiyet Hukuku","L","fikir-hakki"],
-  "HUK 476": ["Medya Hukuku","L","terazi"],
+  "HUK 476": ["Medya Hukuku","L","gazete"],
   "HUK 477": ["Tüketici Hukuku","L","sepet"],
   "HUK 478": ["Cinsiyet ve Hukuk","L","cinsiyet"],
   "HUK 479": ["Bankacılık Hukuku","L","banka"],
@@ -2176,7 +2202,7 @@ const OKUL_DERSLERI = {
   "HUK 555": ["Güvenceli Esneklik Uygulamaları ve Hukuki Sonuçları","Y","is-hukuku"],
   "HUK 556": ["İş Sağlığı ve Güvenliği Konusunda İşverenin Hukuki Sorumlulukları","Y","baret"],
   "HUK 560": ["Avrupa Birliği Sigorta Hukuku","Y","semsiye"],
-  "HUK 561": ["Avrupa Birliğinde Serbest Dolaşım","Y","pasaport"],
+  "HUK 561": ["Avrupa Birliğinde Serbest Dolaşım","Y","yildizlar"],
   "HUK 562": ["Rekabet Hukuku","Y","satranc"],
   "HUK 563": ["Sosyal Sigorta Dalları","Y","semsiye"],
   "HUK 564": ["Avrupa İnsan Hakları Sözleşmesi Uygulamalarında Özel Hukuk Uyuşmazlıkları","Y","insan-haklari"],
@@ -2184,7 +2210,7 @@ const OKUL_DERSLERI = {
   "HUK 566": ["Vergi Hukukunun Sözleşmeler Hukukuna Etkisi","Y","vergi"],
   "HUK 567": ["Ticaret Hukukunun Vergisel Sorunları","Y","vergi"],
   "HUK 568": ["Toplu İş Hukukunun Güncel Sorunları","Y","yumruk"],
-  "HUK 570": ["İşletmelerde Denetimin Hukuki Yönleri","Y","terazi"],
+  "HUK 570": ["İşletmelerde Denetimin Hukuki Yönleri","Y","kalkan-onay"],
   "HUK 601": ["Uluslararası Aile Hukuku","D","yuva"],
   "HUK 602": ["Uluslararası Satım Hukuku","D","sozlesme"],
   "HUK 603": ["Şirketler Topluluğu Hukuku","D","hisse-senedi"],
@@ -2194,12 +2220,12 @@ const OKUL_DERSLERI = {
   "HUK 607": ["Hizmet İlişkisinde Temel Haklar","D","insan-haklari"],
   "HUK 608": ["İş Hukukunda Dezavantajlı Grupların Korunması","D","koruma-kalkani"],
   "HUK 609": ["İş Kazası ve Meslek Hastalıklarında Hukuksal Sorumluluk","D","baret"],
-  "HUK 610": ["TMK ve TBK'ya Göre Eş Rızasını Gerektiren Durumlar","D","anahtar"],
+  "HUK 610": ["TMK ve TBK'ya Göre Eş Rızasını Gerektiren Durumlar","D","yuva"],
   "HUK 611": ["Banka Teminat Sözleşmeleri","D","banka"],
   "HUK 612": ["Anonim ve Lİmited Şirketlerde Sermayenin Korunması","D","hisse-senedi"],
   "HUK 613": ["Anonim Şirketlerde Dış Kaynaklardan Sermaye Artırımı","D","hisse-senedi"],
   "HUK 614": ["Paris İklim Anlaşmasının Şirketler Hukukuna Etkileri","D","iklim"],
-  "HUK 691": ["Hukukta Araştırma Yöntemleri","D","terazi"],
+  "HUK 691": ["Hukukta Araştırma Yöntemleri","D","arastirma"],
   "HUK 695": ["Seminer","D","seminer"],
   "HUK 697": ["Yeterlilik Sınavı","D","tez"],
   "HUK 698": ["Tez Önerisi","D","tez"],
@@ -2211,23 +2237,23 @@ const OKUL_DERSLERI = {
   "HYHY 104": ["Yolcu Hizmetleri I","Ö","yol-tabelasi"],
   "HYHY 108": ["Havalimanı Donanımları ve Hizmetleri","Ö","kule"],
   "HYHY 114": ["Havacılıkta Güvenlik ve Emniyet","Ö","ucak"],
-  "HYHY 191": ["Yer Hizmetlerine Giriş","Ö","kule"],
-  "HYHY 192": ["Yer Hizmetleri Yönetimi","Ö","kule"],
+  "HYHY 191": ["Yer Hizmetlerine Giriş","Ö","yer-hizmetleri"],
+  "HYHY 192": ["Yer Hizmetleri Yönetimi","Ö","yer-hizmetleri"],
   "HYHY 193": ["Müşteri İlişkileri Yönetimi","Ö","musteri"],
   "HYHY 201": ["Havacılıkta Rezervasyon ve Bilet Satışı","Ö","bilet"],
   "HYHY 203": ["Havayolu Kargo ve Lojistik Yönetimi","Ö","ucak"],
   "HYHY 205": ["Seyrüsefer ve Hava Trafik Kuralları","Ö","kule"],
   "HYHY 207": ["Havacılıkta Stratejik Yönetim","Ö","satranc"],
   "HYHY 209": ["Müşteri İlişkileri Yönetimi","Ö","musteri"],
-  "HYHY 210": ["Harekat ve Performans","Ö","kosu"],
+  "HYHY 210": ["Harekat ve Performans","Ö","kanat"],
   "HYHY 212": ["Hava Hukuku","Ö","ucak"],
   "HYHY 220": ["İkram ve Servis Hizmetleri","Ö","servis"],
   "HYHY 221": ["Hava Trafik Kuralları ve Hizmetleri","Ö","kule"],
   "HYHY 291": ["Havacılıkta Rezervasyon ve Bilet Satışı","Ö","bilet"],
   "HYHY 292": ["Yolcu Hizmetleri II","Ö","yol-tabelasi"],
-  "HYHY 294": ["Emniyet Yönetim Sistemi","Ö","yangin-tupu"],
+  "HYHY 294": ["Emniyet Yönetim Sistemi","Ö","ucak"],
   "HYHY 295": ["Havalimanı Terminal İşletmeciliği","Ö","kule"],
-  "HYHY 296": ["Temel Ramp Hizmetleri ve Apron Emniyeti","Ö","kule"],
+  "HYHY 296": ["Temel Ramp Hizmetleri ve Apron Emniyeti","Ö","yer-hizmetleri"],
   "HYHY 298": ["Havayolu İşletmelerinde Operasyon Yönetimi ve Planlama","Ö","bilet"],
   "HYHY 299": ["Havacılıkta Sürdürülebilirlik ve Çevre","Ö","yaprak"],
   "IA 301": ["İçmimarlık Stüdyosu I","L","koltuk"],
@@ -2236,8 +2262,8 @@ const OKUL_DERSLERI = {
   "IA 494": ["Bitirme Tezi","L","bitirme"],
   "IA 498": ["Bitirme Projesi","L","bitirme"],
   "IAED 101": ["İç Mekanları Duyumsamak","L","oda-kosesi"],
-  "IAED 201": ["Tasarım Stüdyosu I","L","uc-sekil"],
-  "IAED 202": ["Tasarım Stüdyosu II","L","uc-sekil"],
+  "IAED 201": ["Tasarım Stüdyosu I","L","koltuk"],
+  "IAED 202": ["Tasarım Stüdyosu II","L","koltuk"],
   "IAED 203": ["Yapım ve Malzemeler I","L","tugla"],
   "IAED 204": ["Yapım ve Malzemeler II","L","tugla"],
   "IAED 205": ["İçmimarlık ve Çevre Tasarımında Göstergebilim","L","yapboz"],
@@ -2261,8 +2287,8 @@ const OKUL_DERSLERI = {
   "IAED 401": ["Restorasyon ve Koruma Çalışmalarına Giriş","L","mala"],
   "IAED 403": ["Ekolojik ve Biyo-iklimsel Tasarım","L","yaprak"],
   "IAED 404": ["Portfolio Tasarımı","L","portfolyo"],
-  "IAED 405": ["Sağlık Mimarisi ve Hijyenik Yapılı Çevrenin Tarihi","L","cati"],
-  "IAED 410": ["Çevre-Davranış Çalışmaları","L","yaprak"],
+  "IAED 405": ["Sağlık Mimarisi ve Hijyenik Yapılı Çevrenin Tarihi","L","sutun"],
+  "IAED 410": ["Çevre-Davranış Çalışmaları","L","oda-kosesi"],
   "IAED 420": ["Osmanlı Döneminden Modern Türkiyeye Güzel Sanatlar","L","cerceve"],
   "IAED 422": ["Türkiye'de Hareketli Görüntü Tarihine Giriş","L","projektor"],
   "IAED 424": ["Mekan ve Çocuk","L","filiz"],
@@ -2281,15 +2307,15 @@ const OKUL_DERSLERI = {
   "IAY 105": ["Resüsitasyon","Ö","defibrilator"],
   "IAY 106": ["Travma","Ö","yara-bandi"],
   "IAY 108": ["Farmakoloji ve Toksikoloji","Ö","hap"],
-  "IAY 117": ["Beden Eğitimi ve Vücut Geliştirme I","Ö","kupa"],
-  "IAY 118": ["Beden Eğitimi ve Vücut Geliştirme II","Ö","kupa"],
+  "IAY 117": ["Beden Eğitimi ve Vücut Geliştirme I","Ö","dambil"],
+  "IAY 118": ["Beden Eğitimi ve Vücut Geliştirme II","Ö","dambil"],
   "IAY 120": ["Acil Sağlık Operasyonları","Ö","sedye"],
   "IAY 201": ["Acil Hasta Bakımı III","Ö","sedye"],
   "IAY 202": ["Mesleki Uygulama II","Ö","staj"],
   "IAY 203": ["Mesleki Uygulama I","Ö","staj"],
   "IAY 204": ["İleri Yaşam Desteği uygulamaları II","Ö","defibrilator"],
-  "IAY 205": ["Beden Eğitimi ve Vücut Geliştirme III","Ö","kupa"],
-  "IAY 206": ["Beden Eğitimi ve Vücut Geliştirme IV","Ö","kupa"],
+  "IAY 205": ["Beden Eğitimi ve Vücut Geliştirme III","Ö","dambil"],
+  "IAY 206": ["Beden Eğitimi ve Vücut Geliştirme IV","Ö","dambil"],
   "IAY 207": ["Mesleki İngilizce","Ö","konusma"],
   "IAY 208": ["Paramediklerin Yasal Sorumlulukları","Ö","ambulans"],
   "IAY 210": ["Acil İlaç Uygulamaları","Ö","siringa"],
@@ -2321,8 +2347,8 @@ const OKUL_DERSLERI = {
   "IDST 204": ["Staj (4 hafta)","L","staj"],
   "IDST 304": ["Staj (4 hafta)","L","staj"],
   "IE 102": ["Endüstri Mühendisliğine Giriş","L","fabrika"],
-  "IE 213": ["Yöneylem Araştırması için Hesaplamalı Düşünme","L","optimizasyon"],
-  "IE 215": ["Mühendislik Ekonomisi","L","mum-grafik"],
+  "IE 213": ["Yöneylem Araştırması için Hesaplamalı Düşünme","L","akis-semasi"],
+  "IE 215": ["Mühendislik Ekonomisi","L","bozuk-para"],
   "IE 222": ["Üretim Sistemleri Analizi","L","konveyor"],
   "IE 251": ["Optimizasyon I","L","optimizasyon"],
   "IE 252": ["Optimizasyon II","L","optimizasyon"],
@@ -2342,7 +2368,7 @@ const OKUL_DERSLERI = {
   "IE 327": ["Üretim Yönetiminde Özel Konular","L","konveyor"],
   "IE 328": ["Üretim ve Hizmet Sistemleri Yönetimi","L","konveyor"],
   "IE 329": ["Yalın Üretim","L","konveyor"],
-  "IE 333": ["İmalat Otomasyonu","L","konveyor"],
+  "IE 333": ["İmalat Otomasyonu","L","robot"],
   "IE 334": ["İstatistiksel Kalite Kontrol","L","kalite"],
   "IE 335": ["Simülasyon(Benzetim)","L","kuyruk"],
   "IE 336": ["Endüstri Mühendisliği İçin İleri İstatistik","L","histogram"],
@@ -2355,13 +2381,13 @@ const OKUL_DERSLERI = {
   "IE 343": ["Veri Madenciliği","L","kazma"],
   "IE 344": ["Kalite Maliyetleri","L","kalite"],
   "IE 345": ["Teknolojide Yenilikçilik","L","ampul"],
-  "IE 346": ["Mühendislik Ekonomisi","L","mum-grafik"],
+  "IE 346": ["Mühendislik Ekonomisi","L","bozuk-para"],
   "IE 353": ["Optimizasyon III","L","optimizasyon"],
-  "IE 354": ["Kombinatoryel Optimizasyon","L","labirent"],
+  "IE 354": ["Kombinatoryel Optimizasyon","L","sezgisel"],
   "IE 355": ["Matematiksel Modelleme Sanatı","L","sayisal"],
   "IE 356": ["Mühendislikte Matematiksel Programlama Modelleri","L","uygun-bolge"],
   "IE 357": ["Optimizasyonda Özel Konular","L","optimizasyon"],
-  "IE 358": ["Optimizasyonda Sezgisel Yöntemler","L","labirent"],
+  "IE 358": ["Optimizasyonda Sezgisel Yöntemler","L","sezgisel"],
   "IE 359": ["Ağ Optimizasyonu","L","ag-akisi"],
   "IE 360": ["Ağ Bilimi ve Uygulamaları","L","ag"],
   "IE 361": ["Oyun Kuramı","L","satranc"],
@@ -2375,13 +2401,13 @@ const OKUL_DERSLERI = {
   "IE 501": ["Yöneylem Araştırması Matematiği","Y","uygun-bolge"],
   "IE 502": ["Olasılıksal Sistem Analizi","YD","rastgele-yuruyus"],
   "IE 508": ["Sistem Simülasyonu ve Modellemesi","Y","kuyruk"],
-  "IE 509": ["Sezgiseller","Y","labirent"],
-  "IE 510": ["Ayrık Optimizasyon","Y","labirent"],
+  "IE 509": ["Sezgiseller","Y","sezgisel"],
+  "IE 510": ["Ayrık Optimizasyon","Y","sezgisel"],
   "IE 512": ["İmalat Sistemleri Analizi","Y","konveyor"],
   "IE 513": ["Matematiksel Programlama ve Uygulamaları","Y","uygun-bolge"],
   "IE 515": ["Çok Amaçlı Optimizasyon","Y","optimizasyon"],
-  "IE 520": ["Kısıt Programlama","Y","labirent"],
-  "IE 530": ["Evrimsel Algoritmalar","YD","labirent"],
+  "IE 520": ["Kısıt Programlama","Y","sezgisel"],
+  "IE 530": ["Evrimsel Algoritmalar","YD","sezgisel"],
   "IE 531": ["İleri Üretim Sistemleri","Y","konveyor"],
   "IE 532": ["İleri Çizelgeleme Sistemleri","Y","saat"],
   "IE 534": ["Doğrusal Olmayan Programlama","YD","cukur-egri"],
@@ -2392,14 +2418,14 @@ const OKUL_DERSLERI = {
   "IE 590": ["Endüstri Mühendisliği ve Yöneylem Araştırmasında İleri Konular","Y","optimizasyon"],
   "IES 503": ["Yapay Zeka","YD","yapay-zeka"],
   "IES 508": ["Sistem Simülasyonu ve Modellemesi","D","kuyruk"],
-  "IES 509": ["Sezgiseller","YD","labirent"],
+  "IES 509": ["Sezgiseller","YD","sezgisel"],
   "IES 511": ["Otomatik Öğrenme","YD","sinir-agi"],
   "IES 513": ["Matematiksel Programlama ve Uygulamaları","YD","uygun-bolge"],
   "IES 524": ["Sayısal Görüntü İşleme","YD","resim"],
   "IES 534": ["Doğrusal Olmayan Programlama","D","cukur-egri"],
-  "IES 538": ["Doğadan Esinlenilmis En İyilestirme","D","labirent"],
+  "IES 538": ["Doğadan Esinlenilmis En İyilestirme","D","sezgisel"],
   "IES 550": ["Yapay Sinir Ağları","D","sinir-agi"],
-  "IES 560": ["Kablosuz İletişim","D","anten"],
+  "IES 560": ["Kablosuz İletişim","D","wifi"],
   "IES 570": ["Kriptoloji ve Bilgisayar Güvenliği","D","kilit"],
   "IEST 400": ["Mühendislik Stajı (4 hafta)","L","staj"],
   "IEU 100": ["Oryantasyon ve Kariyer Planlama","L","pusula"],
@@ -2445,7 +2471,7 @@ const OKUL_DERSLERI = {
   "ISG 502": ["İş Sağlığı ve Güvenliği Hukuku","Y","baret"],
   "ISG 503": ["İş Sağlığında Temel Kavramlar ve Etmenler","Y","baret"],
   "ISG 511": ["Risk Değerlendirme ve Yönetimi","Y","zar"],
-  "ISG 512": ["İş Sağlığı ve Güvenliği için İstatistiksel Yöntemler","Y","baret"],
+  "ISG 512": ["İş Sağlığı ve Güvenliği için İstatistiksel Yöntemler","Y","histogram"],
   "ISG 520": ["Laboratuvarlarda İş Güvenliği ve Hijyeni","Y","koruyucu-gozluk"],
   "ISG 521": ["Radyasyon İş ve Çevre Güvenliği","Y","kursun-onluk"],
   "ISG 522": ["Endüstriyel Kimyasalların Toksik Etkileri ve İlgili Kurallar","Y","kurukafa"],
@@ -2474,7 +2500,7 @@ const OKUL_DERSLERI = {
   "ISL 564": ["Tüketici Araştırmaları","Y","anket"],
   "ISL 565": ["Yenilikçilik ve Yaratıcılık","Y","ampul"],
   "ISL 567": ["Örgütlerde Yönetim ve Liderlik: Örgüt Tasarımı","Y","insan-kaynaklari"],
-  "ISL 577": ["Teknoloji Yönetimi ve Dijital Dönüşüm","Y","yazilim"],
+  "ISL 577": ["Teknoloji Yönetimi ve Dijital Dönüşüm","Y","akilli-telefon"],
   "ISL 584": ["Türkiye’deki İşletmelerin Yapısal Analizi","Y","canta"],
   "ISL 593": ["Finansal Tablo Analizi","Y","mali-rapor"],
   "ITF 112": ["Uluslararası Ticaret ve Finansa Giriş","L","dis-ticaret"],
@@ -2492,7 +2518,7 @@ const OKUL_DERSLERI = {
   "ITF 322": ["Uluslararası Finansal Yönetim","L","para-kesesi"],
   "ITF 352": ["Ticaret ve Finans Atölyesi","L","canta"],
   "ITF 401": ["Uygulamalı Piyasa Analizi","L","boga"],
-  "ITF 402": ["Avrupa Birliğinde Ticaret ve Finansman","L","dis-ticaret"],
+  "ITF 402": ["Avrupa Birliğinde Ticaret ve Finansman","L","yildizlar"],
   "ITF 403": ["Finansal Risk Yönetimi","L","zar"],
   "ITF 404": ["Yatırım Analizi ve Portföy Yönetimi","L","mum-grafik"],
   "ITF 407": ["Gelişmekte Olan Ülke Piyasaları","L","boga"],
@@ -2507,14 +2533,14 @@ const OKUL_DERSLERI = {
   "ITF 416": ["Sigortacılık Yönetimi","L","semsiye"],
   "ITF 417": ["İhracat Pazarlama ve Firmaların Karar Süreci","L","ithalat-ihracat"],
   "ITF 418": ["İhracat ve İthalat Yönetimi","L","ithalat-ihracat"],
-  "ITF 419": ["Uluslararası Çevre ve İşletme ile Etkileşimi (Ticaret Kültürü)","L","yaprak"],
+  "ITF 419": ["Uluslararası Çevre ve İşletme ile Etkileşimi (Ticaret Kültürü)","L","dis-ticaret"],
   "ITF 421": ["Uluslararası Ticaretin Düzenleyici Unsurları","L","bariyer"],
   "ITF 422": ["E-Ticarete Giriş","L","e-ticaret"],
   "ITF 424": ["Sürdürülebilir Finans","L","yaprak"],
   "ITF 428": ["Dış Ticarette Özellikli Konular","L","dis-ticaret"],
   "ITF 430": ["Finansal Makroekonomi","L","buyume"],
   "ITF 437": ["Uluslararası Ticaret ve Finansmanda Teknolojik Gelişmeler","L","fintek"],
-  "ITF 450": ["İleri Düzey Uygulamalı Piyasa Analizi","L","arz-talep"],
+  "ITF 450": ["İleri Düzey Uygulamalı Piyasa Analizi","L","boga"],
   "ITF 460": ["Yeni Finansal Ekosistem ve Fintech","L","fintek"],
   "ITF 498": ["Bitirme Projesi","L","bitirme"],
   "ITF 501": ["Uluslararası Finansal Piyasalar","Y","doviz"],
@@ -2522,15 +2548,15 @@ const OKUL_DERSLERI = {
   "ITF 507": ["Finansal Yönetim","Y","para-kesesi"],
   "ITF 510": ["Yatırım Analizi ve Portföy Yönetimi","Y","mum-grafik"],
   "ITF 602": ["Yatırım Analizi ve Portföy Yönetimi","D","mum-grafik"],
-  "ITF 603": ["Finansman Araştırmaları Semineri","D","para-kesesi"],
+  "ITF 603": ["Finansman Araştırmaları Semineri","D","seminer"],
   "ITF 605": ["Finans Ekonomisi","D","mum-grafik"],
   "ITF 693": ["Uygulamalı Bilimsel Araştırma","D","arastirma"],
   "ITFST 405": ["Staj","L","staj"],
-  "ITL 103": ["İtalyanca I","Ö","dil"],
+  "ITL 103": ["İtalyanca I","Ö","dil-italyanca"],
   "IUE 100": ["Oryantasyon ve Kariyer Planlama","ÖL","pusula"],
   "IUE 110": ["Akademik ve Sosyal Oryantasyon","Ö","pusula"],
   "IUE 310": ["Gönüllülük Çalışmaları","L","el"],
-  "JPN 101": ["Japonca I","Ö","dil"],
+  "JPN 101": ["Japonca I","Ö","dil-japonca"],
   "KHUK 510": ["Kamu Alacakları Hukuku","Y","vergi"],
   "KHUK 511": ["Uluslararası Hukukun Güncel Sorunları","Y","kure"],
   "KHUK 512": ["Karşılaştırmalı Anayasa Hukuku","Y","anayasa"],
@@ -2548,7 +2574,7 @@ const OKUL_DERSLERI = {
   "KHUK 526": ["Çevrimiçi Suç Araştırmaları","Y","olta"],
   "KHUK 527": ["Ceza ve Ceza Muhakemesi Boyutuyla Sosyal Medyada İşlenen Suçlar","Y","olta"],
   "KHUK 528": ["Türk Hukukunda Bilişim Suçları","Y","olta"],
-  "KHUK 529": ["Hukuku Edebiyatla Anlamak: Türk Romanında Meşrutiyet ve Cumhuriyet","Y","okuma"],
+  "KHUK 529": ["Hukuku Edebiyatla Anlamak: Türk Romanında Meşrutiyet ve Cumhuriyet","Y","divit"],
   "KHUK 530": ["İş Sağlığı Ve Güvenliği Hukuku","Y","baret"],
   "KHUK 531": ["Bireysel Başvuru Yolu","Y","insan-haklari"],
   "KHUK 532": ["Dijital Ekonominin Vergilendirilmesi","Y","vergi"],
@@ -2566,22 +2592,22 @@ const OKUL_DERSLERI = {
   "LAW 206": ["İnsan Hakları Hukuku","L","insan-haklari"],
   "LAW 231": ["Bilgi Teknolojileri Hukuku","L","bilisim-hukuku"],
   "LAW 233": ["Anglo- Sakson Hukuk Sistemi","L","terazi"],
-  "LAW 290": ["Ekonomi Hukuku","L","terazi"],
+  "LAW 290": ["Ekonomi Hukuku","L","terazi-para"],
   "LAW 291": ["Uluslararası İnsancıl Hukuk","L","insan-haklari"],
   "LAW 292": ["Enerji Hukuku","L","varil"],
   "LAW 293": ["Fikri Mülkiyet Hukuku","L","fikir-hakki"],
-  "LAW 294": ["Hukukun Ekonomik Analizi","L","terazi"],
+  "LAW 294": ["Hukukun Ekonomik Analizi","L","terazi-para"],
   "LAW 300": ["İşletme Hukuku","L","canta"],
   "LAW 308": ["Uluslararası Hukuk","L","kure"],
-  "LAW 309": ["Medya Hukuku","L","terazi"],
+  "LAW 309": ["Medya Hukuku","L","gazete"],
   "LAW 321": ["Farazi Dava","L","cuppe"],
   "LAW 322": ["Hukuk ve Toplum","L","terazi"],
   "LAW 323": ["Hukuki Yönleriyle FinTech, Dijital Kıymetler & Metaverse","L","fintek"],
-  "LAW 325": ["Sağlık Hukuku","L","terazi"],
+  "LAW 325": ["Sağlık Hukuku","L","stetoskop"],
   "LAW 335": ["Enerji Hukuku","L","varil"],
   "LAW 340": ["Sermaye Piyasası Düzenlemeleri","L","mum-grafik"],
   "LAW 350": ["Bankalar ve Diğer Finansal Kuruluşlara İlişkin Düzenlemeler","L","banka"],
-  "LAW 364": ["Sağlık Hukuku","L","terazi"],
+  "LAW 364": ["Sağlık Hukuku","L","stetoskop"],
   "LAW 365": ["Uluslararası Ticari Tahkimin Genel Esasları","L","hakem-dudugu"],
   "LAW 391": ["Somut Olmayan Kültürel Mirasın Korunması Sözleşmesi","L","testi"],
   "LAW 392": ["Uluslararası Deniz Hukuku","L","gemi"],
@@ -2600,7 +2626,7 @@ const OKUL_DERSLERI = {
   "LAW 472": ["Uluslararası İnsancıl Hukuk","L","insan-haklari"],
   "LAW 491": ["Hukuksal Açıdan İş Sağlığı İş Kazası ve Meslek Hastalıkları","L","baret"],
   "LAW 492": ["Uluslararası Çalışma Hukuku","L","is-hukuku"],
-  "LAW 493": ["Medya Hukuku","L","terazi"],
+  "LAW 493": ["Medya Hukuku","L","gazete"],
   "LAW 494": ["Milletlerarası Usul Hukuku ve Tahkim","L","tokmak"],
   "LEE 595": ["Seminer","Y","seminer"],
   "LEE 597": ["Dönem Projesi","Y","bitirme"],
@@ -2621,7 +2647,7 @@ const OKUL_DERSLERI = {
   "LOG 320": ["Sürdürülebilir Değer Zincirleri","L","yaprak"],
   "LOG 321": ["Lojistik Planlama ve Modelleme I","L","rota"],
   "LOG 322": ["Lojistik Planlama ve Modelleme II","L","rota"],
-  "LOG 330": ["Dijital Dönem ve Perakendecilik","L","magaza"],
+  "LOG 330": ["Dijital Dönem ve Perakendecilik","L","e-ticaret"],
   "LOG 342": ["Hizmet Tedarik Zincirleri","L","zincir"],
   "LOG 351": ["Lojistikte Uygulamalı Atölye","L","forklift"],
   "LOG 364": ["Tedarik Zinciri ve Lojistik Bilgi Sistemleri","L","barkod"],
@@ -2646,7 +2672,7 @@ const OKUL_DERSLERI = {
   "LOG 444": ["Enerji Dağıtımı","L","simsek"],
   "LOG 446": ["Yalın Tedarik Zinciri Yönetimi","L","zincir"],
   "LOG 448": ["Tedarik Zincirinde Risk Yönetimi","L","zar"],
-  "LOG 450": ["Terminal İşlemleri ve Yönetimi","L","kule"],
+  "LOG 450": ["Terminal İşlemleri ve Yönetimi","L","konteyner"],
   "LOG 451": ["Lojistikte Uygulamalı Atölye I","L","forklift"],
   "LOG 455": ["Lojistikte Vaka Çalışmaları ve Uygulama","L","lojistik"],
   "LOG 460": ["Yönlendirilmiş Araştırma","L","arastirma"],
@@ -2660,7 +2686,7 @@ const OKUL_DERSLERI = {
   "LOG 498": ["Alan Projesi II","L","bitirme"],
   "LOG 506": ["Depo Yönetimi","Y","depo"],
   "LOG 511": ["Lojistik Sistemlerin Tasarımı ve Modellenmesi","Y","rota"],
-  "LOG 516": ["Tedarik Zinciri Proje Yönetimi","Y","zincir"],
+  "LOG 516": ["Tedarik Zinciri Proje Yönetimi","Y","pano-plan"],
   "LOG 518": ["Lojistik ve Tedarik Zinciri Yönetimi","Y","zincir"],
   "LOG 519": ["Dağıtım Kanalları Yönetimi","Y","sepet"],
   "LOG 520": ["Global Lojistik Yönetimi","Y","konteyner"],
@@ -2671,26 +2697,26 @@ const OKUL_DERSLERI = {
   "LOG 561": ["Perakende Yönetimi","Y","magaza"],
   "LOG 562": ["Demiryolu Taşımacılığı","Y","tren"],
   "LOG 563": ["Enerji Dağıtımı","Y","simsek"],
-  "LOG 564": ["Lojistik ve Tedarik Zinciri Yönetiminde Araştırma Yöntemleri","Y","zincir"],
+  "LOG 564": ["Lojistik ve Tedarik Zinciri Yönetiminde Araştırma Yöntemleri","Y","arastirma"],
   "LOGST 405": ["Staj","L","staj"],
-  "MATH 101": ["Genel Matematik I","L","abakus"],
-  "MATH 102": ["Genel Matematik II","L","abakus"],
+  "MATH 101": ["Genel Matematik I","L","dort-islem"],
+  "MATH 102": ["Genel Matematik II","L","dort-islem"],
   "MATH 103": ["Soyut Matematik","L","kume"],
   "MATH 105": ["Lineer Cebir I","L","vektor"],
   "MATH 106": ["Lineer Cebir II","L","vektor"],
   "MATH 107": ["Matematik ve İstatistiğe Giriş","L","histogram"],
-  "MATH 108": ["Mimarlık için Matematik","L","abakus"],
+  "MATH 108": ["Mimarlık için Matematik","L","dort-islem"],
   "MATH 109": ["Analiz I","L","sonsuzluk"],
   "MATH 110": ["Analiz II","L","sonsuzluk"],
-  "MATH 111": ["Temel Matematik","L","abakus"],
+  "MATH 111": ["Temel Matematik","L","dort-islem"],
   "MATH 116": ["Analitik Geometri","L","geometri"],
   "MATH 117": ["Lineer Cebir I","L","vektor"],
   "MATH 118": ["Lineer Cebir II","L","vektor"],
   "MATH 121": ["Matematiksel Düşünce","L","kume"],
   "MATH 122": ["Matematiksel Düşünce II","L","kume"],
   "MATH 150": ["Araştırma Yöntemleri ve Bioistatistik","L","histogram"],
-  "MATH 153": ["Genel Matematik I","L","abakus"],
-  "MATH 154": ["Genel Matematik II","L","abakus"],
+  "MATH 153": ["Genel Matematik I","L","dort-islem"],
+  "MATH 154": ["Genel Matematik II","L","dort-islem"],
   "MATH 201": ["İleri Analiz I","L","sonsuzluk"],
   "MATH 202": ["İleri Analiz II","L","sonsuzluk"],
   "MATH 203": ["Olasılık Teorisine Giriş I","L","galton"],
@@ -2719,26 +2745,26 @@ const OKUL_DERSLERI = {
   "MATH 313": ["Uygulamalı Matematikte Programlama Teknikleri","L","kod"],
   "MATH 314": ["Ölçü Teorisi","L","geometri"],
   "MATH 316": ["Optimizasyon II","L","optimizasyon"],
-  "MATH 317": ["Temel Sayılar Teorisi","L","kume"],
+  "MATH 317": ["Temel Sayılar Teorisi","L","sayilar"],
   "MATH 321": ["Finans Matematiğine Giriş","L","mum-grafik"],
   "MATH 323": ["Kompleks Analiz","L","turev"],
   "MATH 325": ["Optimizasyon I","L","optimizasyon"],
   "MATH 327": ["Soyut Cebir","L","simetri"],
   "MATH 336": ["Mühendislik İstatistiği II","L","histogram"],
-  "MATH 338": ["Güvenilirlik","L","kalite"],
+  "MATH 338": ["Güvenilirlik","L","can-egrisi"],
   "MATH 350": ["Ayrık Matematik","L","kume"],
   "MATH 352": ["Optimizasyon II","L","optimizasyon"],
   "MATH 400": ["Biomatematik","L","turev"],
-  "MATH 401": ["Topoloji I","L","geometri"],
-  "MATH 402": ["Topoloji II","L","geometri"],
+  "MATH 401": ["Topoloji I","L","topoloji"],
+  "MATH 402": ["Topoloji II","L","topoloji"],
   "MATH 403": ["Nümerik Analiz I","L","sayisal"],
   "MATH 404": ["Nümerik Analiz II","L","sayisal"],
-  "MATH 406": ["Sayılar Teorisi","L","kume"],
-  "MATH 407": ["Spektral Analize Giriş I","L","filtre-egrisi"],
-  "MATH 408": ["Spektral Analize Giriş II","L","filtre-egrisi"],
+  "MATH 406": ["Sayılar Teorisi","L","sayilar"],
+  "MATH 407": ["Spektral Analize Giriş I","L","sonsuzluk"],
+  "MATH 408": ["Spektral Analize Giriş II","L","sonsuzluk"],
   "MATH 410": ["Doğrusal İntegral Denklemler","L","sarmal"],
   "MATH 413": ["Nümerik Analiz I","L","sayisal"],
-  "MATH 415": ["Sayılar Teorisi","L","kume"],
+  "MATH 415": ["Sayılar Teorisi","L","sayilar"],
   "MATH 420": ["Seminer: Kuaternionik Analize Giriş","L","sonsuzluk"],
   "MATH 425": ["Matematiksel Hesaplama ve Simülasyon I","L","sonlu-eleman"],
   "MATH 426": ["Matematiksel Hesaplama ve Simülasyon II","L","sonlu-eleman"],
@@ -2757,17 +2783,17 @@ const OKUL_DERSLERI = {
   "MATH 462": ["Uygulamalı İstatistik","L","histogram"],
   "MATH 470": ["Şifreleme Teorisine Giriş","L","kilit"],
   "MATH 472": ["Hesaplamalı Değişmeli Cebire Giriş","L","simetri"],
-  "MATH 480": ["Cebirsel Sayılar Teorisi","L","kume"],
+  "MATH 480": ["Cebirsel Sayılar Teorisi","L","sayilar"],
   "MATH 485": ["Veri Analizi","L","sacilim"],
   "MATH 488": ["Değişmezlik Teorisine Giriş","L","simetri"],
   "MATH 490": ["Cebirsel Geometriye Giriş","L","geometri"],
   "MATH 497": ["Bitirme Tezi I","L","bitirme"],
   "MATH 498": ["Bitirme Tezi II","L","bitirme"],
-  "MATH 499": ["Kodlama Teorisine Giriş","L","kod"],
+  "MATH 499": ["Kodlama Teorisine Giriş","L","matris"],
   "MATH 504": ["İstatistik","YD","histogram"],
   "MATH 505": ["İleri Düzey Matematiksel Analiz","D","sonsuzluk"],
   "MATH 508": ["Kısmi Türevli Diferensiyel Denklemler","D","sarmal"],
-  "MATH 511": ["Çok Değişkenli ve Dinamik Analiz","Y","sacilim"],
+  "MATH 511": ["Çok Değişkenli ve Dinamik Analiz","Y","turev"],
   "MATH 512": ["Uygulamalı Matematik ve İstatistikte Araştırma Tasarımı ve Yöntemleri","Y","arastirma"],
   "MATH 524": ["Ayrık Matematik","YD","kume"],
   "MATH 532": ["Yapay Zeka Destekli Bilimsel Hesaplama I","Y","yapay-zeka"],
@@ -2779,13 +2805,13 @@ const OKUL_DERSLERI = {
   "MATH 538": ["Matematiksel ve İstatistiksel Modelleme","Y","histogram"],
   "MATH 552": ["Kapula Teorisi ve Finanstaki Uygulaması","D","can-egrisi"],
   "MATH 553": ["Optimizasyon","YD","optimizasyon"],
-  "MATH 554": ["Matematikte Temel Konular","YD","abakus"],
+  "MATH 554": ["Matematikte Temel Konular","YD","dort-islem"],
   "MATH 555": ["Finans Matematiği","D","mum-grafik"],
   "MATH 600": ["Matematik Yazılımları ve Araştırma Yöntemleri","YD","sayisal"],
   "MATH 601": ["Diferensiyel Denklemler","YD","sarmal"],
   "MATH 602": ["İleri Doğrusal Cebir ve Optimizasyon","YD","vektor"],
   "MATH 624": ["İstatistiksel Makine Öğrenmesine Giriş","YD","sinir-agi"],
-  "MATH 654": ["Kesikli Optimizasyon ve Sezgisel Yöntemler","YD","labirent"],
+  "MATH 654": ["Kesikli Optimizasyon ve Sezgisel Yöntemler","YD","sezgisel"],
   "MATH 655": ["Bulanık Küme Teorisi ve Uygulamaları","D","kume"],
   "MATH 656": ["Kompleks Analiz","D","turev"],
   "MATH 657": ["Zaman Skalaları","D","zaman-serisi"],
@@ -2800,8 +2826,8 @@ const OKUL_DERSLERI = {
   "MATH 666": ["İntegral Denklemler","D","sarmal"],
   "MATH 667": ["Sonlu Elemanlar Teorisi","YD","sonlu-eleman"],
   "MATH 668": ["Diferensiyel Operatörlerin Spektral Analizi","YD","sarmal"],
-  "MATH 669": ["Hesaplamalı ve Uygulamalı Homoloji","D","geometri"],
-  "MATH 670": ["Küme Teorik Topoloji","D","geometri"],
+  "MATH 669": ["Hesaplamalı ve Uygulamalı Homoloji","D","topoloji"],
+  "MATH 670": ["Küme Teorik Topoloji","D","topoloji"],
   "MATH 671": ["Bulanık Optimizasyon","YD","optimizasyon"],
   "MATH 672": ["Cebir","D","matris"],
   "MATH 673": ["Hesaplamalı Değişmeli Cebir","D","simetri"],
@@ -2843,7 +2869,7 @@ const OKUL_DERSLERI = {
   "MBIL 209": ["Görsel Programlama III","Ö","pencere"],
   "MBIL 211": ["Oyun Programlamaya Giriş","Ö","oyun"],
   "MBIL 213": ["Elektronik Ticaret Sistemleri ve Uygulamaları","Ö","e-ticaret"],
-  "MBIL 215": ["Mobil Uygulamalar ve Teknolojiler","Ö","web"],
+  "MBIL 215": ["Mobil Uygulamalar ve Teknolojiler","Ö","akilli-telefon"],
   "MBIL 217": ["Veri Bilimi ve Makine Öğrenmesi","Ö","kazma"],
   "MBIL 219": ["Görsel Programlama II","Ö","pencere"],
   "MBIL 221": ["İnternet Programcılığı II","Ö","web"],
@@ -2868,7 +2894,7 @@ const OKUL_DERSLERI = {
   "MBP 211": ["Ağ Temelleri","Ö","ag"],
   "MBP 213": ["Ofis Yazılımları","Ö","klavye"],
   "MBP 214": ["Web Programlama","Ö","web"],
-  "MBP 221": ["Mobil Uygulamalar ve Teknolojiler","Ö","web"],
+  "MBP 221": ["Mobil Uygulamalar ve Teknolojiler","Ö","akilli-telefon"],
   "MBP 223": ["Web Tasarımı","Ö","web"],
   "MBP 225": ["Yazılım Kurulumu ve Yönetimi","Ö","terminal"],
   "MBP 227": ["Veri Bilimi ve Makine Öğrenmesi","Ö","kazma"],
@@ -2891,7 +2917,7 @@ const OKUL_DERSLERI = {
   "MBS 104": ["Sigortacılık İşlemleri","Ö","semsiye"],
   "MBS 105": ["Hukukun Temel İlkeleri","Ö","terazi"],
   "MBS 106": ["Bankacılık İşlemleri","Ö","banka"],
-  "MBS 110": ["Finansal Piyasalar ve Kurumlar","Ö","boga"],
+  "MBS 110": ["Finansal Piyasalar ve Kurumlar","Ö","banka"],
   "MBS 111": ["Mesleki Gelişim Etkinlikleri I","Ö","pusula"],
   "MBS 112": ["Mesleki Gelişim Etkinlikleri II","Ö","pusula"],
   "MBS 113": ["Mesleki Uygulamalar I","Ö","staj"],
@@ -2928,7 +2954,7 @@ const OKUL_DERSLERI = {
   "MCE 350": ["Endüstriyel Gömülü Sistemler","L","islemci"],
   "MCE 390": ["Otonom ve Akıllı Sistemler","L","robot"],
   "MCE 402": ["Mekatronik Sistem Tasarımı","L","robot"],
-  "MCE 403": ["Mikro-Elektro-Mekanik Sistemlere Giriş","L","islemci"],
+  "MCE 403": ["Mikro-Elektro-Mekanik Sistemlere Giriş","L","transistor"],
   "MCE 411": ["Robotlara Giriş","L","robot"],
   "MCE 412": ["Otonom Robotik","L","robot"],
   "MCE 420": ["Otomasyon ve Endüstri 4.0","L","robot"],
@@ -2989,7 +3015,7 @@ const OKUL_DERSLERI = {
   "ME 313": ["Ölçüm Sistemleri","L","cetvel"],
   "ME 314": ["Makine Dinamiği","L","disli"],
   "ME 315": ["Mühendisler için Uygulamalı Olasılık ve İstatistik","L","can-egrisi"],
-  "ME 320": ["İmalat Otomasyonu","L","konveyor"],
+  "ME 320": ["İmalat Otomasyonu","L","robot"],
   "ME 360": ["İleri Malzeme Bilimi","L","malzeme"],
   "ME 400": ["Ambalaj Malzemeleri","L","koli"],
   "ME 401": ["Kontrol Teorisi","L","surgu"],
@@ -3023,7 +3049,7 @@ const OKUL_DERSLERI = {
   "ME 525": ["Nanomalzemeler için Karakterizasyon Teknikleri","Y","kristal"],
   "ME 526": ["Kontrol Sistemlerinin Analizi ve Tasarımı","Y","surgu"],
   "ME 527": ["Yüksek Hassasiyetli Makine Tasarımı","Y","civata"],
-  "ME 528": ["İleri Dinamik","Y","kiris"],
+  "ME 528": ["İleri Dinamik","Y","disli"],
   "ME 529": ["Isıl Enerji","Y","alev"],
   "ME 531": ["Nanofabrikasyon ve Nanoteknoloji","Y","molekul"],
   "MED 210": ["Bilimde Felsefi ve Tarihsel Çalışmalar","L","dusunur"],
@@ -3041,7 +3067,7 @@ const OKUL_DERSLERI = {
   "MED 275": ["Epigenetik ve Tıp: Temel İlkeler ve Uygulamalar","L","kromozom"],
   "MED 280": ["Toplumsal Cinsiyet ve Nicel Araştırmalar","L","cinsiyet"],
   "MED 290": ["Toplumsal Cinsiyet ve Nitel Araştırmalar","L","cinsiyet"],
-  "MED 310": ["İmmünoloji ve Kansere Güncel Bakış","L","mikrop"],
+  "MED 310": ["İmmünoloji ve Kansere Güncel Bakış","L","kurdele"],
   "MED 320": ["Klinik Biyoinformatiğin Temelleri","L","dna"],
   "MED 330": ["Bilimsel Yazım ve Sunum İlkeleri","L","kalem"],
   "MEEY 101": ["Emlak Yönetimi ve Uygulama","Ö","emlak-tabelasi"],
@@ -3076,7 +3102,7 @@ const OKUL_DERSLERI = {
   "MGT 201": ["Grafik Tasarım Proje I","Ö","bezier"],
   "MGT 202": ["Grafik Tasarım Proje II","Ö","bezier"],
   "MGT 203": ["Stüdyo Fotoğrafcılığı","Ö","kamera"],
-  "MGT 204": ["Portfolyo Yönetimi","Ö","mum-grafik"],
+  "MGT 204": ["Portfolyo Yönetimi","Ö","portfolyo"],
   "MGT 207": ["Hareketli Grafik Tasarımı","Ö","video"],
   "MGT 208": ["3D Modelleme Animasyon","Ö","piramit"],
   "MGT 209": ["Animasyon Teknikleri","Ö","ziplayan-top"],
@@ -3087,7 +3113,7 @@ const OKUL_DERSLERI = {
   "MGT 225": ["Sosyal Medyada Grafik Uygulamaları","Ö","sosyal-medya"],
   "MGT 226": ["Bilgisayar Destekli Grafik Tasarıma Giriş","Ö","bezier"],
   "MGT 227": ["Grafikte Güncel Yaklaşımlar","Ö","tipografi"],
-  "MGT 229": ["Video Sanatı","Ö","uc-boyut-gozlugu"],
+  "MGT 229": ["Video Sanatı","Ö","video"],
   "MGT 292": ["Multimedya","Ö","video"],
   "MGT 293": ["Oyun Tasarımı","Ö","oyun"],
   "MGT 294": ["İllüstrasyon","Ö","palet"],
@@ -3096,7 +3122,7 @@ const OKUL_DERSLERI = {
   "MI 370": ["Toplumsal Cinsiyet ve Medya","L","cinsiyet"],
   "MI 501": ["Marka İletişimi","Y","marka"],
   "MI 502": ["Bütünleşik Pazarlama İletişimi","Y","megafon"],
-  "MI 503": ["Halkla İlişkiler Stratejileri ve Taktikleri","Y","megafon"],
+  "MI 503": ["Halkla İlişkiler Stratejileri ve Taktikleri","Y","halkla-iliskiler"],
   "MI 504": ["Pazarlama İletişimi Araştırmaları","Y","anket"],
   "MI 551": ["Kurumsal İletişim","Y","halkla-iliskiler"],
   "MI 552": ["Yaratıcı Strateji / Stratejik Yaratıcılık","Y","ampul"],
@@ -3143,7 +3169,7 @@ const OKUL_DERSLERI = {
   "MICT 211": ["Kalite Güvence ve Standartları","Ö","kalite"],
   "MICT 213": ["Geri Dönüşümlü Tasarım","Ö","geri-donusum"],
   "MICT 215": ["Sürdürülebilir Ekolojik Tasarım Atölyesi","Ö","yaprak"],
-  "MICT 217": ["Mobilya Sektöründe Entegre Yönetim Sistemleri ve Uygulamaları","Ö","sandalye"],
+  "MICT 217": ["Mobilya Sektöründe Entegre Yönetim Sistemleri ve Uygulamaları","Ö","kalite"],
   "MICT 219": ["Aydınlatma Teknikleri","Ö","lambader"],
   "MICT 221": ["Engelliler için Mekansal Çözümler","Ö","tekerlekli-sandalye"],
   "MICT 223": ["Üretim Yönetimi","Ö","konveyor"],
@@ -3200,7 +3226,7 @@ const OKUL_DERSLERI = {
   "MISG 192": ["Kimyasallar ve Tehlikeleri","Ö","kurukafa"],
   "MISG 194": ["Makine ve Teçhizat Koruyucuları","Ö","koruyucu-gozluk"],
   "MISG 199": ["İş Sağlığı ve Güvenliği","Ö","baret"],
-  "MISG 200": ["Elektrik İşlerinde İş Sağlığı ve Güvenliği","Ö","baret"],
+  "MISG 200": ["Elektrik İşlerinde İş Sağlığı ve Güvenliği","Ö","simsek"],
   "MISG 203": ["İlk Yardım","Ö","yara-bandi"],
   "MISG 206": ["İş Kazaları ve Meslek Hastalıkları","Ö","baret"],
   "MISG 207": ["Depolama, İstifleme, Elle Taşıma","Ö","depo"],
@@ -3210,7 +3236,7 @@ const OKUL_DERSLERI = {
   "MISG 213": ["Yapı İşlerinde İş Sağlığı ve Güvenliği","Ö","baret"],
   "MISG 214": ["Çalışma Ortamı ve Risk Etmenleri","Ö","solunum-maskesi"],
   "MISG 215": ["İş Hijyeni","Ö","solunum-maskesi"],
-  "MISG 217": ["Yangın","Ö","alev"],
+  "MISG 217": ["Yangın","Ö","yangin-tupu"],
   "MISG 220": ["Hasar ve Acil Durum Risk Analizi","Ö","siren"],
   "MISG 221": ["Yenilenebilir Enerji ve Kompozit Malzemeler","Ö","ruzgar"],
   "MISG 230": ["Etiketleme ve İşaretleme","Ö","koli"],
@@ -3225,14 +3251,14 @@ const OKUL_DERSLERI = {
   "MISG 292": ["Acil Durum Planları ve Risk Analizleri","Ö","siren"],
   "MISL 101": ["İşletme I","Ö","canta"],
   "MISL 102": ["İşletme II","Ö","canta"],
-  "MMAT 110": ["İşletme Matematiği","Ö","abakus"],
-  "MMAT 111": ["Mesleki Matematik","Ö","abakus"],
-  "MMAT 112": ["Ticari Matematik","Ö","abakus"],
-  "MMAT 113": ["Matematik I","Ö","abakus"],
-  "MMAT 190": ["İşletme Matematiği","Ö","abakus"],
-  "MMAT 192": ["Matematik II","Ö","abakus"],
+  "MMAT 110": ["İşletme Matematiği","Ö","dort-islem"],
+  "MMAT 111": ["Mesleki Matematik","Ö","dort-islem"],
+  "MMAT 112": ["Ticari Matematik","Ö","dort-islem"],
+  "MMAT 113": ["Matematik I","Ö","dort-islem"],
+  "MMAT 190": ["İşletme Matematiği","Ö","dort-islem"],
+  "MMAT 192": ["Matematik II","Ö","dort-islem"],
   "MMC 101": ["İletişim Çalışmalarına Giriş","L","halkla-iliskiler"],
-  "MMC 220": ["İletişim Kuramları","L","optik-gozluk"],
+  "MMC 220": ["İletişim Kuramları","L","halkla-iliskiler"],
   "MMD 301": ["Tasarım Stüdyosu III","L","uc-sekil"],
   "MMD 302": ["Tasarım Stüdyosu IV","L","uc-sekil"],
   "MMD 303": ["İleri Fotoğraf Teknikleri","L","kamera"],
@@ -3252,7 +3278,7 @@ const OKUL_DERSLERI = {
   "MMIR 103": ["Sanat Tarihi","Ö","cerceve"],
   "MMIR 104": ["Mimarlık Tarihi","Ö","sutun"],
   "MMIR 108": ["Rölöveye Giriş","Ö","sutun"],
-  "MMIR 110": ["İnce Yapı","Ö","lam"],
+  "MMIR 110": ["İnce Yapı","Ö","boya-rulosu"],
   "MMIR 191": ["Geleneksel Yapı Türleri ve Elemanları I","Ö","tugla"],
   "MMIR 192": ["Genel Restorasyon Teknikleri","Ö","mala"],
   "MMIR 193": ["Bilgisayar Destekli Teknik Çizim","Ö","cizim-ekrani"],
@@ -3283,7 +3309,7 @@ const OKUL_DERSLERI = {
   "MMVD 205": ["Döşeme Yapımı","Ö","testere"],
   "MMVD 207": ["Ahşap Süsleme Teknikleri I","Ö","boya-rulosu"],
   "MMVD 208": ["Ahşap Süsleme Teknikleri II","Ö","boya-rulosu"],
-  "MMVD 209": ["Üst Yüzey işlemleri","Ö","malzeme"],
+  "MMVD 209": ["Üst Yüzey işlemleri","Ö","boya-rulosu"],
   "MMVD 212": ["Kalite Güvence ve Standartları","Ö","kalite"],
   "MMVD 213": ["Kurutma Teknolojisi","Ö","klima"],
   "MMVD 226": ["Maliyet Muhasebesine Giriş","Ö","pasta-grafik"],
@@ -3296,7 +3322,7 @@ const OKUL_DERSLERI = {
   "MPAZ 190": ["Sunum Teknikleri","Ö","seminer"],
   "MPAZ 201": ["Marka Yönetimi","Ö","marka"],
   "MPAZ 202": ["Pazarlama İletişimi","Ö","megafon"],
-  "MPAZ 203": ["Hizmet Pazarlaması","Ö","megafon"],
+  "MPAZ 203": ["Hizmet Pazarlaması","Ö","musteri"],
   "MPAZ 204": ["Pazarlama Araştırması","Ö","anket"],
   "MPAZ 206": ["Küresel Pazarlama","Ö","megafon"],
   "MPAZ 210": ["Pazarlama Mevzuatı","Ö","terazi"],
@@ -3310,17 +3336,17 @@ const OKUL_DERSLERI = {
   "MRES 103": ["Sanat Tarihi","Ö","cerceve"],
   "MRES 104": ["Genel Restorasyon Teknikleri","Ö","mala"],
   "MRES 105": ["Geleneksel Yapı Türleri ve Elemanları","Ö","tugla"],
-  "MRES 106": ["Koruma Mevzuatı ve İmar Kanunu","Ö","mala"],
+  "MRES 106": ["Koruma Mevzuatı ve İmar Kanunu","Ö","katli-harita"],
   "MRES 107": ["Bilgisayar Destekli Teknik Çizim","Ö","cizim-ekrani"],
   "MRES 108": ["Rölöveye Giriş","Ö","sutun"],
-  "MRES 109": ["İnce Yapı","Ö","lam"],
+  "MRES 109": ["İnce Yapı","Ö","boya-rulosu"],
   "MRES 110": ["Türkiye’de ve Dünya’da Restorasyon Uygulamaları","Ö","mala"],
   "MRES 192": ["Mimari Akımlar","Ö","modern-villa"],
   "MRES 201": ["Malzeme Bozulmaları ve Onarım","Ö","malzeme"],
   "MRES 203": ["Geleneksel Yapılarda Bezeme","Ö","sutun"],
   "MRES 205": ["Koruma Projesi","Ö","mala"],
   "MRES 207": ["Keşif ve Metraj","Ö","cetvel"],
-  "MRES 209": ["Restorasyon Kimyası","Ö","mala"],
+  "MRES 209": ["Restorasyon Kimyası","Ö","erlen"],
   "MRES 211": ["Geleneksel Yapım Malzemeleri","Ö","ahsap"],
   "MRES 223": ["Kâgir Malzeme ve Yapım Teknikleri","Ö","tugla"],
   "MRES 225": ["Ahşap Malzeme ve Yapım Teknikleri","Ö","ahsap"],
@@ -3353,10 +3379,10 @@ const OKUL_DERSLERI = {
   "MTOI 260": ["Alternatif Turizm","Ö","cadir"],
   "MTUR 101": ["Genel Turizm","Ö","bavul"],
   "MTUR 102": ["Kat Hizmetleri","Ö","yatak"],
-  "MTUR 103": ["Otel İşletmeciliği","Ö","yatak"],
+  "MTUR 103": ["Otel İşletmeciliği","Ö","otel-zili"],
   "MTUR 104": ["Etkinlik Yönetimi","Ö","pano-plan"],
   "MTUR 105": ["Seyahat Acentacılığı","Ö","yol-tabelasi"],
-  "MTUR 106": ["Önbüro Hizmetleri ve Otomasyon Sistemleri","Ö","yatak"],
+  "MTUR 106": ["Önbüro Hizmetleri ve Otomasyon Sistemleri","Ö","otel-zili"],
   "MTUR 108": ["Yiyecek İçecek İşletmeciliği","Ö","servis"],
   "MTUR 120": ["Turizm Ekonomisine Giriş","Ö","bavul"],
   "MTUR 200": ["Anadolu Türk Mimarisi","Ö","sutun"],
@@ -3411,7 +3437,7 @@ const OKUL_DERSLERI = {
   "NMC 203": ["İletişim Sosyolojisi","L","toplum"],
   "NMC 204": ["Dijital Medya Kültürleri","L","sosyal-medya"],
   "NMC 205": ["Görsel Tasarım","L","uc-sekil"],
-  "NMC 206": ["Görüntü ve Ses Yapımı","L","mikrofon"],
+  "NMC 206": ["Görüntü ve Ses Yapımı","L","video"],
   "NMC 207": ["Habercilik","L","gazete"],
   "NMC 208": ["Multimedya İçerik Yapımı","L","video"],
   "NMC 209": ["Yeni Medya Uygulamaları I","L","sosyal-medya"],
@@ -3461,7 +3487,7 @@ const OKUL_DERSLERI = {
   "OPT 104": ["Görme Optiği I","Ö","goz"],
   "OPT 105": ["Göz Anatomisi ve Fizyolojisi","Ö","goz"],
   "OPT 106": ["Optisyenlik I","Ö","optik-gozluk"],
-  "OPT 107": ["Optisyenlik Kimyası","Ö","optik-gozluk"],
+  "OPT 107": ["Optisyenlik Kimyası","Ö","erlen"],
   "OPT 108": ["Optik Aletler","Ö","prizma"],
   "OPT 201": ["Görme Optiği II","Ö","goz"],
   "OPT 202": ["Göz Hastalıkları","Ö","goz"],
@@ -3486,7 +3512,7 @@ const OKUL_DERSLERI = {
   "PHYS 106": ["Fizik II","L","atom"],
   "PHYS 201": ["Dalgalar, Akışkanlar ve Termodinamik","L","termometre"],
   "PHYS 202": ["Optik ve Modern Fizik","L","prizma"],
-  "PHYS 301": ["Fizikte Sayısal Yöntemler","L","sarkac"],
+  "PHYS 301": ["Fizikte Sayısal Yöntemler","L","sayisal"],
   "PHYS 302": ["Elektromanyetik Teori I","L","miknatis"],
   "PHYS 305": ["İstatistiksel Fizik","L","atom"],
   "PHYS 306": ["Fizikte Matematiksel Yöntemler","L","sarkac"],
@@ -3533,14 +3559,14 @@ const OKUL_DERSLERI = {
   "PRA 221": ["Pazarlama İletişimi Araştırmaları","L","anket"],
   "PRA 230": ["Pazarlama İletişimi","L","megafon"],
   "PRA 242": ["Dijital İletişime Giriş","L","sosyal-medya"],
-  "PRA 300": ["Halkla İlişkiler Reklamcılıkta Temel Grafik Uygulamaları I","L","halkla-iliskiler"],
+  "PRA 300": ["Halkla İlişkiler Reklamcılıkta Temel Grafik Uygulamaları I","L","bezier"],
   "PRA 301": ["Medya Planlama ve Satın Alma","L","dijital-pazarlama"],
   "PRA 304": ["Reklam Yazarlığı","L","kalem"],
   "PRA 305": ["Medya İlişkileri","L","halkla-iliskiler"],
   "PRA 307": ["İletişimde Yaratıcılık","L","ampul"],
   "PRA 309": ["Halkla İlişkiler Kampanyası","L","megafon"],
   "PRA 311": ["Stratejik Halkla İlişkiler","L","halkla-iliskiler"],
-  "PRA 312": ["Halkla İlişkiler ve Reklamcılıkta Temel Yapım Uygulamaları","L","halkla-iliskiler"],
+  "PRA 312": ["Halkla İlişkiler ve Reklamcılıkta Temel Yapım Uygulamaları","L","video"],
   "PRA 313": ["Pazarlama İletişimi Araştırmaları","L","anket"],
   "PRA 314": ["Pazarlama İletişimi Metrikleri","L","huni"],
   "PRA 315": ["Kurumsal İletişim","L","halkla-iliskiler"],
@@ -3550,7 +3576,7 @@ const OKUL_DERSLERI = {
   "PRA 320": ["Marka İletişimi","L","marka"],
   "PRA 321": ["Dijital İletişim","L","sosyal-medya"],
   "PRA 325": ["Halkla İlişkiler Tarihi","L","tomar"],
-  "PRA 330": ["Halkla İlişkiler Reklamcılıkta Temel Grafik Uygulamaları II","L","halkla-iliskiler"],
+  "PRA 330": ["Halkla İlişkiler Reklamcılıkta Temel Grafik Uygulamaları II","L","bezier"],
   "PRA 335": ["Toplumsal Katılım ve Gönüllülük","L","el"],
   "PRA 337": ["Kişilerarası İletişim","L","halkla-iliskiler"],
   "PRA 340": ["Oyun Sektöründe Pazarlama İletişimi","L","megafon"],
@@ -3587,7 +3613,7 @@ const OKUL_DERSLERI = {
   "PSIR 101": ["Siyaset Bilimine Giriş","L","sandik"],
   "PSIR 102": ["Uluslararası İlişkilere Giriş","L","kure"],
   "PSIR 201": ["Avrupa Birliği'nin Tarihi ve Kurumları","L","yildizlar"],
-  "PSIR 202": ["Türk Siyasi Hayatı","L","sandik"],
+  "PSIR 202": ["Türk Siyasi Hayatı","L","ay-yildiz"],
   "PSIR 203": ["Diplomasi Tarihi I","L","capraz-bayrak"],
   "PSIR 204": ["Diplomasi Tarihi II","L","capraz-bayrak"],
   "PSIR 205": ["Siyasi Düşünceler Tarihi","L","kursu"],
@@ -3600,34 +3626,34 @@ const OKUL_DERSLERI = {
   "PSIR 230": ["Felsefi Düşünce Tarihi","L","dusunur"],
   "PSIR 240": ["Çağdaş Uluslararası İlişkiler Tarihi","L","kum-saati"],
   "PSIR 300": ["Avrupa Politikasında Güncel Konular","L","yildizlar"],
-  "PSIR 301": ["Türk Siyasetinde Güncel Konular","L","sandik"],
+  "PSIR 301": ["Türk Siyasetinde Güncel Konular","L","ay-yildiz"],
   "PSIR 302": ["Karşılaştırmalı Siyaset","L","sandik"],
   "PSIR 303": ["Araştırma Yöntemleri","L","arastirma"],
   "PSIR 304": ["Uluslararası İlişkiler Teorileri","L","kure"],
   "PSIR 305": ["Dış Politika Analizi","L","capraz-bayrak"],
   "PSIR 306": ["Türk Dış Politikası","L","capraz-bayrak"],
-  "PSIR 307": ["Uluslararası Politik Ekonomi","L","arz-talep"],
+  "PSIR 307": ["Uluslararası Politik Ekonomi","L","terazi-para"],
   "PSIR 309": ["Uluslararası Örgütler","L","defne"],
   "PSIR 310": ["Uluslararası Politikada Kafkaslar","L","konum"],
-  "PSIR 312": ["Türkiye - AB İlişkileri","L","asma-kopru"],
+  "PSIR 312": ["Türkiye - AB İlişkileri","L","yildizlar"],
   "PSIR 320": ["Ortadoğu Politikaları","L","konum"],
   "PSIR 325": ["Anayasacılık ve Demokrasi","L","anayasa"],
   "PSIR 330": ["Osmanlı Siyasi Tarihi","L","kum-saati"],
   "PSIR 335": ["Siyasi Coğrafya","L","katli-harita"],
   "PSIR 340": ["Küreselleşme ve Dünya Sistemi","L","kure"],
-  "PSIR 350": ["Avrupa Birliği'nin Komşuluk Politikası","L","asma-kopru"],
+  "PSIR 350": ["Avrupa Birliği'nin Komşuluk Politikası","L","yildizlar"],
   "PSIR 360": ["Türk Dış Politikasında Güncel Konular","L","capraz-bayrak"],
   "PSIR 370": ["Diplomatik Yazışma Teknikleri","L","posta-kutusu"],
-  "PSIR 380": ["Avrupa Birliği'nin Bölgesel Politikaları","L","konum"],
+  "PSIR 380": ["Avrupa Birliği'nin Bölgesel Politikaları","L","yildizlar"],
   "PSIR 390": ["Amerikan Dış Politikası","L","capraz-bayrak"],
   "PSIR 400": ["Çatışma Çözümlemesi","L","catisma"],
-  "PSIR 410": ["Avrupa Bütünleşmesi Kuramları","L","asma-kopru"],
+  "PSIR 410": ["Avrupa Bütünleşmesi Kuramları","L","yildizlar"],
   "PSIR 411": ["Avrupa Birliği Siyaseti","L","yildizlar"],
-  "PSIR 420": ["Uluslararası Göç","L","evrim-izi"],
+  "PSIR 420": ["Uluslararası Göç","L","goc"],
   "PSIR 422": ["Enerji Politikaları","L","varil"],
   "PSIR 424": ["Enerjinin Politik ve Coğrafi Ekonomisi","L","varil"],
   "PSIR 426": ["Kozmopolitanizm ve Küresel Adalet","L","kure"],
-  "PSIR 428": ["Modernite ve Eleştirileri","L","optik-gozluk"],
+  "PSIR 428": ["Modernite ve Eleştirileri","L","dusunur"],
   "PSIR 430": ["Sovyetler Sonrası Siyaset","L","sandik"],
   "PSIR 432": ["Avrupa Ekonomik ve Parasal Bütünleşmesi","L","doviz"],
   "PSIR 434": ["Azınlık Politikaları","L","kimlik-karti"],
@@ -3635,8 +3661,8 @@ const OKUL_DERSLERI = {
   "PSIR 438": ["Avrupa Birliği'nde Yönetişim","L","dumen"],
   "PSIR 440": ["Avrupa Birliği'nde Politika Yapımı","L","dumen"],
   "PSIR 442": ["Vatandaşlık, Çokkültürcülük ve Demokrasi","L","kimlik-karti"],
-  "PSIR 444": ["Sinema Yoluyla Uluslararası İlişkiler","L","kure"],
-  "PSIR 446": ["Siyasal Katılım ve Kamuoyu","L","sandik"],
+  "PSIR 444": ["Sinema Yoluyla Uluslararası İlişkiler","L","film-makarasi"],
+  "PSIR 446": ["Siyasal Katılım ve Kamuoyu","L","anket"],
   "PSIR 448": ["Geçiş Dönemi Adaleti: Ulusal, Bölgesel ve Küresel Perspektifler","L","insan-haklari"],
   "PSIR 450": ["Uluslararası Güvenlik","L","kale"],
   "PSIR 460": ["Balkan Siyaseti","L","konum"],
@@ -3645,62 +3671,62 @@ const OKUL_DERSLERI = {
   "PSIR 463": ["Uluslararası İlişkilerde Bilim ve Teknoloji Çalışmaları","L","akilli-telefon"],
   "PSIR 470": ["Çağdaş Siyaset Teorisi","L","kursu"],
   "PSIR 480": ["Cinsiyet Politikaları","L","cinsiyet"],
-  "PSIR 485": ["Uluslararası Politik Ekonomide Güncel Konular","L","arz-talep"],
+  "PSIR 485": ["Uluslararası Politik Ekonomide Güncel Konular","L","terazi-para"],
   "PSIR 490": ["Çevre Politikaları","L","yaprak"],
   "PSIR 495": ["AB'nin Çevre Politikası","L","yaprak"],
   "PSIR 502": ["Uluslararası İlişkiler Teorileri","Y","kure"],
   "PSIR 503": ["Karşılaştırmalı Siyaset","Y","sandik"],
   "PSIR 504": ["Küresel Politikada Çağdaş Tartışmalar","Y","kure"],
   "PSIR 505": ["Politik Teori","Y","kursu"],
-  "PSIR 506": ["Türkiye-AB İlişkileri","Y","asma-kopru"],
-  "PSIR 509": ["Avrupa Birliği'nin Dış İlişkileri","Y","asma-kopru"],
+  "PSIR 506": ["Türkiye-AB İlişkileri","Y","yildizlar"],
+  "PSIR 509": ["Avrupa Birliği'nin Dış İlişkileri","Y","yildizlar"],
   "PSIR 511": ["Avrupa Siyasi Tarihi","Y","kum-saati"],
   "PSIR 514": ["Avrupa Birliği Politikaları","Y","yildizlar"],
-  "PSIR 531": ["Avrupa Birliği'nin Komşuluk Politikası","Y","asma-kopru"],
-  "PSIR 551": ["Türk Siyasal Hayatı Semineri","Y","sandik"],
+  "PSIR 531": ["Avrupa Birliği'nin Komşuluk Politikası","Y","yildizlar"],
+  "PSIR 551": ["Türk Siyasal Hayatı Semineri","Y","ay-yildiz"],
   "PSIR 552": ["Uluslararası İlişkilerde Geleneksel Güvenlik","Y","kale"],
   "PSIR 553": ["Azınlıklar Siyaseti","Y","kimlik-karti"],
-  "PSIR 554": ["Kamuoyu","Y","sandik"],
+  "PSIR 554": ["Kamuoyu","Y","anket"],
   "PSIR 555": ["Dış Politika Analizi","Y","capraz-bayrak"],
   "PSIR 556": ["Uluslararası İlişkilerde Güncel Konular","Y","kure"],
-  "PSIR 557": ["Uluslararası Göç","Y","evrim-izi"],
+  "PSIR 557": ["Uluslararası Göç","Y","goc"],
   "PSIR 558": ["Ortadoğu Politikası","Y","konum"],
-  "PSIR 559": ["Türk Siyasi Düşünce Tarihi","Y","kursu"],
+  "PSIR 559": ["Türk Siyasi Düşünce Tarihi","Y","ay-yildiz"],
   "PSIR 560": ["Toplumsal Cinsiyet Politikaları","Y","cinsiyet"],
   "PSIR 561": ["Dünya Politikasında Kafkaslar","Y","konum"],
   "PSIR 562": ["Modern Çağda Sanat ve Siyaset","Y","cerceve"],
   "PSIR 601": ["Araştırma Yöntemleri","D","arastirma"],
   "PSIR 602": ["Uluslararası İlişkilerde Güncel Konular","D","kure"],
   "PSIR 603": ["Siyaset Teorisi","D","kursu"],
-  "PSIR 604": ["Türk Siyasi Hayatı","D","sandik"],
+  "PSIR 604": ["Türk Siyasi Hayatı","D","ay-yildiz"],
   "PSIR 605": ["Karşılaştırmalı Siyaset","D","sandik"],
   "PSIR 631": ["Uluslararası İlişkiler Teorileri","D","kure"],
   "PSIR 632": ["Uluslararası Güvenlik","D","kale"],
   "PSIR 633": ["Etik ve Uluslararası İlişkiler","D","kure"],
-  "PSIR 634": ["Uluslararası Politik Ekonomi","D","arz-talep"],
+  "PSIR 634": ["Uluslararası Politik Ekonomi","D","terazi-para"],
   "PSIR 635": ["Dış Politika Analizi","D","capraz-bayrak"],
   "PSIR 636": ["Türkiye’de Dış Politika Yazını","D","capraz-bayrak"],
   "PSIR 637": ["Uluslararası İlişkilerde Yeni Yaklaşımlar ve Kavramlar","D","kure"],
   "PSIR 638": ["Enerji Jeopolitiği ve Politikaları","D","varil"],
   "PSIR 641": ["Toplumsal Hareketler","D","el"],
-  "PSIR 642": ["Kamuoyu ve Seçmen Davranışı","D","sandik"],
+  "PSIR 642": ["Kamuoyu ve Seçmen Davranışı","D","anket"],
   "PSIR 643": ["Milliyetçilik ve Vatandaşlık","D","kimlik-karti"],
   "PSIR 644": ["Devlet","D","meclis"],
   "PSIR 645": ["Bölgesel Çalışmalar","D","konum"],
   "PSIR 646": ["Karşılaşmalı Siyasette Yeni Yaklaşımlar ve Kavramlar","D","sandik"],
-  "PSIR 651": ["Türkiye Siyasetinde Güncel Konular ve Kavramlar","D","sandik"],
-  "PSIR 652": ["Türk Siyasal Düşüncesi","D","kursu"],
-  "PSIR 653": ["Türkiye’nin Politik Ekonomisi","D","arz-talep"],
+  "PSIR 651": ["Türkiye Siyasetinde Güncel Konular ve Kavramlar","D","ay-yildiz"],
+  "PSIR 652": ["Türk Siyasal Düşüncesi","D","ay-yildiz"],
+  "PSIR 653": ["Türkiye’nin Politik Ekonomisi","D","terazi-para"],
   "PSIR 661": ["Avrupa'da Yönetişim","D","dumen"],
-  "PSIR 662": ["Avrupa Bütünleşmesinin Politik Ekonomisi","D","arz-talep"],
-  "PSIR 663": ["AB’nin Dış İlişkileri","D","asma-kopru"],
-  "PSIR 664": ["Avrupa Bütünleşme Kuramları","D","asma-kopru"],
+  "PSIR 662": ["Avrupa Bütünleşmesinin Politik Ekonomisi","D","terazi-para"],
+  "PSIR 663": ["AB’nin Dış İlişkileri","D","yildizlar"],
+  "PSIR 664": ["Avrupa Bütünleşme Kuramları","D","yildizlar"],
   "PSIR 665": ["Avrupa’da Ulusaldan Ulus-üstü Yönetişime","D","dumen"],
   "PSIR 666": ["AB Yönetişiminin Meşruiyeti","D","dumen"],
   "PSIR 667": ["Avrupa Çalışmalarında Yeni Yaklaşımlar ve Kavramlar","D","yildizlar"],
   "PSIR 668": ["Avrupa Diplomasisi ve Askeri Tarihi","D","capraz-bayrak"],
   "PSIR 671": ["Siyaset Felsefesinde Tartışmalar: Özgürlük, Yurttaşlık, Demokrasi","D","kursu"],
-  "PSIR 672": ["Modernite ve Eleştirileri","D","optik-gozluk"],
+  "PSIR 672": ["Modernite ve Eleştirileri","D","dusunur"],
   "PSIR 673": ["Kant’tan Habermas’a Eleştirel Kuram","D","dusunur"],
   "PSIR 674": ["Liberalizm ve Eleştirileri","D","mesale"],
   "PSIR 675": ["Siyasal Düşünce ve Edebiyat","D","kursu"],
@@ -3765,7 +3791,7 @@ const OKUL_DERSLERI = {
   "PSY 419": ["Bilişsel Gelişim","L","filiz"],
   "PSY 420": ["Nöropsikolojik Değerlendirme","L","beyin"],
   "PSY 421": ["Psikopatoloji","L","bulut-simsek"],
-  "PSY 422": ["Trafik Psikolojisi","L","zihin"],
+  "PSY 422": ["Trafik Psikolojisi","L","otoyol"],
   "PSY 423": ["İş Motivasyonu","L","merdiven"],
   "PSY 424": ["Bireysel Farklılıklar","L","maske"],
   "PSY 425": ["Yaşlanma ve İleri Yetişkinlik","L","baston"],
@@ -3776,7 +3802,7 @@ const OKUL_DERSLERI = {
   "PSY 430": ["Klinik Gözlem ve Görüşme","L","iki-koltuk"],
   "PSY 431": ["Klinik Psikolojide Seçilmiş Konular","L","terapi"],
   "PSY 432": ["Bağımsız Çalışma","L","arastirma"],
-  "PSY 433": ["Psikolojide R Programlamasına Giriş","L","abakus"],
+  "PSY 433": ["Psikolojide R Programlamasına Giriş","L","kod"],
   "PSY 435": ["Deneysel Psikolojide Seçme Konular","L","labirent"],
   "PSY 450": ["İleri Fizyolojik Psikoloji","L","noron"],
   "PSY 460": ["Adli Psikoloji","L","kelepce"],
@@ -3822,17 +3848,17 @@ const OKUL_DERSLERI = {
   "RELEC 001": ["Sınırlı Seçmeli Ders I","Y","secmeli"],
   "RELEC 002": ["Sınırlı Seçmeli Ders II","Y","secmeli"],
   "RM 401": ["Risk Yönetiminin Temelleri","L","zar"],
-  "RM 402": ["Risk Yönetiminin İstatistiki Temelleri","L","zar"],
+  "RM 402": ["Risk Yönetiminin İstatistiki Temelleri","L","histogram"],
   "RM 403": ["Uygulamalı Risk Analizi","L","zar"],
   "RTV 101": ["İletişime Giriş","Ö","halkla-iliskiler"],
   "RTV 102": ["Radyo TV Yayıncılığı","Ö","mikrofon"],
   "RTV 103": ["Video ve Ses Teknikleri","Ö","video"],
-  "RTV 104": ["Uygulamalı Görüntü Teknikleri","Ö","resim"],
+  "RTV 104": ["Uygulamalı Görüntü Teknikleri","Ö","kamera"],
   "RTV 105": ["Temel Fotoğrafcılık","Ö","kamera"],
   "RTV 106": ["Kurgu Kuramı ve Teknikleri","Ö","kurgu"],
   "RTV 107": ["Senaryo Yazımı","Ö","yazi-makinesi"],
   "RTV 108": ["Yapım Tasarımı","Ö","yonetmen-koltugu"],
-  "RTV 109": ["Medya Hukuku","Ö","terazi"],
+  "RTV 109": ["Medya Hukuku","Ö","gazete"],
   "RTV 110": ["Sinematografi","Ö","kamera"],
   "RTV 135": ["İleri Kurgu Teknikleri","Ö","kurgu"],
   "RTV 140": ["Temel İletişim Bilgileri","Ö","halkla-iliskiler"],
@@ -3874,7 +3900,7 @@ const OKUL_DERSLERI = {
   "RTV 250": ["Haber Yazımı Atölyesi","Ö","gazete"],
   "RTV 251": ["Toplumsal Cinsiyet","Ö","cinsiyet"],
   "RTV 260": ["Sosyal Sorumluluk","Ö","el"],
-  "RUS 101": ["Rusça I","Ö","dil"],
+  "RUS 101": ["Rusça I","Ö","dil-rusca"],
   "SABE 551": ["Sağlık Bilimlerinde Araştırma ve Etiğin Temelleri","Y","etik"],
   "SABE 552": ["Bilimsel Araştırma Projesi Yazımı","Y","kalem"],
   "SABE 595": ["Seminer","Y","seminer"],
@@ -3897,7 +3923,7 @@ const OKUL_DERSLERI = {
   "SE 204": ["İnsan-Bilgisayar Etkileşimi","L","arayuz"],
   "SE 209": ["Yazılım Mühendisliği Kavramları","L","yazilim"],
   "SE 213": ["Yazılım Mühendisliği Kavramları","L","yazilim"],
-  "SE 216": ["Yazılım Proje Yönetimi","L","yazilim"],
+  "SE 216": ["Yazılım Proje Yönetimi","L","pano-plan"],
   "SE 226": ["İleri Programlama","L","kod"],
   "SE 302": ["Yazılım Mühendisliğinin İlkeleri","L","yazilim"],
   "SE 305": ["Yazılım Belirtim ve Tasarım","L","uml"],
@@ -3906,8 +3932,8 @@ const OKUL_DERSLERI = {
   "SE 309": ["Programlama Dilleri Kavramları","L","kod"],
   "SE 310": ["İleri C++: Şablonlar ve Soysal Programlama","L","nesne-bloklari"],
   "SE 311": ["Yazılım Mimarisi","L","yazilim"],
-  "SE 313": ["Bilgisayar Grafiği","L","bezier"],
-  "SE 315": ["Yazılım Proje Yönetimi","L","yazilim"],
+  "SE 313": ["Bilgisayar Grafiği","L","resim"],
+  "SE 315": ["Yazılım Proje Yönetimi","L","pano-plan"],
   "SE 318": ["Yazılım Sınama ve Doğrulama","L","bocek"],
   "SE 320": ["Bilgisayar Oyunlarına Giriş","L","oyun"],
   "SE 321": ["Yazılım Belirtim ve Tasarımı","L","uml"],
@@ -3926,8 +3952,8 @@ const OKUL_DERSLERI = {
   "SE 370": ["Web Servisleri Programlaması","L","web"],
   "SE 372": ["Web Sayfası Tasarımı:HTML5","L","web"],
   "SE 375": ["Sistem Programlama","L","terminal"],
-  "SE 380": ["Mobil Uygulama Geliştirme","L","web"],
-  "SE 390": ["Mobil Cihazlar için Yazılım Mühendisliği","L","yazilim"],
+  "SE 380": ["Mobil Uygulama Geliştirme","L","akilli-telefon"],
+  "SE 390": ["Mobil Cihazlar için Yazılım Mühendisliği","L","akilli-telefon"],
   "SE 410": ["Yazılım Çerçevesi Uygulamaları","L","pencere"],
   "SE 420": ["Yapay Zeka ve Uzman Sistemler","L","yapay-zeka"],
   "SE 431": ["Bilgisayar Oyunlarında 3B Modelleme","L","piramit"],
@@ -3939,7 +3965,7 @@ const OKUL_DERSLERI = {
   "SEN 501": ["Doğal Kaynaklar Yönetimi","Y","yaprak"],
   "SEN 503": ["Jeopolitik ve Enerji Güvenliği","Y","varil"],
   "SEN 505": ["Enerji Proje Yönetimi","Y","simsek"],
-  "SEN 507": ["Elektrik Piyasasında Mevzuata İlişkin Hususlar","Y","varil"],
+  "SEN 507": ["Elektrik Piyasasında Mevzuata İlişkin Hususlar","Y","simsek"],
   "SEN 508": ["Fosil Yakıt Piyasalarının Geçmişi, Mevcut Konumu ve Geleceği: Yasama Yapısı","Y","pompa"],
   "SEN 509": ["Enerji Ticareti ve Risk Yönetimi","Y","pompa"],
   "SEN 551": ["Yenilenebilir Enerji Teknolojileri","Y","ruzgar"],
@@ -3994,7 +4020,7 @@ const OKUL_DERSLERI = {
   "SKG 551": ["İş Mükemmelliği ve Sürekli Kalite Geliştirme","Y","kalite"],
   "SKG 552": ["Sağlık Kuruluşlarında Risk Yönetimi","Y","zar"],
   "SKG 553": ["Sağlık Kuruluşlarında Akreditasyon ve İleri Kalite Geliştirme Teknikleri","Y","kalite"],
-  "SKG 554": ["Sağlık Kuruluşlarında Stratejik İnsan Kaynakları Yönetimi","Y","insan-kaynaklari"],
+  "SKG 554": ["Sağlık Kuruluşlarında Stratejik İnsan Kaynakları Yönetimi","Y","kisi-ekle"],
   "SKG 555": ["Hasta Haklarında Yasal Düzenlemeler","Y","insan-haklari"],
   "SKG 556": ["Sağlık Kuruluşlarında Kalite Denetimi","Y","kalite"],
   "SKG 557": ["Birinci Basamak Sağlık Hizmetlerinde Kalite Geliştirme","Y","kalite"],
@@ -4018,7 +4044,7 @@ const OKUL_DERSLERI = {
   "SOC 222": ["Çağdaş Sosyoloji Kuramları","L","optik-gozluk"],
   "SOC 224": ["Toplumsal Tabakalaşma","L","basamak"],
   "SOC 250": ["Türkiye'de Sosyolojik Çalışmalar","L","toplum"],
-  "SOC 260": ["Uluslararası Göç Sosyolojisi","L","evrim-izi"],
+  "SOC 260": ["Uluslararası Göç Sosyolojisi","L","goc"],
   "SOC 303": ["Toplumsal Değişim","L","kelebek"],
   "SOC 308": ["Şehir Sosyolojisi","L","sehir"],
   "SOC 310": ["Türkiye'de İslam ve Toplumsal Cinsiyet","L","cinsiyet"],
@@ -4031,7 +4057,7 @@ const OKUL_DERSLERI = {
   "SOC 321": ["Türkiye'nin Toplumsal Yapısı","L","nufus-piramidi"],
   "SOC 323": ["Sosyolojinin Felsefi Temelleri","L","optik-gozluk"],
   "SOC 324": ["Mantığa Giriş","L","kume"],
-  "SOC 325": ["Görsel Sosyoloji","L","toplum"],
+  "SOC 325": ["Görsel Sosyoloji","L","kamera"],
   "SOC 328": ["Din Sosyolojisi","L","toplum"],
   "SOC 330": ["Modern Toplumda İş ve Meslekler","L","kurek"],
   "SOC 335": ["Müzik Sosyolojisi","L","muzik"],
@@ -4049,7 +4075,7 @@ const OKUL_DERSLERI = {
   "SOC 375": ["Yoksulluk ve Sosyal Politika","L","basamak"],
   "SOC 380": ["Çevre Sosyolojisi","L","yaprak"],
   "SOC 390": ["Etnisite ve Irk Sosyolojisi","L","kimlik-karti"],
-  "SOC 400": ["Statü, İktidar ve Refah","L","basamak"],
+  "SOC 400": ["Statü, İktidar ve Refah","L","tac"],
   "SOC 402": ["Sosyolojide Seçilmiş Konular","L","toplum"],
   "SOC 410": ["Tarihte Mitler, İnançlar ve Düşünceler","L","kum-saati"],
   "SOC 413": ["Kır Sosyolojisi","L","bugday"],
@@ -4060,7 +4086,7 @@ const OKUL_DERSLERI = {
   "SOC 421": ["İktidar ve Toplumsal Kontrol","L","gozetim-kamerasi"],
   "SOC 422": ["Sosyolojide Seçilmiş Konular","L","toplum"],
   "SOC 423": ["Toplumsal Hareketler","L","el"],
-  "SOC 425": ["Filmlerle Sosyoloji","L","toplum"],
+  "SOC 425": ["Filmlerle Sosyoloji","L","bilet"],
   "SOC 430": ["Toplumsal Cinsiyet ve Değişim","L","cinsiyet"],
   "SOC 440": ["Sanat Sosyolojisi","L","cerceve"],
   "SOC 445": ["Kültür ve Toplum","L","testi"],
@@ -4070,7 +4096,7 @@ const OKUL_DERSLERI = {
   "SOC 497": ["Sosyoloji Projesi","L","anket"],
   "SOC 498": ["Sosyoloji Projesi II","L","anket"],
   "SOC 499": ["Sosyoloji Projesi I","L","anket"],
-  "SPN 101": ["İspanyolca I","Ö","dil"],
+  "SPN 101": ["İspanyolca I","Ö","dil-ispanyolca"],
   "ST 104": ["Staj (4 hafta)","L","staj"],
   "ST 110": ["Staj","Ö","staj"],
   "ST 200": ["Staj I","L","staj"],
@@ -4119,7 +4145,7 @@ const OKUL_DERSLERI = {
   "TDS 206": ["Tıbbi Sekreterlikte Örnek Olgular","Ö","dosya"],
   "TDS 207": ["Tıbbi Dokümantasyon III","Ö","dosya"],
   "TDS 208": ["Sağlık Kurumlarında Halkla İlişkiler","Ö","halkla-iliskiler"],
-  "TDS 210": ["Kanser Kayıt Prensipleri ve Yöntemleri","Ö","dosya"],
+  "TDS 210": ["Kanser Kayıt Prensipleri ve Yöntemleri","Ö","kurdele"],
   "TDS 212": ["Mesleki Yazışma Teknikleri II","Ö","posta-kutusu"],
   "TDS 214": ["Yazılı Anlatım","Ö","kalem"],
   "TDS 215": ["Klinikte Eğitim ve Uygulama","Ö","staj"],
@@ -4158,9 +4184,9 @@ const OKUL_DERSLERI = {
   "TLT 201": ["Temel Laboratuvar Uygulamaları I","Ö","deney-tupleri"],
   "TLT 202": ["Temel Laboratuvar Uygulamaları II","Ö","deney-tupleri"],
   "TLT 203": ["Tıbbi Biyoloji ve Genetik","Ö","kromozom"],
-  "TLT 204": ["Tıpta Kullanılan Biyomalzemeler","Ö","hucre"],
+  "TLT 204": ["Tıpta Kullanılan Biyomalzemeler","Ö","implant"],
   "TLT 205": ["Tıbbi Laboratuvarda Organizasyon","Ö","deney-tupleri"],
-  "TLT 206": ["Biyosensörler","Ö","cihaz"],
+  "TLT 206": ["Biyosensörler","Ö","seker-olcer"],
   "TLT 207": ["İmmunolojik Yöntemler","Ö","mikrop"],
   "TLT 208": ["Nanotıp ve Nanorobotlar","Ö","molekul"],
   "TLT 210": ["Nükleer Tıp","Ö","rontgen"],
@@ -4172,14 +4198,14 @@ const OKUL_DERSLERI = {
   "TLT 223": ["Sterilizasyon ve Dezenfeksiyon Yöntemleri","Ö","sabun-pompa"],
   "TLTST 104": ["Staj (4 hafta)","Ö","staj"],
   "TLTST 204": ["Staj (4 hafta)","Ö","staj"],
-  "TMD 001": ["Tamamlayıcı Mühendislik Dersleri","L","kitap"],
-  "TMD 002": ["Tamamlayıcı Mühendislik Dersleri","L","kitap"],
+  "TMD 001": ["Tamamlayıcı Mühendislik Dersleri","L","secmeli"],
+  "TMD 002": ["Tamamlayıcı Mühendislik Dersleri","L","secmeli"],
   "TRH 100": ["Atatürk İlkeleri ve İnkılap Tarihi","ÖL","anit"],
   "TRH 101": ["Atatürk İlkeleri ve İnkılap Tarihi I","ÖL","anit"],
   "TRH 102": ["Atatürk İlkeleri ve İnkılap Tarihi II","ÖL","anit"],
-  "TRK 100": ["Türk Dili","ÖL","dil"],
-  "TRK 101": ["Türk Dili I","ÖL","dil"],
-  "TRK 102": ["Türk Dili II","ÖL","dil"],
+  "TRK 100": ["Türk Dili","ÖL","dil-turkce"],
+  "TRK 101": ["Türk Dili I","ÖL","dil-turkce"],
+  "TRK 102": ["Türk Dili II","ÖL","dil-turkce"],
   "TS 101": ["Anatomi","Ö","kemik"],
   "TS 102": ["Farmakoloji","Ö","hap"],
   "TS 103": ["Fizyoloji","Ö","kalp"],
@@ -4188,7 +4214,7 @@ const OKUL_DERSLERI = {
   "TS 109": ["Temel Fizik","Ö","atom"],
   "TS 110": ["Yara Bakımı","Ö","yara-bandi"],
   "TS 111": ["Temel Kimya","Ö","erlen"],
-  "TS 112": ["Matematik","Ö","abakus"],
+  "TS 112": ["Matematik","Ö","dort-islem"],
   "TS 114": ["Genel Biyoloji","Ö","hucre"],
   "TS 115": ["Tıbbi ve Radyolojik Terminoloji","Ö","rontgen"],
   "TS 120": ["İlk Yardım","Ö","yara-bandi"],
@@ -4212,7 +4238,7 @@ const OKUL_DERSLERI = {
   "TS 217": ["Enfeksiyon Hastalıkları ve Korunma","Ö","mikrop"],
   "TS 218": ["Müşteri İlişkileri","Ö","musteri"],
   "TS 219": ["Sağlık Yönetimi","Ö","halk-sagligi"],
-  "TS 220": ["Hastalık Bilgisi","Ö","termometre"],
+  "TS 220": ["Hastalık Bilgisi","Ö","hastalik"],
   "TS 221": ["Eleştirel Düşünme","Ö","dusunur"],
   "TS 222": ["Tedarik Zinciri ve Satın Alma","Ö","zincir"],
   "TS 223": ["Sterilizasyon ve Dezenfeksiyon Yöntemleri","Ö","sabun-pompa"],
@@ -4221,13 +4247,13 @@ const OKUL_DERSLERI = {
   "TS 226": ["Yaratıcı Düşünme","Ö","ampul"],
   "TS 227": ["Sağlık Teknikerleri İçin Medikal İngilizce","Ö","tip-ingilizcesi"],
   "TS 228": ["Sağlık Hizmetlerinde Veri Analizi ve Uygulamaları","Ö","sacilim"],
-  "TS 229": ["Sağlık Hizmetlerinde Veri Görselleştirme ve Raporlama","Ö","sacilim"],
+  "TS 229": ["Sağlık Hizmetlerinde Veri Görselleştirme ve Raporlama","Ö","infografik"],
   "TS 230": ["Bilim Tarihi ve Felsefesi","Ö","dusunur"],
   "TS 231": ["Sağlık Hizmetlerinde Yapay Zeka Kullanımı ve Uygulamaları","Ö","yapay-zeka"],
   "TS 232": ["Sağlık Hizmetlerinde Yapay Zeka ve İleri Teknolojiler","Ö","yapay-zeka"],
-  "TURK 100": ["Türk Dili","L","dil"],
-  "TURK 101": ["Türk Dili I","Ö","dil"],
-  "TURK 102": ["Türk Dili II","Ö","dil"],
+  "TURK 100": ["Türk Dili","L","dil-turkce"],
+  "TURK 101": ["Türk Dili I","Ö","dil-turkce"],
+  "TURK 102": ["Türk Dili II","Ö","dil-turkce"],
   "UB 501": ["HÜCRE BİLİMİ ve GELİŞİM BİYOLOJİSİ","Y","hucre"],
   "UB 502": ["İNFERTİLİTE ve İLİŞKİLİ PATOLOJİLER","Y","bebek"],
   "UB 503": ["ÜREME SİSTEMİ YAPISI ve GELİŞİMİ","Y","embriyo"],
@@ -4261,7 +4287,7 @@ const OKUL_DERSLERI = {
   "VCD 320": ["Dijital Medyayı Anlamak","L","sosyal-medya"],
   "VCD 331": ["Etkileşim Tasarımının Temelleri","L","arayuz"],
   "VCD 340": ["Tasarımda Göstergebilim","L","yapboz"],
-  "VCD 350": ["İleri Çizim Teknikleri","L","pergel"],
+  "VCD 350": ["İleri Çizim Teknikleri","L","palet"],
   "VCD 400": ["Arayüz Tasarımı","L","arayuz"],
   "VCD 410": ["Reklam Fotoğrafçılığı","L","kamera"],
   "VCD 421": ["Dijital İllüstrasyon","L","tablet-kalem"],
@@ -4297,8 +4323,8 @@ const OKUL_DERSLERI = {
   "VCOM 206": ["Iliskisel Veritabani Sistemleri","Ö","veritabani"],
   "VCOM 207": ["Yapısal Programlama","Ö","akis-semasi"],
   "VCOM 208": ["Yapısal Programlama","Ö","akis-semasi"],
-  "VCOM 209": ["Yapısal Tasarım Yöntemleri","Ö","kiris"],
-  "VCOM 210": ["Yapısal Tasarim Yöntemleri","Ö","kiris"],
+  "VCOM 209": ["Yapısal Tasarım Yöntemleri","Ö","uml"],
+  "VCOM 210": ["Yapısal Tasarim Yöntemleri","Ö","uml"],
   "VCOM 211": ["Nesneye Yönelik Programlama","Ö","nesne-bloklari"],
   "VCOM 212": ["Nesneye Yönelik Programlama","Ö","nesne-bloklari"],
   "VCOM 213": ["Yazılım Geliştirme Uygulamasi II","Ö","dallanma"],
@@ -4399,8 +4425,8 @@ const OKUL_DERSLERI = {
   "YB 101": ["Yaşlı Bakım İlke ve Uygulamaları I","Ö","tekerlekli-sandalye"],
   "YB 102": ["Yaşlı Bakım İlke ve Uygulamaları II","Ö","tekerlekli-sandalye"],
   "YB 106": ["Yaşlılarda Fiziksel Aktivite","Ö","kosu"],
-  "YB 108": ["Geriatrik Nöro-Psikiyatri","Ö","baston"],
-  "YB 118": ["Geriatrik Nöro-Psikiyatri","Ö","baston"],
+  "YB 108": ["Geriatrik Nöro-Psikiyatri","Ö","beyin"],
+  "YB 118": ["Geriatrik Nöro-Psikiyatri","Ö","beyin"],
   "YB 119": ["Temel Gerontoloji","Ö","baston"],
   "YB 150": ["Yaşlılarda Davranış Sorunları ve Uyum","Ö","zihin"],
   "YB 180": ["Bağımlılık ve Bağımlılıkla Mücadele","Ö","sigara"],
@@ -4414,7 +4440,7 @@ const OKUL_DERSLERI = {
   "YB 210": ["Terminal Dönem Yaşlı Bakımı","Ö","yatak"],
   "YB 211": ["Yaşlı Bakım İlke ve Uygulamaları III","Ö","tekerlekli-sandalye"],
   "YB 212": ["Mesleki Uygulama II","Ö","staj"],
-  "YB 230": ["Uğraş Terapisi","Ö","halka-oyuncak"],
+  "YB 230": ["Uğraş Terapisi","Ö","yumak"],
   "YB 240": ["Yaşlıda Romatolojik Hastalıklar","Ö","kemik"],
   "YB 250": ["Yaşlıda Nörolojik Hastalıklar","Ö","beyin"],
   "YB 260": ["Yaşlılarda Beslenme","Ö","elma"],
@@ -4423,11 +4449,11 @@ const OKUL_DERSLERI = {
   "YD 501": ["Tasarım Perspektifleri","Y","pergel"],
   "YD 502": ["İmgesel ve Gelecekçi Yat Tasarım Çalışmaları","Y","gemi"],
   "YD 503": ["Gemi Mühendisliğinin İlkeleri","Y","gemi"],
-  "YD 504": ["Yat Yapım Yöntemleri ve Malzemeleri","Y","gemi"],
-  "YD 505": ["Direnç,Sevk ve Performans","Y","merdiven"],
+  "YD 504": ["Yat Yapım Yöntemleri ve Malzemeleri","Y","malzeme"],
+  "YD 505": ["Direnç,Sevk ve Performans","Y","damla"],
   "YD 506": ["Yat Tasarımı Tarihi","Y","gemi"],
-  "YD 507": ["Bilgisayar Destekli Yat Tasarımı","Y","gemi"],
-  "YD 508": ["Yatlar için İçmekan Malzemeleri, Bileşenleri ve Uygulamaları","Y","gemi"],
+  "YD 507": ["Bilgisayar Destekli Yat Tasarımı","Y","cizim-ekrani"],
+  "YD 508": ["Yatlar için İçmekan Malzemeleri, Bileşenleri ve Uygulamaları","Y","koltuk"],
   "YD 509": ["Yaratıcılık ve İşlevsel Sistem Tasarımı","Y","ampul"],
   "YD 510": ["Ergonomi ve Güvenlik","Y","masa-basi"],
   "YD 511": ["Yat Tasarım Studyosu I","Y","gemi"],

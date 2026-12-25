@@ -14,6 +14,8 @@ try {
   await J("degistir((d) => { d.sinir[DERSLER[0].id] = 9; }); 1"); await bekle(100); await git(); await sakin(); esit("kapanıp açılınca kayıtlar durur", await J("[kurulu, durum.sinir[DERSLER[0].id], DERSLER.length > 2]"), [true, 9, true]);
   esit("kilit bırakılır", depo.has("kilit"), false);
   for (const y of ["bugun", "mesajlar", "takvim", "devamsizlik", "notlar", "dersler", "ayarlar"]) { await t.yol(`#${y}`); esit(`${y}: telefon ekranında sorunsuz`, JSON.parse(await J(DENETIM))[0], []); }
+  await t.yol("#takvim/kulupler/tumu"); await t.olsun("ETKINLIKLER", 8000); await sakin(); await t.yol(`#takvim/kulupler/tumu/${await J('ETKINLIKLER.find((e) => e.ad === "Uydurma turnuva").id')}`);
+  de("kulüp etkinliğinin afişi uygulamada da gelir", await t.olsun(`kok.querySelector("img.afis")?.naturalWidth`, 8000));
   const izle = await J("KAYITLAR.find((k) => k.ilerleme > 0 && k.ilerleme < 100) ?? KAYITLAR[0]"); await t.yol(`#ders/${izle.ders}`); await t.tik('.ders-ust a[href$="/kayitlar"]'); await bekle(150);
   esit("Panopto düğmesi dersin kayıtlarını açar", await J("[document.querySelectorAll('h1').length, /kayıt/.test(kok.innerText)]"), [1, true]); esit("kayıtlar: telefon ekranında sorunsuz", JSON.parse(await J(DENETIM))[0], []); await t.foto("uygulama-kayitlar", true);
   esit("bağlantılar gömülü oynatıcıya gider", await J("[...kok.querySelectorAll('main a[target]')].filter((a) => a.href.includes('Embed.aspx?id=')).length >= KAYITLAR.filter((k) => k.ders === location.hash.split('/')[1]).length"), true);
@@ -47,5 +49,8 @@ try {
   ayar.girisler = ["ieulearn", "obs"]; await J("girisleriOku()"); await t.yol("#ayarlar"); esit("Ayarlar kayıtlı girişleri gösterir, telefon ekranında sorunsuz", [await J(`[...kok.querySelectorAll("[data-eylem=giris-sil]")].map((e) => e.dataset.id)`), JSON.parse(await J(DENETIM))[0]], [["ieulearn", "obs"], []]); await t.foto("uygulama-ayarlar", true);
   await t.tik("#giris-sil-obs"); await bekle(150); esit("kayıtlı giriş silinir", [ayar.girisler, await J("girisler")], [["ieulearn"], ["ieulearn"]]);
   await t.tik("#giris-sil-ieulearn"); await bekle(150); await t.sema("dark"); esit("son giriş silinince boş hali yazar, koyu temada sorunsuz", [/Kayıtlı giriş yok/.test(await J("kok.innerText")), JSON.parse(await J(DENETIM))[0]], [true, []]); await t.foto("uygulama-ayarlar-bos-koyu", true); await t.sema("light");
+  // Tema telefonun çubuklarına da geçer. Rengi Orb.java verir, o telefonda denenir.
+  ayar.temalar = []; await t.yol("#ayarlar"); await t.tik("#tema-koyu"); await bekle(150); await J("degistir((d) => { d.sinir.x = 1; }); 1"); await bekle(150); esit("seçilen tema uygulamaya bir kez geçer", ayar.temalar, ["koyu"]);
+  await git(); await sakin(); await bekle(150); esit("açılışta saklanan tema geçer", ayar.temalar, ["koyu", "koyu"]); await J("durum = { ...durum, tema: 'acik' }; temaUygula(); 1"); await bekle(150); esit("başka yerden gelen tema geçer", ayar.temalar.at(-1), "acik"); await J("EYLEMLER.tema({ id: 'otomatik' }); 1"); await bekle(150); esit("otomatiğe dönülür", ayar.temalar.at(-1), "otomatik");
   esit("betik hatası yok", t.olaylar.filter((x) => x.sessionId === ana && (x.method === "Runtime.exceptionThrown" || (x.method === "Log.entryAdded" && x.params.entry.level === "error"))).map((x) => x.params.exceptionDetails?.exception?.description ?? `${x.params.entry.text} ${x.params.entry.url}`), []); await t.yol("#bugun"); console.log(await t.foto("uygulama-bugun"));
 } catch (h) { de("test yarıda kaldı", false, h.stack); } finally { await t.kapat(); }

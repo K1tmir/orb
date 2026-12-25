@@ -97,14 +97,21 @@ async function metinGetir(m) {
   } catch (h) { if (!(h instanceof Sorun)) console.error(h); getirilemedi.add(m.id); if (h.hal === "giris") sistem[m.sistem].hal = h.hal; } // oturum bitmiş: hemen söylenir, dönünce beklemeden okunur
   getiriliyor.delete(m.id); veriyiYenile();
 }
-// Kulüp etkinliğinin afişi: yalnızca açılan etkinliğinki, bir kez iner. Geçen etkinliklerinki silinir.
+// Kulüp etkinliğinin afişi bir kez iner. Geçen etkinliklerinki silinir.
 async function afisGetir(yol) {
   if (ornek || getiriliyor.has(yol) || getirilemedi.has(yol)) return; getiriliyor.add(yol);
   try {
     const { resim } = await iste("afis", { yol }); if (!resim) throw new Sorun("okunamadi");
     const kalan = new Set(ETKINLIKLER?.map((e) => e.afis)); afisler = { ...Object.fromEntries(Object.entries(afisler).filter(([k]) => kalan.has(k))), [yol]: resim }; await sakla({ afis: afisler });
   } catch (h) { if (!(h instanceof Sorun)) console.error(h); getirilemedi.add(yol); }
-  getiriliyor.delete(yol); sessizCiz();
+  getiriliyor.delete(yol); if (kok.querySelector("div.afis")) sessizCiz(); // açık etkinlik afiş bekliyor
+}
+// Kulüpler açıkken yaklaşanların afişleri sırayla önceden iner. Açılan etkinliğinki sıra beklemez (etkinlikOku).
+// shortcut: en yakın 12 etkinlik, eklenti deposu 10 MB ve kayıtlarla ortak. Etkinlik çoğalırsa sınırsız depo izni gerekir.
+let afisSirasi = false;
+async function afisleriGetir() {
+  if (afisSirasi) return; afisSirasi = true;
+  try { for (const e of (ETKINLIKLER ?? []).filter((x) => x.afis && !gecti(x.bit)).slice(0, 12)) { if (!adres().startsWith("takvim/kulupler")) break; if (!afisler[e.afis]) await afisGetir(e.afis); } } finally { afisSirasi = false; }
 }
 const saklaOkul = (id) => { const { bulunan, ...veri } = okul[id]; return sakla({ [`okul:${id}`]: isaretle(veri) }); };
 // 30 günden eski mailler Webmail'in kendi aramasıyla bulunur ve saklanmaz, sekme kapanınca gider.

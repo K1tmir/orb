@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- logo/svg/orb-app-icon.svg. Ölçek, simge ortadaki 66 birimlik güvenli daireye sığsın diye. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <group android:scaleX="0.23" android:scaleY="0.23" android:translateX="24.56" android:translateY="24.33">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M38.3 106A89.7 89.7 0 1 1 217.7 106A89.7 89.7 0 1 1 38.3 106Z" />
+    <path android:fillColor="#2B7CC0" android:fillType="evenOdd" android:pathData="M43.67 137.44Q73.37 130.48 97 118.2Q97 94 104.5 78 Q84 80 64 94 Q76 68 100 67.5 Q88 54 71 50.5 Q94 42 110 63.5 Q126 43 149 53.5 Q132 56 120.5 67.5 Q146 69 155 94.5 Q136 82 115.5 78 Q113.5 96 119 119.01Q152.21 136.63 213.88 132.92A90 90 0 1 0 43.67 137.44ZM63.61 191.45A107 107 0 0 0 192.39 191.45L202.88 230.41Q206 242 194 242H62Q50 242 53.12 230.41Z" />
+    <path android:fillColor="#FE6B01" android:fillType="evenOdd" android:pathData="M49.19 149.46Q83.7 141.29 108 127Q141.33 150.33 207.98 147.28A90 90 0 0 1 200.05 159.93C183.17 160.94 171.19 163.47 156 166C132 170 116 158 84 164C112 172 128 184 156 184C162.75 184 168.96 183.46 175.09 182.7A90 90 0 0 1 49.19 149.46Z" />
+    <path android:fillColor="#FE6B01" android:fillType="evenOdd" android:pathData="M156 72A20 20 0 1 1 196 72A20 20 0 1 1 156 72Z" />
+  </group>
+</vector>

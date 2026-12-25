@@ -8,7 +8,7 @@
 
   const b64 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
   const bayt = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt());
-  window.yerliPanopto = () => de("panoptoBagla");
+  window.yerliPanopto = () => de("panoptoBagla"); window.yerliTema = (tema) => de("tema", { tema });
   window.yerliGirisler = () => de("girisler"); window.yerliGirisSil = (id) => de("girisSil", { id }); // yalnızca hangileri kayıtlı: şifre bu sayfaya gelmez
   window.yerliIndir = async (ad, icerik, tur) => {
     if (icerik instanceof Blob) { // zip büyük olabilir: parça parça yazılır
@@ -26,7 +26,7 @@
     const r = new Request(adres, { method, headers, body }); // tarayıcı FormData'yı ve sınırını kendisi yazar
     const x = await Promise.race([de("istek", { adres, yontem: method, basliklar: Object.fromEntries(r.headers), govde: body == null ? null : b64(new Uint8Array(await r.arrayBuffer())), cerez: credentials === "include" }),
       new Promise((_, j) => signal?.addEventListener("abort", () => j(signal.reason)))]);
-    const govde = bayt(x.govde); return { status: x.durum, url: x.adres, headers: new Headers(x.tur ? { "Content-Type": x.tur } : {}), ok: x.durum >= 200 && x.durum < 300, text: async () => new TextDecoder().decode(govde), arrayBuffer: async () => govde.buffer };
+    const govde = bayt(x.govde); return { status: x.durum, url: x.adres, headers: new Headers(x.tur ? { "Content-Type": x.tur } : {}), ok: x.durum >= 200 && x.durum < 300, text: async () => new TextDecoder().decode(govde), arrayBuffer: async () => govde.buffer, blob: async () => new Blob([govde], { type: x.tur ?? "" }) };
   };
 
   // OBS sayfasında çalıştırma: evaluateJavascript sözün bitmesini beklemez, sonuç sayfada durur ve sorulur. Sayfa bu arada değişirse sonuç da gider: null.

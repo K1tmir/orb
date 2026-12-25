@@ -229,7 +229,7 @@ export const sinavSatiri = (kod, bas, bitis, yer, ek = {}) => ({ sinav_tarihi: `
 // Okulun sunucuları gibi davranır. giris: hangi sistemlerde oturum açık. bozuk: çöken sunucu (host) ya da yapısı değişmiş sayfa (yol). o.bozan: IEULearn sayfasının yalnızca bir parçasını değiştirir.
 const CEREZ = "PHPSESSID=uydurma; path=/; Secure; HttpOnly; SameSite=Lax";
 const HTML = (body, headers = {}) => ({ headers, body }), JSONC = (body) => ({ headers: { "Content-Type": "application/json" }, body });
-const AFIS = readFileSync(new URL("../logo/png/orb-wordmark-black.png", import.meta.url)); // 960 pikselden geniş herhangi bir resim
+const AFIS = readFileSync(new URL("../logo/png/orb-horizontal-black.png", import.meta.url)); // 1200 pikselden geniş herhangi bir resim
 export const uydurmaCevap = (o, giris, bozuk) => async (host, yol, { yontem, govde, basliklar }) => {
   const u = new URL(yol, `https://${host}`), p = u.pathname, m = (r) => p.match(r)?.[1];
   if (bozuk.has(host)) return { status: 503, body: "bakım" };

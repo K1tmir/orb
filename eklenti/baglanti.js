@@ -7,7 +7,7 @@ class Sorun extends Error { constructor(hal, eksik = "") { super(hal); this.hal 
 async function sor(istek) { if (ornek) return { hata: "ag" }; const uyanik = setInterval(() => chrome.runtime.sendMessage({ kaynak: "ses" }).catch(() => {}), 10000); try { return await chrome.runtime.sendMessage(istek); } finally { clearInterval(uyanik); } }
 // Uygulamadaki teknik rapor (yenile.js, "tanilama") için her isteğin son sonucu, yalnızca bellekte. Kişisel hiçbir şey girmez: sayfanın yazısı, sorgu, sayılar, uzun ya da adres içeren yol parçaları atılır.
 const izler = new Map(), rakamsiz = (s) => s.replace(/\d/g, "#"), izYaz = (ad, x) => { if (RAPOR) izler.set(rakamsiz(ad), `${new Date().toLocaleTimeString("tr-TR")} ${x.filter(Boolean).join(", ")}`); };
-const izYeri = (adres) => { let u; try { u = new URL(adres); } catch { return ""; } return u.host + u.pathname.split("/").map((x) => (x.length > 32 || /[%@]/.test(x) ? "…" : rakamsiz(x))).join("/"); };
+const izYeri = (adres) => { let u; try { u = new URL(adres); } catch { return ""; } return u.host + u.pathname.replace(/(\/event-documents\/).*/, "$1…").split("/").map((x) => (x.length > 32 || /[%@]/.test(x) ? "…" : rakamsiz(x))).join("/"); }; // afişin adı hangi etkinliğe bakıldığını söyler: rapora girmez
 function izBirak(ad, r) {
   if (!RAPOR) return; const { iz } = r ?? {}, metin = r?.metin ?? "";
   izYaz(ad, [r ? r.hata && `hata ${r.hata}` : "cevap yok", r?.durum && `HTTP ${r.durum}`, r?.adres && izYeri(r.adres), ...["eskimis", "dolu", "dondu", "mesgul"].filter((x) => r?.[x]), iz && `numara ${r.no ? "var" : "yok"}, sayfa ${iz.sayfa}, menü ${iz.menu}, imzalı ${iz.imzali}, geçiş ${iz.gecis}, çerçeve ${rakamsiz(iz.cerceve)}, menüde olmayan: ${iz.yok.join(" / ") || "yok"}`,
