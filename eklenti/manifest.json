@@ -80,6 +80,7 @@
       "data_collection_permissions": {
         "required": [
           "personallyIdentifyingInfo",
+          "personalCommunications",
           "searchTerms",
           "websiteContent"
         ]
