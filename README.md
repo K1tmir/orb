@@ -7,11 +7,11 @@
 
 Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. IEULearn, OBS, öğrenci webmail'i, Panopto ve sınav sitesindeki bilgilerini tek sayfada gösterir: ders programı, ödevler, sınavlar, mesajlar, notlar, devamsızlık ve transkript.
 
-Android uygulaması da var, yeni çıktı ve şimdiye kadar tek bir telefonda denendi. Bu depoda olup yayımlanan sürümde (0.5.0) henüz olmayan: kendi Google Drive'ınla cihazlar arası senkron. Safari ve App Store planlanıyor.
+Android uygulaması da var, yeni çıktı ve şimdiye kadar tek bir telefonda denendi. İstersen bilgisayarın ile telefonun kendi Google Drive'ın üzerinden eşitlenir. Safari ve App Store planlanıyor.
 
 **Orb resmî değildir.** Bir öğrenci projesidir, üniversiteyle bağlantısı yoktur. Notlarda, tarihlerde ve devamsızlıkta geçerli olan her zaman okulun kendi sistemidir.
 
-*In English: Orb is an unofficial browser extension for students of İzmir University of Economics. It reads the university's student systems with your own signed-in session and shows them on one page. There is no server, and your data stays in your browser. The interface and the code comments are in Turkish.*
+*In English: Orb is an unofficial browser extension for students of İzmir University of Economics. It reads the university's student systems with your own signed-in session and shows them on one page. There is no server of our own. Your data stays on your device unless you turn on sync, which also writes it to your own Google Drive. The interface and the code comments are in Turkish.*
 
 ## Kurmadan önce bil
 
@@ -73,7 +73,7 @@ Orb Chromium, Firefox ve Waterfox'ta uydurma bir okulla denendi. Chrome ve Edge 
 | `eklenti/dersler.js` | Okulun herkese açık AKTS kataloğundan ders adları ve derslerin simgeleri. |
 | `logo/` | Logo dosyaları ve kullanım kılavuzu. |
 
-Derleme adımı ve bağımlılık yok, dosyalar olduğu gibi çalışır. `sh paketle.sh yayin` eklentinin indirilen iki dosyasını `yayin/` klasöründe yapar, senkron içlerinde kapalıdır. Android uygulamasını aynı içerikle derlemek için `android/` içinde `gradle -Peklenti=../yayin/eklenti assembleRelease`. `sh paketle.sh` aynısını senkronla yapar. Projeyi çatallarsan sayfanın adresini `eklenti/arkaplan.js`, `eklenti/manifest.json` ve `test/sahte.mjs` içinde değiştir.
+Derleme adımı ve bağımlılık yok, dosyalar olduğu gibi çalışır. `sh paketle.sh yayin` eklentinin indirilen iki dosyasını `yayin/` klasöründe yapar. Android uygulamasını aynı içerikle derlemek için `android/` içinde `gradle -Peklenti=../yayin/eklenti assembleRelease`. Projeyi çatallarsan sayfanın adresini `eklenti/arkaplan.js`, `eklenti/manifest.json` ve `test/sahte.mjs` içinde değiştir. Senkron için `eklenti/senkron.js` içindeki `GOOGLE_KIMLIK` yerine kendi Google Cloud kimliğini yaz ya da boş bırak: boşken senkron görünmez.
 
 ## Testler
 

@@ -2,7 +2,7 @@ import groovy.json.JsonSlurper
 
 plugins { id "com.android.application" version "9.5.3" }
 
-// -Peklenti=../yayin/eklenti: herkese açık sürüm, senkronsuz (paketle.sh)
+// -Peklenti=../yayin/eklenti: herkese açık sürüm (paketle.sh)
 def eklenti = file(providers.gradleProperty("eklenti").getOrElse("../eklenti")), bildirge = new JsonSlurper().parse(new File(eklenti, "manifest.json"))
 // İmza anahtarı ve şifresi projede durmaz: ~/.orb/imza.properties
 def imza = new Properties(), imzaDosyasi = new File(System.getProperty("user.home"), ".orb/imza.properties")
