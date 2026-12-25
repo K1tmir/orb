@@ -29,23 +29,24 @@ Ayrıntılar: [gizlilik politikası](GIZLILIK.md) ([English](GIZLILIK.md#privacy
 
 ## Kurulum
 
-Adımlar [Orb'un sayfasında](https://k1tmir.github.io/orb/) da var. Şimdilik mağazalarda yok, dosyayı buradan indirip kuruyorsun.
+Adımlar [Orb'un sayfasında](https://k1tmir.github.io/orb/) da var.
+
+**Chrome, Edge ve öteki Chromium tarayıcıları (123 ve üstü)**
+
+[Chrome Web Mağazası'ndan ekle](https://chromewebstore.google.com/detail/orb/boinfjdmdmemfpoiajolehebpkffidfi). Edge önce başka mağazalardan gelen eklentilere izin vermeni isteyebilir.
 
 **Waterfox**
 
 1. [orb.xpi](https://github.com/K1tmir/orb/releases/latest/download/orb.xpi) dosyasını indir.
 2. `about:addons` sayfasında dişli simgesine bas, "Dosyadan eklenti kur" de ve dosyayı seç.
 
-**Chrome, Edge ve öteki Chromium tarayıcıları (123 ve üstü)**
-
-1. [orb-chrome.zip](https://github.com/K1tmir/orb/releases/latest/download/orb-chrome.zip) dosyasını indir ve kalıcı bir klasöre çıkar. Tarayıcı eklentiyi her açılışta o klasörden okur, silersen Orb da gider.
-2. `chrome://extensions` sayfasında "Geliştirici modu"nu aç, "Paketlenmemiş öğe yükle" de ve çıkardığın klasörü seç.
-
 **Firefox (140 ve üstü)** Orb imzalı olmadığı için şimdilik yalnızca geçici kurulur, tarayıcı kapanınca kalkar: `about:debugging#/runtime/this-firefox` sayfasında "Geçici eklenti yükle" de ve `orb.xpi` dosyasını seç.
 
 Kurulunca Orb kendiliğinden açılır ve sırayla neye giriş yapacağını söyler. Sonra araç çubuğundaki Orb simgesiyle açarsın, tarayıcı izin sorarsa onayla.
 
-**Güncelleme** kendiliğinden gelmez. Waterfox'ta yeni `orb.xpi` dosyasını eskisinin üstüne kur, sonra bir kez Orb simgesine bas ve izin sorarsa onayla. Chrome'da yeni dosyaları aynı klasöre çıkar ve `chrome://extensions` sayfasında Orb'u yenile. Kayıtların kalır.
+**Güncelleme** Chrome Web Mağazası'ndan kurduysan kendiliğinden gelir. Waterfox'ta gelmez: yeni `orb.xpi` dosyasını eskisinin üstüne kur, sonra bir kez Orb simgesine bas ve izin sorarsa onayla. Kayıtların kalır.
+
+**Chrome'a daha önce klasörden kurduysan** mağazadaki ayrı bir eklenti sayılır, kayıtların ona kendiliğinden geçmez. Önce Ayarlar'dan yedek al, eski Orb'u kaldır, mağazadakini kur, yedeği geri yükle.
 
 **Waterfox'ta 0.2.0 ya da daha eskisinden geçerken** bir kereliğine: eklentinin kimliği değişti, yenisi eskisinin üstüne kurulmaz. Önce Ayarlar'dan yedek al, eski Orb'u kaldır, yenisini kur, yedeği geri yükle.
 
