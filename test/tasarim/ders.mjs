@@ -47,5 +47,20 @@ for (const [id, no, bek] of [["ce221", 13, "Bölüm 9.1, 9.2"], ["ce221", 7, nul
 d("önerilen kitabın adı kalır", (await J(`hazirlikOku("ce221",KAYNAKLAR.ce221.onerilen[0]+" (Bölüm 4)")`)) === "Bölüm 4, Algoritmalar");
 await t.yol("#ders/ce221"); await t.tik('.ders-ust nav a[href="#devamsizlik"]'); await t.bekle(150); d("devamsızlık düğmesi", (await J("location.hash")) === "#devamsizlik");
 await t.yol("#ders/eng310"); { const s = await J(`[...document.querySelectorAll(".isler .govde")].map(e=>{const k=e.querySelector("small").cloneNode(true);k.querySelectorAll(".gizli").forEach(x=>x.remove());return k.textContent.trim()}).join("|")`); d("saatin başında satır numarası yok, dersin adı yinelenmez", /^\d\d:\d\d\|\d\d:\d\d, .*\|\d\d:\d\d, /.test(s) && !s.includes("Akademik Yazım"), s); }
+// Ders defteri: her harfte saklanır, yazarken çizim ve başka yerden gelen metin araya girmez.
+{ const kutu = `document.getElementById("defter")`, es = async (ad, ifade, bek) => { const v = JSON.stringify(await J(ifade)); d(`defter: ${ad}`, v === JSON.stringify(bek), v); }, metin = "\n<b>vize</b> & \"9.1\"\nson", CE = "ce221", saklanan = `await chrome.storage.local.get("kendi").then(x=>x.kendi.defter)`;
+  const uzak = (x) => J(`(()=>{durum={...durum,defter:{ce221:${JSON.stringify(x)}}}; sessizCiz(); return 1})()`);
+  await t.yol(`#ders/${CE}`); await es("geniş ekranda sağ sütunda", `${kutu}.getBoundingClientRect().left>kok.querySelector(".ders-icerik").getBoundingClientRect().right`, true);
+  await t.boyut(390, 844); await es("dar ekranda konulardan önce, taşmadan", `[${kutu}.getBoundingClientRect().bottom<kok.querySelector(".ders-icerik").getBoundingClientRect().top,document.documentElement.scrollWidth<=390]`, [true, true]); await t.boyut(1440, 900);
+  await t.tik("#defter"); await t.yaz(metin); await es("saklanır", saklanan, { [CE]: metin });
+  await J(`${kutu}.setSelectionRange(3,5);window.eskiKutu=${kutu};degistir(d=>{d.biten=["x"]});sessizCiz();1`); await es("arka plandaki çizim alana dokunmaz", `[document.activeElement===eskiKutu,eskiKutu.isConnected,eskiKutu.selectionStart,eskiKutu.selectionEnd]`, [true, true, 3, 5]);
+  await J(`odakIste="hepsini-indir";ciz();1`); await es("baştan çizilince odak ve imleç yerinde", `[document.activeElement.id,${kutu}.selectionStart,${kutu}.selectionEnd,${kutu}.value]`, ["defter", 3, 5, metin]);
+  await J(`${kutu}.setSelectionRange(99,99);1`); await t.yaz("!"); await uzak("başka"); await es("yazarken gelen metin ezmez", `[${kutu}.value,durum.defter.ce221,(${saklanan}).ce221]`, Array(3).fill(`${metin}!`));
+  await J("defterYazildi=0;1"); await uzak("öteki cihaz"); await es("yazılmıyorken gelen metin alana girer", `${kutu}.value`, "öteki cihaz");
+  await J("document.activeElement.blur();1"); await uzak("bir daha"); await es("odak yokken de", `${kutu}.value`, "bir daha");
+  await t.yol("#ders/ce223"); await es("öteki dersinki boş", `${kutu}.value`, ""); await t.tik("#defter"); await t.yaz("ikinci"); await t.yol(`#ders/${CE}`); await es("dersler karışmaz", `[${kutu}.value,durum.defter]`, ["bir daha", { [CE]: "bir daha", ce223: "ikinci" }]);
+  await J(`${kutu}.focus();${kutu}.select();1`); await t.yaz(metin); await yeni(`#ders/${CE}`); await es("yazar yazmaz ayrılınca durur, HTML sayılmaz", `[${kutu}.value,${kutu}.children.length]`, [metin, 0]);
+  const yedek = (k) => `yedekOku(JSON.stringify({tur:YEDEK_TURU,surum:1,kayit:${k}}))`; await es("yedekle gider gelir, bozuğu alınmaz", `[${yedek("{defter:durum.defter}")}.defter,${yedek("{defter:{a:1}}")}]`, [{ [CE]: metin, ce223: "ikinci" }, null]);
+  await J(`${kutu}.focus();${kutu}.select();1`); await t.tus("Delete", { windowsVirtualKeyCode: 46 }); await es("silinince kaydı kalkar", saklanan, { ce223: "ikinci" }); }
 d("js hata yok", t.hatalar().length === 0, t.hatalar().join().slice(0, 300));
 await J("chrome.storage.local.clear().then(()=>1)"); await t.kapat();

@@ -74,7 +74,7 @@ function veriyiYenile() { listeleriKur(); sessizCiz(); }
 // Kendiliğinden gelen çizim okuyanı bölmez: yazarken, seçerken ve basılıyken bekler.
 let bekleyenCizim = false, basili = false;
 const mesgul = () => basili || document.activeElement?.matches("input:not([type=checkbox]), textarea, select") || getSelection()?.type === "Range";
-function sessizCiz() { bekleyenCizim = mesgul(); if (!bekleyenCizim) tazele(); }
+function sessizCiz() { bekleyenCizim = mesgul(); if (!bekleyenCizim) tazele(); defteriEsitle(); }
 addEventListener("pointerdown", () => { basili = true; }, true); for (const o of ["pointerup", "pointercancel", "blur"]) addEventListener(o, () => { basili = false; }, true);
 
 // Önceki bakış: sayfa yarım saatten uzun kapalı ya da arkada kaldıysa yeni bir bakış başlar.

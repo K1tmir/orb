@@ -367,10 +367,13 @@ function ciz(geri = false) {
   if (!ayni && suAnki !== null) { konumlar.set(suAnki, { y: scrollY, odak: aktif }); onceki = geri ? null : suAnki; }
   const bolmeler = [...kok.querySelectorAll("[data-kaydir]")].map((e) => { kaydirmalar.set(e.dataset.kaydir, e.scrollTop); return e.dataset.kaydir; });
   const { baslik, govde } = icerigiKur(yol); sonGovde = govde.s;
+  const yazilan = ayni && document.activeElement?.id === "defter" && document.activeElement, imlec = yazilan && [yazilan.selectionStart, yazilan.selectionEnd, yazilan.scrollTop];
   kok.innerHTML = govde; cizildi();
   document.title = `${baslik} | Orb`;
   for (const e of kok.querySelectorAll("[data-kaydir]")) e.scrollTop = geri || bolmeler.includes(e.dataset.kaydir) ? kaydirmalar.get(e.dataset.kaydir) ?? 0 : 0;
-  if (ayni) izdeki(aktif)?.focus({ preventScroll: true });
+  const defter = yazilan && document.getElementById("defter");
+  if (defter) { odakIste = null; defter.focus({ preventScroll: true }); defter.setSelectionRange(imlec[0], imlec[1]); defter.scrollTop = imlec[2]; }
+  else if (ayni) izdeki(aktif)?.focus({ preventScroll: true });
   else if (yerinde) {
     if (izdeki(aktif)) scrollBy(0, ustu() - oncekiUst);
     const acilan = document.getElementById("okuma-baslik");

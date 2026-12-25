@@ -1089,8 +1089,8 @@ Object.assign(EYLEMLER, {
     if (inen) return;
     const l = inecekler(id), istenen = l.filter((f) => f.istek), is = inen = { ders: id, n: 0, toplam: istenen.length, dur: false }, sira = kuyruk(3), adlar = new Set(); odakIste = "indirmeyi-durdur"; ciz();
     let giris = false;
-    await Promise.all(istenen.map((f) => sira(async () => { if (is.dur || giris) return; try { f.bayt = await dosyaCek(f.istek); } catch (x) { giris ||= x.hal === "giris"; } is.n++; if (!is.dur) ciz(); })));
-    if (is.dur) return; inen = null; odakIste = "hepsini-indir"; ciz();
+    await Promise.all(istenen.map((f) => sira(async () => { if (is.dur || giris) return; try { f.bayt = await dosyaCek(f.istek); } catch (x) { giris ||= x.hal === "giris"; } is.n++; if (!is.dur) sessizCiz(); })));
+    if (is.dur) return; inen = null; if (mesgul()) sessizCiz(); else { odakIste = "hepsini-indir"; ciz(); }
     if (giris) return bildir("IEULearn oturumun kapanmış. Giriş yapıp yeniden dene."); const inmeyen = l.filter((f) => !f.bayt); if (inmeyen.length === l.length) return bildir("Dosyalar indirilemedi. Biraz sonra yeniden dene.");
     const yollu = l.filter((f) => f.bayt).map((f) => { const yer = f.klasor.filter(Boolean).map(dosyaAdi).join("/"), [, ad, uz] = f.ad.match(/^(.*?)(\.\w{1,5})?$/); let yol = `${yer}/${f.ad}`; for (let i = 2; adlar.has(yol.toLowerCase()); i++) yol = `${yer}/${ad} (${i})${uz ?? ""}`; adlar.add(yol.toLowerCase()); return { yol, bayt: f.bayt }; });
     if (inmeyen.length) yollu.push({ yol: "İnmeyenler.txt", bayt: new TextEncoder().encode(`Bunlar indirilemedi ya da yalnızca bağlantı. Tarayıcıda açabilirsin.\r\n\r\n${inmeyen.map((f) => `${f.klasor.filter(Boolean).join(" / ")} / ${f.ad}\r\n${f.adres}`).join("\r\n\r\n")}\r\n`) });
@@ -1170,6 +1170,19 @@ const egitmenKarti = (id) => egitmenler(id).length > 0 && kart("Eğitmenler", h`
 const konuMetni = (ders) => dersler().filter((d) => !ders || d.id === ders).flatMap((d) => [...egitmenler(d.id).map((e) => `- ${d.kod} ${d.ad} | ${kucuk(e.gorev)} ${e.ad} | ${e.adres ?? "adresi bilinmiyor"}`), ...Object.entries({ kitap: "ders kitabı", onerilen: "önerilen kaynak" }).flatMap(([k, tur]) => kaynaklar(d.id)[k].map((x) => `- ${d.kod} ${d.ad} | ${tur} | ${x}`)), ...(d.konusuz ? [`- ${d.kod} ${d.ad} | haftalık konular ders kataloğundan ${d.konusuz}`] : []),
   ...dersIcerigi(d.id).haftalar.filter((x) => x.konu).map((x) => `- ${d.kod} ${d.ad} | ${x.no}. hafta, ${isoGun(x.bas)} ile ${isoGun(x.son)} arası | ${x.konu}${x.hazirlik ? ` | derse hazırlık: ${x.hazirlik}` : ""}`)]);
 
+// Öğrencinin ders için yazdığı düz metin. durum.defter: ders → metin. Her harfte saklanır: sekme hemen kapansa da son yazılan kalır.
+let defterYazildi = 0;
+const defterKarti = (id) => kart("Ders defteri", h`<textarea id="defter" data-ders="${id}" rows="4" aria-label="Ders defteri" placeholder="Bu ders için aklında kalsın istediklerin. Yazdıkça kaydedilir.">
+${durum.defter?.[id]}</textarea>`); // başındaki satır sonunu tarayıcı atar, yoksa öğrencinin boş ilk satırını atardı
+const defteriYaz = (e) => degistir((d) => { if (e.value) (d.defter ??= {})[e.dataset.ders] = e.value; else delete d.defter?.[e.dataset.ders]; });
+document.addEventListener("input", ({ target: e }) => { if (e.id === "defter") { defterYazildi = Date.now(); defteriYaz(e); } });
+// Başka sekmeden ya da cihazdan gelen metin alana girer. Son on saniyede yazıldıysa buradaki geçer.
+function defteriEsitle() {
+  const e = document.getElementById("defter"), yeni = e && (durum.defter?.[e.dataset.ders] ?? ""); if (!e || e.value === yeni) return;
+  if (document.activeElement === e && Date.now() - defterYazildi < 1e4) return defteriYaz(e);
+  const { selectionStart, selectionEnd } = e; e.value = yeni; e.setSelectionRange(selectionStart, selectionEnd);
+}
+
 function sayfaDers(id, alt) {
   const d = dersBul(id);
   if (!d) return sayfaDersler();
@@ -1177,7 +1190,7 @@ function sayfaDers(id, alt) {
   const icerik = dersIcerigi(id);
   if (gorulmemis(id)) degistir((x) => { (x.gorulen ??= {})[id] = { once: gorulduMu(id), simdi: new Date(+SIMDI - dilimFarki(SIMDI)).toISOString() }; });
   return h`<header class="bas ders-bas">${rozet(id)}<div><h1 id="baslik" tabindex="-1">${d.ad}</h1><p>${[d.kod, d.sube && `${d.sube}. şube`, d.program > 0 && "çift ana dal"].filter(Boolean).join(", ")}</p>${yeniSatiri(id)}</div></header>${not(["ieulearn", "obs", "webmail"])}${dersUstu(id)}
-    <div class="ders-duzen">${dersIsleri(id)}<div class="ders-icerik" data-ders="${id}">${hepsiniIndirDugmesi(id)}${haftalikKonular(id, icerik)}${kaynakKarti(id)}${digerDosyalar(id, icerik)}</div>${egitmenKarti(id)}${dersNotlari(d, "Notlar")}</div>`;
+    <div class="ders-duzen">${dersIsleri(id)}${defterKarti(id)}<div class="ders-icerik" data-ders="${id}">${hepsiniIndirDugmesi(id)}${haftalikKonular(id, icerik)}${kaynakKarti(id)}${digerDosyalar(id, icerik)}</div>${egitmenKarti(id)}${dersNotlari(d, "Notlar")}</div>`;
 }
 const sayfaDersler = () => h`${baslik("Dersler")}${derssiz() || h`<ul class="kart satirlar">${dersler().map((d) => h`<li>${rozet(d.id)}<span class="govde"><a href="#ders/${d.id}">${d.ad}</a><small>${d.kod}${gorulmemis(d.id) > 0 && h`, <strong>${gorulmemis(d.id)} yeni</strong>`}</small></span></li>`)}</ul>`}`;
 
@@ -1195,14 +1208,14 @@ const sayfaAyarlar = () => h`${baslik("Ayarlar")}
   ${ayarGrubu("Verilerin", h`${ayarDugmesi("yedek-al", INDIR, "Yedek al", "Yalnızca senin yazdıkların. Okuldan gelen notlar ve mailler içinde yok.")}${ayarDugmesi("yedek-yukle", IKON.yukle, "Yedekten geri yükle")}<li><a href="#ai">${ayarIci(IKON.metin, "Düz metin", "Kopyala ya da yapay zekaya okut", OK)}</a></li>`, h`<input type="file" id="yedek-dosya" accept=".json,application/json" hidden>`)}`;
 
 // Yedek: yalnızca öğrencinin kendi kayıtları. Geri yüklerken tanınmayan alan alınmaz, türü tutmayan dosya hiç yüklenmez.
-const YEDEK_TURU = "oasis-yedek", YEDEK_ALANLARI = { tema: "string", okunan: "array", biten: "array", sessiz: "object", yoklama: "object", sinir: "object", agirlik: "object", yokSecim: "object", ekDers: "array", dersYok: "array", sinavSecim: "object", yildiz: "array", yildizBilgi: "object", akademikTur: "string", kulup: "object", etkinlik: "object", tarihler: "object", planlar: "array", plan: "string", etkiTuru: "string", aktsSinir: "string" };
+const YEDEK_TURU = "oasis-yedek", YEDEK_ALANLARI = { tema: "string", okunan: "array", biten: "array", sessiz: "object", yoklama: "object", sinir: "object", agirlik: "object", yokSecim: "object", ekDers: "array", dersYok: "array", sinavSecim: "object", yildiz: "array", yildizBilgi: "object", akademikTur: "string", kulup: "object", etkinlik: "object", tarihler: "object", planlar: "array", plan: "string", etkiTuru: "string", aktsSinir: "string", defter: "object" };
 const turu = (x) => (Array.isArray(x) ? "array" : x === null ? "null" : typeof x);
 function yedekOku(yazi) {
   let y; try { y = JSON.parse(yazi); } catch { return null; }
   if (y?.tur !== YEDEK_TURU || y.surum !== 1 || turu(y.kayit) !== "object") return null;
   const l = Object.entries(YEDEK_ALANLARI).filter(([ad]) => ad in y.kayit), k = Object.fromEntries(l.map(([ad]) => [ad, y.kayit[ad]]));
   const dizi = (x) => (x ?? []).every((v) => typeof v === "string"), sayiMi = (v) => Number.isFinite(v);
-  if (l.some(([ad, tur]) => turu(k[ad]) !== tur) || ![k.okunan, k.biten, k.yildiz, k.dersYok].every(dizi) || !(k.ekDers ?? []).every((e) => typeof e?.ders === "string" && /^\d{4}-\d\d-\d\d$/.test(e.gun) && !isNaN(new Date(`${e.gun}T00:00`)) && TELAFI_SAATLERI.includes(e.bas) && Number.isInteger(e.saat) && e.saat > 0 && e.saat < 7) || !Object.entries(k.tarihler ?? {}).every(([id, x]) => /^[\da-f-]{36}$/.test(id) && typeof x?.ad === "string" && !!x.ad.trim() && gecerliGun(x.gun) && /^(([01]\d|2[0-3]):[0-5]\d)?$/.test(x.saat) && typeof x.ders === "string") || !Object.values(k.sinir ?? {}).every(sayiMi) || !Object.values(k.sessiz ?? {}).every((v) => typeof v === "string") || !Object.values(k.yoklama ?? {}).every((v) => turu(v?.gun) === "object" && sayiMi(v.elle))
+  if (l.some(([ad, tur]) => turu(k[ad]) !== tur) || ![k.okunan, k.biten, k.yildiz, k.dersYok].every(dizi) || !(k.ekDers ?? []).every((e) => typeof e?.ders === "string" && /^\d{4}-\d\d-\d\d$/.test(e.gun) && !isNaN(new Date(`${e.gun}T00:00`)) && TELAFI_SAATLERI.includes(e.bas) && Number.isInteger(e.saat) && e.saat > 0 && e.saat < 7) || !Object.entries(k.tarihler ?? {}).every(([id, x]) => /^[\da-f-]{36}$/.test(id) && typeof x?.ad === "string" && !!x.ad.trim() && gecerliGun(x.gun) && /^(([01]\d|2[0-3]):[0-5]\d)?$/.test(x.saat) && typeof x.ders === "string") || !Object.values(k.sinir ?? {}).every(sayiMi) || ![k.sessiz, k.defter].every((x) => Object.values(x ?? {}).every((v) => typeof v === "string")) || !Object.values(k.yoklama ?? {}).every((v) => turu(v?.gun) === "object" && sayiMi(v.elle))
     || !Object.values(k.agirlik ?? {}).every((v) => turu(v) === "object") || !(k.planlar ?? [{ id: "p1", ders: {}, tekrar: {} }]).every((p) => typeof p?.id === "string" && turu(p.ders) === "object" && turu(p.tekrar) === "object") || k.planlar?.length === 0) return null;
   return k;
 }

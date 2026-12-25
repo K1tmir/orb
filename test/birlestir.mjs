@@ -14,6 +14,8 @@ const esle = (a, b) => { const x = structuredClone(a.durum), y = structuredClone
   b.yaz((d) => { d.yoklama.ce = { gun: { g2: 1 }, elle: 0 }; d.planlar = [{ id: "p1", ad: "Senaryo 1", kalan: "", ders: {}, tekrar: {} }, { id: "p2", ad: "Senaryo 2", kalan: "", ders: {}, tekrar: {} }]; }, 50); esle(a, b);
   esit("senkrondan önceki kayıtları yeni cihazın boşları ezmez", [b.durum.tema, b.durum.biten, b.durum.yoklama.ce, b.durum.planlar.map((p) => p.ad).sort(), a.iz() === b.iz()], ["koyu", ["m1"], { gun: { g2: 1, g1: 1 }, elle: 3 }, ["Benim", "Senaryo 2"], true]); }
 { const a = cihaz(), b = cihaz(); a.yaz((d) => { d.biten = ["m1"]; }, 90); esle(a, b); b.yaz((d) => { d.biten = []; }, 5); esle(a, b); esit("saati geri kalan cihazda silinen de silinir", a.durum.biten, []); }
+{ const a = cihaz(), b = cihaz(); a.yaz((d) => { d.defter = { ce: "eski", math: "a" }; }, 10); esle(a, b); b.yaz((d) => { d.defter.ce = "yeni\nsatır"; }, 20); a.yaz((d) => { delete d.defter.math; d.defter.eng = "e"; }, 21); esle(a, b);
+  esit("ders defteri ders ders birleşir, son yazan geçer, silinen gelmez", [a.durum.defter, b.durum.defter], Array(2).fill({ ce: "yeni\nsatır", eng: "e" })); }
 { // Rastgele: üç cihaz gelişigüzel yazar ve eşitlenir. Sonunda hepsi aynı ve her işaret en son yazılan gibi olmalı.
   let hata = 0; for (let tur = 0; tur < 300; tur++) { const c = [cihaz(), cihaz(), cihaz()], son = new Map(); let an = 1000; const R = (n) => Math.floor(Math.random() * n);
     for (let i = 0; i < 40; i++) { const x = c[R(3)], k = `m${R(5)}`, var_ = x.durum.biten.includes(k); if (R(4) === 0) { x.al(c[R(3)].durum); continue; } x.yaz((d) => { d.biten = var_ ? d.biten.filter((y) => y !== k) : [...d.biten, k]; }, ++an); son.set(k, !var_); }
