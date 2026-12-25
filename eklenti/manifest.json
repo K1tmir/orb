@@ -36,6 +36,7 @@
     "https://panopto.ieu.edu.tr/*",
     "https://ects.ieu.edu.tr/*",
     "https://analytics.ieu.edu.tr/sinav_programi/*",
+    "https://club.ieu.edu.tr/*",
     "https://k1tmir.github.io/orb/*"
   ],
   "content_scripts": [
@@ -54,6 +55,7 @@
         "oku-obs.js",
         "oku-pdf.js",
         "oku-sinav.js",
+        "oku-kulup.js",
         "veri.js",
         "dersler.js",
         "ortak.js",

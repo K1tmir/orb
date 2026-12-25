@@ -52,7 +52,7 @@ const DENE = String(async (tohum) => {
       for (const o of v.odevler ?? []) if (v.dersler.some((x) => x.baslik === o.ders) || !v.eski.includes(o.ders)) bak("ödev", o.id, o.ad); for (const x of v.iletiler ?? []) bak("mesaj", x.id, x.baslik); for (const x of v.bildirimler ?? []) bak("bildirim", x.id, x.baslik);
       for (const x of olaylari(v) ?? []) if (!SINAVLAR.some((s) => s.baglanti && s.baglanti === (x.adres ?? LEARN_ADRES))) bak("olay", x.id, x.ad);
     }
-    if (okunmus("webmail")) for (const m of butunMesajlar()) if (m.tur === "Mail" && !m.kopya && !eskiMail(m)) bak("mail", m.id, okul.webmail.liste.find((x) => `mail${x.id}` === m.id)?.konu);
+    if (okunmus("webmail")) for (const m of butunMesajlar()) if (m.tur === "Mail" && !m.kopya && !m.yenisi && !eskiMail(m)) bak("mail", m.id, okul.webmail.liste.find((x) => `mail${x.id}` === m.id)?.konu.replace("[Ogr-tum] ", ""));
     if (okunmus("obs")) for (const [no, v] of Object.entries(okul.obs.okunan)) if (no === "tek" || numaraHalleri(okul).suren.includes(no)) {
       const cekilen = (k) => Object.values(okul.obs.okunan).some((o) => birakti(o.notlar?.liste.find((n) => n.kod === k)) || o.transkript?.liste?.some((a) => a.kod === k && a.harf === "W")), simdiki = (x) => (x && AKTIF_DONEM && kod(x.donem) === AKTIF_DONEM ? x.liste.filter((y) => !cekilen(y.kod)) : []);
       for (const n of simdiki(v.notlar)) bak("OBS dersi", n.kod, n.kod); for (const [ad, x] of [["sınav", v.sinavlar], ["program", v.haftalik]]) for (const y of simdiki(x)) if (y.tarih !== null) bak(ad, `${y.kod} ${y.yer}`, y.yer);
@@ -62,7 +62,7 @@ const DENE = String(async (tohum) => {
   };
   if (dene("kur", () => { listeleriKur(); return true; })) {
     const kendi = durum; durum = yeniDurum(); dene("kayıp", kaybolan); durum = kendi; // öğrenci bir notu listeden kendisi silmiş olabilir
-    const sira = ["bugun", "mesajlar/hepsi", "mesajlar/ara/ödev", "takvim", "takvim/akademik", "devamsizlik", "notlar", "notlar/transkript", "notlar/cap", "dersler", "ders/yok", "ai", "ayarlar", "ders/__proto__", "ders/constructor", "takvim/constructor", "takvim/ay/2026-13", "takvim/ay/9999-01/x", "takvim/ay/2026-12/__proto__", "devamsizlik/2026-02-30", "devamsizlik/0000-00-00", "notlar/__proto__", "mesajlar/constructor", "mesajlar/hepsi/__proto__", "mesajlar/ara/[(*", "mesajlar/ara/%", "mesajlar/ara/ ", "__proto__", "/", "//"], gor = new Set(sira);
+    const sira = ["bugun", "mesajlar/hepsi", "mesajlar/ara/ödev", "takvim", "takvim/akademik", "takvim/kulupler", "takvim/kulupler/__proto__", "takvim/kulupler/tumu", "takvim/kulupler/tumu/x", "devamsizlik", "notlar", "notlar/transkript", "notlar/cap", "dersler", "ders/yok", "ai", "ayarlar", "ders/__proto__", "ders/constructor", "takvim/constructor", "takvim/ay/2026-13", "takvim/ay/9999-01/x", "takvim/ay/2026-12/__proto__", "devamsizlik/2026-02-30", "devamsizlik/0000-00-00", "notlar/__proto__", "mesajlar/constructor", "mesajlar/hepsi/__proto__", "mesajlar/ara/[(*", "mesajlar/ara/%", "mesajlar/ara/ ", "__proto__", "/", "//"], gor = new Set(sira);
     for (let n = 0; sira.length && n < 90; n++) {
       const y = sira.splice(n < 32 ? 0 : Math.floor(r() * sira.length), 1)[0]; history.replaceState("x", "", `#${encodeURI(y)}`);
       if (dene(y, () => { ciz(); return true; })) bak(y); else continue;

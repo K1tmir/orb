@@ -67,17 +67,30 @@ import org.json.JSONObject;
 public final class Orb extends Activity {
   static final String KOKEN = "https://" + WebViewAssetLoader.DEFAULT_DOMAIN, OBS = "obs.izmirekonomi.edu.tr", PANOPTO = "panopto.ieu.edu.tr";
   private static final int DOSYA_SEC = 1, GOOGLE = 2;
-  // Telefonun şifre yöneticisi doldurabilsin: OBS şifre kutusunu dokunulana kadar kilitli tutuyor, öteki ikisinde "beni hatırla" işaretlenir. Sayfa başına bir kez, kullanıcı geri alabilir. Kutuların içi okunmaz.
-  private static final String GIRIS_KOLAYI = """
-    (() => {
-      if (window.orbGiris) return; window.orbGiris = true;
-      const sec = (s) => document.querySelector(s), isaretle = (e) => { if (e) e.checked = true; };
-      if (location.origin === "https://obs.izmirekonomi.edu.tr" && /^\\/oibs\\/std\\/login\\.aspx$/i.test(location.pathname)) sec("#txtParamT02")?.removeAttribute("readonly");
-      else if (location.origin === "https://learn.ieu.edu.tr") isaretle(sec("#loginForm input[name=remember]"));
-      else if (location.origin === "https://zcstd.izmirekonomi.edu.tr") isaretle(sec("#zLoginForm input[name=zrememberme]"));
-    })()""";
+  // Okulun üç giriş sayfasında çalışır. null: giriş sayfası olan bir site değil, false: giriş formu yok, true: form açık.
+  // Form gönderilirken yazılanı orbKasa'ya verir (OBS'nin düğmesi "submit" olayı çıkarmıyor), kayıt verilirse boş formu doldurur. "Beni hatırla" sayfa başına bir kez işaretlenir.
+  private static final String GIRIS = """
+    (kayit) => {
+      const yer = { "https://obs.izmirekonomi.edu.tr": ["#txtParamT01", "#txtParamT02"], "https://learn.ieu.edu.tr": ["#loginForm [name=email]", "#loginForm [name=password]", "#loginForm [name=remember]"], "https://zcstd.izmirekonomi.edu.tr": ["#zLoginForm [name=username]", "#zLoginForm [name=password]", "#zLoginForm [name=zrememberme]"] }[location.origin];
+      if (!yer) return null;
+      const [ad, sifre, hatirla] = yer.map((s) => document.querySelector(s));
+      if (!ad || !sifre) return false;
+      if (!window.orbGiris) {
+        window.orbGiris = true; sifre.removeAttribute("readonly"); if (hatirla) hatirla.checked = true;
+        const ver = () => { if (ad.value && sifre.value) window.orbKasa?.postMessage(JSON.stringify({ ad: ad.value, sifre: sifre.value })); };
+        addEventListener("submit", (e) => { if (e.target.contains(sifre)) ver(); }, true);
+        addEventListener("click", (e) => { if (e.target.closest?.("#btnLogin")) ver(); }, true);
+        addEventListener("keydown", (e) => { if (e.key === "Enter") ver(); }, true);
+      }
+      if (kayit && !sifre.value && (!ad.value || ad.value === kayit.ad)) for (const [e, v] of [[ad, kayit.ad], [sifre, kayit.sifre]]) { e.value = v; for (const o of ["input", "change"]) e.dispatchEvent(new Event(o, { bubbles: true })); }
+      return true;
+    }""";
+  private static final Map<String, String[]> GIRISLER = Map.of(OBS, new String[] {"obs", "OBS"}, "learn.ieu.edu.tr", new String[] {"ieulearn", "IEULearn"}, "zcstd.izmirekonomi.edu.tr", new String[] {"webmail", "Webmail"});
   private final ExecutorService depoSirasi = Executors.newSingleThreadExecutor(), ag = Executors.newFixedThreadPool(8);
   private Depo depo;
+  private Sifre sifre;
+  private String[] yazilan; // az önce gönderilen giriş: sunucu, ad, şifre. Giriş başarılı olursa kaydetmek için sorulur
+  private final Set<String> istenmeyen = new java.util.HashSet<>(); // "Şimdi değil" denenler, uygulama kapanana kadar sorulmaz
   private FrameLayout kok, sayfalar;
   private View tamEkran; // oynayan video
   private WebChromeClient.CustomViewCallback tamEkranBitti;
@@ -91,7 +104,7 @@ public final class Orb extends Activity {
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
-    depo = new Depo(getFilesDir());
+    depo = new Depo(getFilesDir()); sifre = new Sifre(getFilesDir());
     try { depo.sil("kilit"); } catch (IOException h) { /* yoktur */ } // kapatılan uygulamanın kilidi beklenmesin
     if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
@@ -166,6 +179,8 @@ public final class Orb extends Activity {
         case "obsGoster" -> { if (obs == null || !i.isNull("adres")) ac(Uri.parse(i.optString("adres"))); else goster(obs); cevapla(cevap, no, null, null); }
         // Çalıştırılan kod arayüzden gelir, yalnızca OBS'nin kendi sayfasında çalışır.
         case "obsCalistir" -> { if (obs == null || !OBS.equals(Uri.parse(String.valueOf(obs.getUrl())).getHost())) cevapla(cevap, no, "null", null); else obs.evaluateJavascript(i.getString("kod"), (s) -> cevapla(cevap, no, s, null)); }
+        case "girisler" -> yap(depoSirasi, no, cevap, sifre::kayitli);
+        case "girisSil" -> yap(depoSirasi, no, cevap, () -> { sifre.sil(i.getString("id")); return null; });
         case "google" -> google(i.optBoolean("sor"), i.isNull("eski") ? null : i.getString("eski"), no, cevap);
         default -> cevapla(cevap, no, null, "bilinmeyen iş");
       }
@@ -255,10 +270,14 @@ public final class Orb extends Activity {
       @Override public void onReceivedError(WebView v, WebResourceRequest i, WebResourceError h) { if (v == okul && PANOPTO.equals(Uri.parse(String.valueOf(v.getUrl())).getHost())) videoHatasi(h.getDescription() + " " + i.getUrl()); }
       @Override public void doUpdateVisitedHistory(WebView v, String url, boolean yeniden) { if (v.getVisibility() == View.VISIBLE) okulAdi.setText(Uri.parse(url).getHost()); }
       @Override public void onPageFinished(WebView v, String url) {
-        CookieManager.getInstance().flush(); v.evaluateJavascript(GIRIS_KOLAYI, null);
+        CookieManager.getInstance().flush(); if (v != sessiz) v.evaluateJavascript("(" + GIRIS + ")(null)", (x) -> girisBak(v, Uri.parse(url).getHost(), x));
         arayuz.evaluateJavascript("sayfaYuklendi()", null);
         if (v == sessiz && PANOPTO.equals(Uri.parse(url).getHost())) v.postDelayed(sessizBitti, 700); // arada kendiliğinden geçilen bir sayfa olabilir
       }
+    });
+    WebViewCompat.addWebMessageListener(w, "orbKasa", Set.of("https://" + OBS, "https://learn.ieu.edu.tr", "https://zcstd.izmirekonomi.edu.tr"), (v, m, koken, anaCerceve, cevap) -> {
+      if (!anaCerceve) return;
+      try { JSONObject x = new JSONObject(m.getData()); yazilan = new String[] {koken.getHost(), x.getString("ad"), x.getString("sifre")}; } catch (JSONException h) { /* bizim betiğimizin yazdığı değil */ }
     });
     w.setDownloadListener((url, t, ek, tur, boy) -> {
       if (!Istek.okulMu(Uri.parse(url))) { ac(Uri.parse(url)); return; }
@@ -271,6 +290,32 @@ public final class Orb extends Activity {
       });
     });
     sayfalar.addView(w); return w;
+  }
+
+  // ---------- Giriş bilgileri ----------
+  /** Giriş sayfası açıksa kayıtlı bilgiyi yazar. Form gittiyse giriş olmuştur: yeni yazılanı kaydetmek için sorar. */
+  private void girisBak(WebView w, String sunucu, String form) {
+    String[] s = sunucu == null ? null : GIRISLER.get(sunucu); if (s == null) return;
+    if ("true".equals(form)) kayitOku(s[0], (k) -> { if (k != null) w.evaluateJavascript("(" + GIRIS + ")(" + k + ")", null); });
+    else if ("false".equals(form) && yazilan != null && yazilan[0].equals(sunucu)) {
+      String ad = yazilan[1], yeni = yazilan[2]; yazilan = null;
+      kayitOku(s[0], (k) -> { if (!istenmeyen.contains(s[0]) && (k == null || !ad.equals(k.optString("ad")) || !yeni.equals(k.optString("sifre")))) girisSor(s, ad, yeni, k != null); });
+    }
+  }
+  private void kayitOku(String id, Consumer<JSONObject> sonra) {
+    depoSirasi.execute(() -> {
+      JSONObject k = null; try { k = sifre.oku(id); } catch (IOException | JSONException h) { Log.w("Orb", "Kayıtlı giriş okunamadı: " + h.getClass().getSimpleName()); }
+      JSONObject x = k; runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) sonra.accept(x); });
+    });
+  }
+  private void girisSor(String[] s, String ad, String yeni, boolean vardi) {
+    new android.app.AlertDialog.Builder(this).setTitle(s[1] + (vardi ? " girişin güncellensin mi?" : " girişin kaydedilsin mi?"))
+      .setMessage("Kullanıcı adın ve şifren yalnızca bu telefonda, şifrelenmiş durur. Giriş sayfası açılınca kendiliğinden yazılır. Ayarlar’dan silebilirsin.")
+      .setNegativeButton("Şimdi değil", (d, n) -> istenmeyen.add(s[0]))
+      .setPositiveButton(vardi ? "Güncelle" : "Kaydet", (d, n) -> depoSirasi.execute(() -> {
+        String soz = s[1] + " girişin kaydedildi."; try { sifre.yaz(s[0], ad, yeni); } catch (IOException | java.security.GeneralSecurityException | JSONException h) { Log.w("Orb", "Giriş kaydedilemedi: " + h.getClass().getSimpleName()); soz = "Giriş kaydedilemedi."; }
+        String y = soz; runOnUiThread(() -> { if (isDestroyed()) return; Toast.makeText(this, y, Toast.LENGTH_SHORT).show(); arayuz.evaluateJavascript("girisleriOku()", null); });
+      })).show();
   }
 
   /** IEULearn'deki Panopto bağlantısını görünmeden açar: Panopto oturumu yalnızca böyle kuruluyor. Panopto açılınca ya da 25 saniyede biter. */

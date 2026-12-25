@@ -37,17 +37,28 @@ const KAYNAKLAR = {
   sinav: () => ["https://analytics.ieu.edu.tr/sinav_programi/Ogrenci/GetSinav", PARCA],
   // Herkese açık sayfalar, oturumsuz
   takvim: () => ["https://www.ieu.edu.tr/tr/akademik-takvim", { credentials: "omit" }],
+  kulupEtkinlikleri: () => ["https://club.ieu.edu.tr/etkinlikler", { credentials: "omit", sure: 60000 }], // geçmişiyle birlikte 2,5 MB
+  afis: ({ yol }) => { const u = new URL(yol, "https://club.ieu.edu.tr"); if (u.origin !== "https://club.ieu.edu.tr" || !u.pathname.startsWith("/demo1/media/event-documents/") || /%2f|%5c/i.test(u.pathname)) throw new Error("afiş değil"); return [u.origin + u.pathname, { credentials: "omit", sure: 60000, resim: 960 }]; },
+  kulupler: ({ sayfa }) => [`https://club.ieu.edu.tr/ogrenci-kulupleri?page=${no(sayfa)}`, { ...PARCA, credentials: "omit" }],
   izlence: ({ kod, yeni }) => { if (!/^\p{Lu}{2,8} \d{3,4}\p{Lu}?$/u.test(kod)) throw new Error("ders kodu değil"); return [`https://ects.ieu.edu.tr/new/syllabus${yeni ? "_v2" : ""}.php?course_code=${encodeURIComponent(kod)}&lang=tr`, { credentials: "omit" }]; },
 };
 
 // Ham mail kendi karakter kümesiyle çözülecek: her bayt bir karakter olarak gider.
 const baytlar = (b) => { let s = ""; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return s; };
+// 1 MB'lık afiş → en çok "en" piksel genişliğinde data: adresi. Orb'un sayfası başka siteden resim açamaz.
+async function kucult(dosya, en) {
+  let r; try { r = await createImageBitmap(dosya); } catch { return null; } // resim değil
+  const o = Math.min(1, en / r.width, (en * 2) / r.height), t = new OffscreenCanvas(Math.max(1, Math.round(r.width * o)), Math.max(1, Math.round(r.height * o))), c = t.getContext("2d");
+  c.fillStyle = "#fff"; c.fillRect(0, 0, t.width, t.height); c.drawImage(r, 0, 0, t.width, t.height); r.close();
+  return `data:image/jpeg;base64,${btoa(baytlar(await (await t.convertToBlob({ type: "image/jpeg", quality: 0.8 })).arrayBuffer()))}`;
+}
 async function getir(istek) {
   let adres, secenek;
   try { [adres, secenek = {}] = KAYNAKLAR[istek.kaynak](istek); } catch { return { hata: "istek" }; } // listede olmayan kaynak ya da bozuk kimlik
-  const { ham, b64, sure = 20000, ...ek } = secenek;
+  const { ham, b64, resim, sure = 20000, ...ek } = secenek;
   try {
     const r = await fetch(adres, { credentials: "include", cache: "no-store", signal: AbortSignal.timeout(sure), ...ek });
+    if (resim) return { durum: r.status, adres: r.url, resim: r.ok ? await kucult(await r.blob(), resim) : null };
     if (b64) { if (+r.headers.get("Content-Length") > EN_BUYUK) return { hata: "buyuk" }; const b = await r.arrayBuffer(); return b.byteLength > EN_BUYUK ? { hata: "buyuk" } : { durum: r.status, adres: r.url, html: /^text\/html/i.test(r.headers.get("Content-Type") ?? ""), b64: btoa(baytlar(b)) }; }
     return { durum: r.status, adres: r.url, metin: ham ? baytlar(await r.arrayBuffer()) : await r.text() };
   } catch { return { hata: (await izinVar(adres)) ? "ag" : "izin" }; }
@@ -166,9 +177,18 @@ async function googleJetonu({ kimlik, hesap, sor }) {
   return c.get("state") === state && c.get("access_token") ? { jeton: c.get("access_token"), sure: +c.get("expires_in") } : null;
 }
 
+// Drive'a giden istek (senkron.js), yalnızca Drive'ın dosya adresleri. Arka plandan: Firefox arayüz sayfasının "dışarı bağlanma" kuralını içerik betiğine de uyguluyor, orada sıkıştırma da çalışmıyor. sikis: gövde ya da cevap gzip.
+const akis = (x, f) => new Response(new Blob([x]).stream().pipeThrough(f));
+async function driveIstegi({ yol, yontem = "GET", jeton, metin, sikis }) {
+  if (!/^(upload\/)?drive\/v3\/(files|about)\b/.test(yol)) return null;
+  const r = await fetch(`https://www.googleapis.com/${yol}`, { method: yontem, cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(60000), headers: { Authorization: `Bearer ${jeton}`, ...(metin != null && { "Content-Type": sikis ? "application/octet-stream" : "application/json" }) }, ...(metin != null && { body: sikis ? await akis(metin, new CompressionStream("gzip")).arrayBuffer() : metin }) });
+  return { durum: r.status, metin: sikis && metin == null && r.ok ? await akis(await r.arrayBuffer(), new DecompressionStream("gzip")).text().catch(() => "") : await r.text() }; // boş: yarım yazılmış dosya
+}
+
 chrome.runtime.onMessage.addListener((istek, gonderen, cevapla) => {
   if (gonderen.id !== chrome.runtime.id) return;
   if (istek?.kaynak === "obsAc") { obsAc(gonderen.tab).then(() => cevapla(true), () => cevapla(false)); return true; }
+  if (istek?.kaynak === "drive") { driveIstegi(istek).then(cevapla, () => cevapla(null)); return true; }
   if (istek?.kaynak === "google") { googleJetonu(istek).then(cevapla, () => cevapla(null)); return true; }
   (istek?.kaynak === "obs" ? enCok({ tur: 240000, ek: 120000 }[istek.sayfa] ?? 45000, obsGetir(istek)).catch(() => ({ hata: "ag" })) : getir(istek)).then(cevapla); return true;
 });

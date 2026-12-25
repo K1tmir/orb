@@ -5,6 +5,7 @@ const gorunmez = (s) => s.replace(/[\0-\x08\x0b\x0c\x0e-\x1f\x7f\u00ad\u200b-\u2
 const BAG = /\ue000([^\ue001]*)\ue001([^\ue002]*)\ue002/g, ciplakAdres = (s) => s.replace(/^(https?:\/\/|mailto:)/, "").replace(/\/$/, "");
 const bagla = (s, u) => (u && s.trim() && !s.includes("\ue000") ? s.replace(/^(\s*)([^]*?)(\s*)$/, (_, bas, yazi, son) => `${bas}\ue000${yazi}\ue001${u}\ue002${son}`) : s);
 const bagDuz = (p) => p.replace(BAG, (_, yazi, u) => (ciplakAdres(yazi).includes(ciplakAdres(u)) ? yazi : `${yazi} (${u})`));
+const ayniAdres = (a) => a.toLowerCase().replace(/@ieu\.edu\.tr$/, "@izmirekonomi.edu.tr"); // okulun iki alan adı aynı kutu
 const duz = (e) => gorunmez(typeof e === "string" ? e : e?.textContent ?? "").replace(/\s+/g, " ").trim();
 const ozetle = (s) => { let h = 0xcbf29ce484222325n; for (const c of s) h = BigInt.asUintN(64, (h ^ BigInt(c.codePointAt(0))) * 0x100000001b3n); return h.toString(36); }; // FNV-1a, sitenin kimlik vermediği şeyler için
 function guvenliAdres(yol, taban) { try { const u = new URL(yol, taban); return /^(https?|mailto):$/.test(u.protocol) ? u.href : null; } catch { return null; } }

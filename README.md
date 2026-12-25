@@ -7,6 +7,8 @@
 
 Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. IEULearn, OBS, öğrenci webmail'i, Panopto ve sınav sitesindeki bilgilerini tek sayfada gösterir: ders programı, ödevler, sınavlar, mesajlar, notlar, devamsızlık ve transkript.
 
+Bu depoda olup son yayımlanan sürümde (0.3.1) henüz olmayanlar: Android uygulaması, kendi Google Drive'ınla cihazlar arası senkron, okulun toplu maillerini ayıran ve sessize alan mesaj grupları, Takvim'de öğrenci kulüplerinin etkinlikleri.
+
 **Orb resmî değildir.** Bir öğrenci projesidir, üniversiteyle bağlantısı yoktur. Notlarda, tarihlerde ve devamsızlıkta geçerli olan her zaman okulun kendi sistemidir.
 
 *In English: Orb is an unofficial browser extension for students of İzmir University of Economics. It reads the university's student systems with your own signed-in session and shows them on one page. There is no server, and your data stays in your browser. The interface and the code comments are in Turkish.*
@@ -15,7 +17,7 @@ Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. 
 
 - **Önce deneyebilirsin.** Kurulum sayfasındaki "Örnekle gez" okul hesabı istemez, Orb'u uydurma derslerle gösterir. Hiçbir şey saklamaz, okula istek göndermez.
 - **Şifreni istemez.** Okulun sitelerine her zamanki gibi kendin girersin, Orb o açık oturumla okur.
-- **Verin tarayıcında kalır.** Hesap ya da kullanım takibi yok. Orb'un sayfası GitHub Pages'te duran, içinde veri olmayan bir sayfadır, içini tarayıcındaki eklenti doldurur: GitHub sayfayı açtığını görür, bilgilerini görmez. Okunanlar tarayıcının eklenti deposunda şifrelenmeden durur: bilgisayarını kullanan başkası da görebilir.
+- **Senkronu açmazsan verin tarayıcında kalır.** Açarsan kendi Google Drive'ındaki gizli bir klasöre de yazılır. Hesap ya da kullanım takibi yok. Orb'un sayfası GitHub Pages'te duran, içinde veri olmayan bir sayfadır, içini tarayıcındaki eklenti doldurur: GitHub sayfayı açtığını görür, bilgilerini görmez. Okunanlar tarayıcının eklenti deposunda şifrelenmeden durur: bilgisayarını kullanan başkası da görebilir.
 - **IEULearn'deki bütün duyurular okunmuş görünür.** Bir duyurunun tam metnini almak onu orada okundu yapıyor. Neyi okumadığını Orb kendisi tutar.
 - **İki öğrenci numaran varsa** (çift ana dal), Orb öteki programını okumak için OBS'de ve IEULearn'de açık numarayı kısa süreliğine değiştirir, sonra geri alır.
 - IEULearn'deki mesajlar da okunmuş görünebilir: okunmamış bir mesajla denenemedi. Webmail'deki mailler okunmamış kalır.

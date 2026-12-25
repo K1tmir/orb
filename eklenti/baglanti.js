@@ -269,6 +269,15 @@ async function sinavOku(eski) {
 // ---------- Akademik takvim ----------
 async function takvimOku() { const r = await iste("takvim"), veri = r.durum === 200 ? okuAkademik(belge(r)) : null; if (!veri) throw new Sorun("okunamadi"); return { veri, hal: "guncel", eksik: "" }; }
 
+// ---------- Öğrenci kulüpleri ----------
+// Kulüp listesi 16 sayfa. Alınamazsa eskisi, o da yoksa etkinliği olan kulüpler seçilebilir.
+async function kulupOku(eski) {
+  const r = await iste("kulupEtkinlikleri"), x = r.durum === 200 ? okuKulup.etkinlikler(belge(r), isoGun(okulSaati(Date.now()))) : null; if (!x) throw new Sorun("okunamadi");
+  const sira = kuyruk(3), sayfa = (n) => sira(async () => { const y = okuKulup.liste(jsonOku(await iste("kulupler", { sayfa: n }))); if (!y) throw new Sorun("okunamadi"); return y; });
+  const adlar = await sayfa(1).then(async (ilk) => [ilk, ...(await Promise.all(Array.from({ length: Math.min(ilk.son, 60) - 1 }, (_, i) => sayfa(i + 2))))].flatMap((y) => y.adlar)).catch(() => eski?.kulupler ?? []);
+  return { veri: { son: new Date().toISOString(), kulupler: [...new Set([...adlar, ...x.kulupler])].sort((a, b) => a.localeCompare(b, "tr")), etkinlikler: x.etkinlikler }, hal: "guncel", eksik: "" };
+}
+
 // ---------- AKTS kataloğu ----------
 // Ders sayfaları ayda bir okunur. Site çok istek gelince "HTTP Error: 429" yazan ama 200 dönen bir sayfa veriyor: bir seferde en çok 12 ders okunur, kalanı sonraki dakikada. Reddedince hemen durulur.
 const AY = 30 * GUN, BIR_SEFERDE = 12;

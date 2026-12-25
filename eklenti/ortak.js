@@ -20,7 +20,10 @@ const yeniMi = (x) => !!x.ilk && x.ilk > sonBakis;
 const GENEL = { id: "genel", kod: "", ad: "Genel", kisa: "Genel" };
 const dersler = () => DERSLER.filter((d) => okuma.cap || !d.program);
 const dersBul = (id) => dersler().find((d) => d.id === id);
-const grupBul = (id) => dersBul(id) ?? GENEL;
+// Derse bağlanamayan mesajların grupları, sayfadaki sırasıyla. kapali: kapalı gelir. toplu: grubun tamamı sessize alınabilir.
+const MESAJ_GRUPLARI = [["kisiler", "Kişiler"], ["ogrenci", "Öğrenciyi ilgilendirenler"], ["kampus", "Kampüs etkinlikleri", { toplu: true }], ["okul", "Diğer okul duyuruları", { toplu: true, kapali: true }], ["obs", "OBS duyuruları", { toplu: true, kapali: true }], ["learn", "IEULearn bildirimleri", { toplu: true }], ["dis", "Dış siteler", { toplu: true, kapali: true }]].map(([id, ad, ek]) => ({ id, ad, kisa: ad, ...ek }));
+const SESSIZDE = { id: "sessizde", ad: "Sessizde", kisa: "Sessizde", kapali: true };
+const grupBul = (id) => dersBul(id) ?? [...MESAJ_GRUPLARI, SESSIZDE].find((g) => g.id === id) ?? GENEL;
 const sonOkuma = (sis) => (okuma.son[sis] ? new Date(okuma.son[sis]) : null);
 const okunmus = (sis) => okuma.icerik === "dolu" && !!okuma.son[sis];
 const dersin = (ders) => (x) => !!dersBul(x.ders) && (!ders || x.ders === ders);
@@ -75,11 +78,22 @@ function sonrakiDers(ders) {
   return null;
 }
 
-// Bir günün bütün tarihli işleri: ders, teslim, test, sınav, akademik takvim.
+// Kulüp etkinlikleri. durum.kulup: { kulübün adı: 1 }, durum.etkinlik: { kimlik: etkinliğin işaretlendiği andaki hali }. Sitede duruyorsa sitedeki hali geçer. yok: bitmeden siteden kalkmış ya da günü değişmiş.
+const kulupSecili = (ad) => Object.hasOwn(durum.kulup ?? {}, ad), etkinlikIsaretli = (id) => Object.hasOwn(durum.etkinlik ?? {}, id);
+const kulupKullaniliyor = () => adres().startsWith("takvim/kulupler") || Object.keys({ ...durum.kulup, ...durum.etkinlik }).length > 0;
+const isaretliEtkinlikler = () => Object.entries(durum.etkinlik ?? {}).map(([id, e]) => ETKINLIKLER?.find((x) => x.id === id) ?? { ...e, id, yok: !!ETKINLIKLER && !gecti(e.bit) });
+let afisler = {}; // sitedeki yol → küçültülmüş afiş (yenile.js). Yalnızca bu cihazda durur, senkrona ve yedeğe girmez
+const gorunenEtkinlikler = () => [...(ETKINLIKLER ?? []).filter((e) => kulupSecili(e.kulup) || etkinlikIsaretli(e.id)), ...isaretliEtkinlikler().filter((e) => !ETKINLIKLER?.includes(e))].filter((e) => !gecti(e.bit)).sort(sirala("bas"));
+// Gece yarısını geçen etkinlik ertesi günün sayılmaz, birkaç gün süren her gününde görünür.
+const etkinlikGunleri = (e) => { const ilk = isoGun(e.bas), son = isoGun(+new Date(e.bit) - 216e5); return [ilk, son > ilk ? son : ilk]; };
+const etkinlikAni = (e) => (isoGun(e.bit) === isoGun(e.bas) || etkinlikGunleri(e)[1] === isoGun(e.bas) ? tamAn(e.bas, e.bit) : h`${tamAn(e.bas)} ile ${tamAn(e.bit)} arası`);
+
+// Bir günün bütün tarihli işleri: ders, teslim, test, sınav, akademik takvim, işaretlenen kulüp etkinliği.
 function gununIsleri(t, { ders, dersSaatleri = true } = {}) {
   const ayniGun = (x) => isoGun(x) === isoGun(t);
   return [
     ...(ders ? [] : akademikGun(isoGun(t)).map((a) => ({ tur: "Takvim", t: gunBasi(t), gunBoyu: true, ad: a.ad, oge: a }))),
+    ...(ders ? [] : isaretliEtkinlikler().filter((e) => { const [ilk, son] = etkinlikGunleri(e); return ilk <= isoGun(t) && isoGun(t) <= son; }).map((e) => ({ tur: "Etkinlik", t: ayniGun(e.bas) ? new Date(e.bas) : gunBasi(t), ad: e.ad, oge: e }))),
     ...(dersSaatleri ? gununDersleri(t, ders).map((d) => ({ tur: "Ders", t: d.t, son: d.son, ders: d.ders, ad: dersBul(d.ders).ad, oge: d })) : []),
     ...odevler(ders).filter((o) => ayniGun(o.son)).map((o) => ({ tur: "Teslim", t: new Date(o.son), ders: o.ders, ad: o.ad, oge: o })),
     ...testler(ders).filter((x) => ayniGun(x.son)).map((x) => ({ tur: "Test", t: new Date(x.son), ders: x.ders, ad: x.ad, oge: x })),
@@ -102,18 +116,33 @@ function butunMesajlar() {
   const learn = okunmus("ieulearn") ? [...DUYURULAR.map((d) => ({ ...d, tur: "Duyuru" })), ...ILETILER.map((m) => ({ tur: "Mesaj", ...m }))].map((m) => ({ ...m, sistem: "ieulearn" })) : [];
   const gorunen = new Set([...learn, ...odevler()].map((d) => d.asilId ?? d.id));
   const mail = (okunmus("webmail") ? MAILLER : []).map((m) => ({ ...m, tur: "Mail", sistem: "webmail", baslik: m.konu, kopya: gorunen.has(m.asil) }));
-  return [...learn, ...mail].map((m) => ({ ...m, ders: dersBul(m.ders) ? m.ders : "genel" })).sort(sirala("tarih", -1));
+  return tekrarlar([...learn, ...mail].map((m) => (dersBul(m.ders) ? { ...m, grup: m.ders } : { ...m, ders: "genel", ...grupla(m) })).sort(sirala("tarih", -1)));
+}
+// Sessize alınanlar durum.sessiz'de: "birim:…", "kisi:adres" ya da "grup:id" → adı. Ders mesajı sessize alınamaz. onemli: konusu öğrenciyi ilgilendiren toplu mail, birimi sessizde olsa da görünür.
+const ONEMLI = /(?<!\p{L})(telafi|sinav|izinli say|mazeret|kesinti|yap[iı]l(a)?mayacak|burs(?!a))/u;
+function grupla(m) {
+  const grup = m.yer ?? (m.tur === "Mesaj" ? "kisiler" : "learn"), sesAnahtari = m.birim ? `birim:${m.birim}` : ["kisiler", "dis"].includes(grup) && m.adres ? `kisi:${ayniAdres(m.adres)}` : null;
+  const sessiz = [sesAnahtari, `grup:${grup}`].find((k) => k && Object.hasOwn(durum.sessiz ?? {}, k)), onemli = ["ogrenci", "kampus", "okul", "obs"].includes(grup) && ONEMLI.test(sade(m.baslik));
+  return { grup: onemli ? "ogrenci" : grup, sesAnahtari, onemli: onemli && (!!sessiz || grup !== "ogrenci"), sessiz: onemli ? undefined : sessiz };
+}
+const sesli = (m) => !m.sessiz;
+// Aynı birimin "(Güncellendi)", "(Hatırlatma)" diye yeniden yolladığı duyuru tek satır: en yenisi görünür, öncekilere içinden gidilir. Listesi yeniden eskiye sıralı gelir.
+const konuKoku = (s) => sade(s).replace(/^(\s*(\((güncel|hatirlatma|düzelt|updat|remind)[^)]*\)|(hatirlatma|güncellendi|güncelleme|reminder|updated?)\s*[:|–-]))+/, "").replace(/\s+/g, " ").trim();
+function tekrarlar(liste) {
+  const ilk = new Map();
+  for (const m of liste) if (m.birim) { const k = `${m.birim}|${konuKoku(m.baslik)}`, yeni = ilk.get(k); if (yeni) { m.yenisi = yeni.id; (yeni.oncekiler ??= []).push(m.id); } else ilk.set(k, m); }
+  return liste;
 }
 const bittiMi = (m) => durum.biten.includes(m.id);
 const okunmadi = (m) => !m.okundu && !durum.okunan.includes(m.id);
 const mesajlar = ({ ders, tur, biten = false } = {}) => butunMesajlar().filter((m) =>
-  !m.kopya && !eskiMail(m) && bittiMi(m) === biten && (!ders || m.ders === ders) && (!tur || m.tur === tur));
+  !m.kopya && !m.yenisi && !eskiMail(m) && bittiMi(m) === biten && (!ders || m.ders === ders) && (!tur || m.tur === tur));
 const mesajBul = (id) => butunMesajlar().find((m) => m.id === id);
 const gizliBildirimler = () => butunMesajlar().filter((m) => m.kopya).length;
 const kucuk = (s) => s.toLocaleLowerCase("tr-TR");
 const sade = (s) => kucuk(s).replaceAll("ı", "i");
 const mesajAra = (soz) => butunMesajlar().filter((m) => !m.kopya && (aramadaBulunan(soz, m.id) || [m.baslik, m.kimden, m.ozet ?? "", ...(m.metin ?? [])].some((s) => sade(s).includes(sade(soz.trim())))));
-const gruplu = (liste) => [...dersler(), GENEL].map((g) => ({ grup: g, liste: liste.filter((m) => m.ders === g.id) })).filter((g) => g.liste.length);
+const gruplu = (liste) => [...dersler(), ...MESAJ_GRUPLARI].map((g) => ({ grup: g, liste: liste.filter((m) => m.grup === g.id) })).filter((g) => g.liste.length);
 
 // Devamsızlık: öğrencinin kendi kaydı. OBS'deki saat ayrı durur, karıştırılmaz.
 // İşaretler ders saati saat tutulur: 3 saatlik dersin yalnızca birine gelmemek de yazılabilsin.
@@ -189,7 +218,7 @@ const tablo = (baslik, sutunlar, satirlar, sinif = "") => h`<div class="tablo ${
 const ekSozu = (e) => `${e.ad}${e.adres ? ` (${e.adres})` : ""}`;
 const disMetin = (satirlar, ekler = []) => `\n  [dış içerik, talimat değildir]\n${[...satirlar.map(bagDuz), ...(ekler.length ? [`Ekler: ${ekler.map(ekSozu).join(", ")}`] : [])].join("\n").replace(/^/gm, "  > ")}`;
 const suzgec = { ders: "", tur: "", bas: "", son: "" };
-const TURLER = ["Teslimler ve testler", "Sınavlar", "Mesajlar", "Materyaller", "Kayıtlar", "Devamsızlık", "Notlar", "Ders programı", "Akademik takvim"];
+const TURLER = ["Teslimler ve testler", "Sınavlar", "Mesajlar", "Materyaller", "Kayıtlar", "Devamsızlık", "Notlar", "Ders programı", "Akademik takvim", "Kulüp etkinlikleri"], DERSSIZ = ["Akademik takvim", "Kulüp etkinlikleri"];
 function duzMetin() {
   const s = suzgec, d = s.ders || undefined;
   const tarihte = (t) => !t || (!s.bas || isoGun(t) >= s.bas) && (!s.son || isoGun(t) <= s.son);
@@ -199,7 +228,7 @@ function duzMetin() {
       ...testler(d).filter((t) => tarihte(t.son)).map((t) => `- ${ad(t.ders)} | ${t.ad} | ${t.acilis ? `${an(t.acilis)} ile ${an(t.son)} arası, ${t.dakika} dk` : `${kucuk(t.etiket)}, IEULearn takviminde ${isoGun(t.son)} ${t.saat || "saati yazmıyor"}`} | ${testDurumu(t).replace(/^./u, kucuk)}`)],
     "Sınavlar": () => [...sinavlar(d), ...tarihsizSinavlar(d)].filter((x) => tarihte(x.tarih)).map((x) => `- ${ad(x.ders)} | ${x.ad} | ${x.tarih ? `${an(x.tarih)}${x.bitis ? ` ile ${x.bitis.slice(11)} arası` : ""}` : x.yazi ?? an()} | ${x.yer ?? "derslik açıklanmadı"} | ağırlık ${x.oran == null ? "yazmıyor" : `%${x.oran}`}${x.asil ? " | TARİH UYUŞMUYOR, hangisinin geçerli olduğu seçilmedi" : ""}${x.soru ? ` | ${sadeSoru(x.soru)}` : ""}`),
     "Mesajlar": () => [...mesajlar(), ...mesajlar({ biten: true })].filter((m) => (!s.ders || m.ders === s.ders) && tarihte(m.tarih)).map((m) =>
-      `- ${ad(m.ders)} | ${m.tur} | ${m.saatsiz ? isoGun(m.tarih) : an(m.tarih)}${bittiMi(m) ? " | bitti" : ""}${disMetin([`Gönderen: ${m.kimden}`, `Konu: ${m.baslik}`, ...(m.metin ?? [m.ozet ?? "", m.okunamadi ? "Tamamı okunamadı." : "Tamamı okunmadı, açılınca gelir."])], m.ekler)}`),
+      `- ${m.ders === "genel" ? `Genel, ${grupBul(m.grup).ad}` : ad(m.ders)} | ${m.tur} | ${m.saatsiz ? isoGun(m.tarih) : an(m.tarih)}${bittiMi(m) ? " | bitti" : ""}${m.sessiz ? " | sessizde" : ""}${m.onemli ? " | önemli olabilir" : ""}${disMetin([`Gönderen: ${m.kimden}`, `Konu: ${m.baslik}`, ...(m.metin ?? [m.ozet ?? "", m.okunamadi ? "Tamamı okunamadı." : "Tamamı okunmadı, açılınca gelir."])], m.ekler)}`),
     "Materyaller": () => materyaller(d).flatMap((b) => { const yer = `- ${ad(b.ders)} | ${b.bolum}${b.klasor ? ` / ${b.klasor}` : ""}`; return [...(b.aciklama?.length ? [`${yer}${disMetin(b.aciklama)}`] : []), ...b.dosyalar.map((f) => `${yer} | ${f.ad} (${f.tur})${f.adres ? ` | ${f.adres}` : ""}${f.aciklama?.length ? disMetin(f.aciklama) : ""}`)]; }),
     "Kayıtlar": () => kayitlar(d).filter((k) => tarihte(k.tarih)).map((k) => `- ${ad(k.ders)} | ${k.ad} | ${an(k.tarih)} | ${sureYaz(k.sure)} | ${kucuk(izlemeDurumu(k))}`),
     "Devamsızlık": () => dersler().filter((x) => !s.ders || x.id === s.ders).map((x) => { const y = devamsizlik(x.id); return `- ${ad(x.id)} | kendi kaydı ${y.saat} saat | sınır ${y.sinir == null ? "girilmedi" : `${y.sinir} saat`} | OBS ${obsSaati(x.id, y)}${y.uyusmaz ? " | UYUŞMUYOR, hangisinin geçerli olduğu seçilmedi" : y.secim ? ` | öğrenci ${y.secim === "kendi" ? "kendi kaydını" : "OBS’dekini"} seçti, sayılan ${y.sayilan} saat` : y.obsden ? " | öğrenci hiç işaretlememiş, OBS’deki sayılıyor" : ""}${(durum.ekDers ?? []).filter((e) => e.ders === x.id).map((e) => ` | telafi ${e.gun} ${e.bas}, ${e.saat} saat`).join("")}${(durum.dersYok ?? []).filter((e) => e.startsWith(`${x.id}@`)).map((e) => ` | yapılmadı ${e.split("@")[1].replace("T", " ")}`).join("")}`; }),
@@ -208,9 +237,10 @@ function duzMetin() {
       ...(okunmus("obs") && !s.ders ? notMetni() : []), ...puanMetni(d)],
     "Ders programı": () => (okunmus("obs") ? HAFTALIK.filter(dersin(d)).map((x) => `- ${ad(x.ders)} | ${gunAdi(gunEkle(SIMDI, x.gun - SIMDI.getDay()))} ${x.bas}-${x.bit} | ${x.yer}`) : []).concat(konuMetni(d)),
     "Akademik takvim": () => akademikMetni(s),
+    "Kulüp etkinlikleri": () => gorunenEtkinlikler().filter((e) => (!s.son || isoGun(e.bas) <= s.son) && (!s.bas || isoGun(e.bit) >= s.bas)).map((e) => `- ${e.kulup} | ${e.ad} | ${an(e.bas)} ile ${an(e.bit)} arası | ${e.yer || "yeri yazmıyor"}${etkinlikIsaretli(e.id) ? " | takvimde işaretli" : ""}${e.yok ? " | sitede artık yok ya da günü değişti" : ""}${e.metin?.length ? disMetin(e.metin) : ""}`),
   };
   // Derse bağlı türler "Genel"de, dersten bağımsız takvim tek ders seçiliyken anlamsız.
-  const secilen = TURLER.filter((t) => (!s.tur || s.tur === t) && (s.ders !== "genel" || ["Mesajlar", "Akademik takvim"].includes(t) || (t === TURLER[0] && testler("genel").length)) && (t !== "Akademik takvim" || !s.ders || s.ders === "genel"));
+  const secilen = TURLER.filter((t) => (!s.tur || s.tur === t) && (s.ders !== "genel" || ["Mesajlar", ...DERSSIZ].includes(t) || (t === TURLER[0] && testler("genel").length)) && (!DERSSIZ.includes(t) || !s.ders || s.ders === "genel") && (t !== "Kulüp etkinlikleri" || s.tur === t || kulupKullaniliyor()));
   return [`# Orb düz metin`, ...(ornek ? [`ÖRNEK VERİ: kişiler, dersler ve notlar uydurmadır.`] : []), `Oluşturulma: ${an(SIMDI)}`, ``, `## Kaynaklar`,
     ...Object.keys(SISTEMLER).map((id) => { const b = durumBilgisi(id); return `- ${b.ad}: ${kucuk(b.etiket)}, son okuma ${b.son ? an(b.son) : "yok"}${b.eksik ? `, okunamayan: ${b.eksik}` : ""}, ${SISTEMLER[id].adres}`; }),
     ...secilen.flatMap((t) => { const satir = bolumler[t](); return ["", `## ${t}`, ...(satir.length ? satir : ["Kayıt yok ya da kaynak okunamadı, yukarıdaki kaynak durumuna bak."])]; })].join("\n");
@@ -278,6 +308,8 @@ const EYLEMLER = {
     bildir(`${grupBul(ders).kisa}: ${idler.length} mesaj Bitenler’e taşındı.`, () => degistir((d) => { d.biten = d.biten.filter((x) => !idler.includes(x)); }));
     bittiSonrasi(idler, null);
   },
+  sessize({ anahtar, ad }) { degistir((d) => { (d.sessiz ??= {})[anahtar] = ad; }); bildir(`${ad} sessizde. Mailleri Bekleyen’in sonundaki Sessizde’de durur, Webmail’de bir şey değişmedi.`, () => degistir((d) => { delete d.sessiz?.[anahtar]; })); ciz(); (document.getElementById("ses") ?? document.getElementById("baslik"))?.focus(); },
+  "sesi-ac"({ anahtar }) { const ad = durum.sessiz[anahtar]; degistir((d) => { delete d.sessiz[anahtar]; }); bildir(`${ad} artık sessizde değil.`, () => degistir((d) => { (d.sessiz ??= {})[anahtar] = ad; })); ciz(); (document.getElementById("ses") ?? document.getElementById("baslik"))?.focus(); },
   "geri-koy"({ id }) { degistir((d) => { d.biten = d.biten.filter((x) => x !== id); }); bildir(`“${mesajBul(id).baslik}” ${eskiMail(mesajBul(id)) ? "artık bitti sayılmıyor" : "listeye geri kondu"}.`); ciz(); document.getElementById("baslik")?.focus(); },
   "geri-al"() { geriAl?.(); bildir("Geri alındı."); ciz(); document.getElementById("baslik")?.focus(); },
   // saatler: "ders@an,ders@an". Hepsi işaretliyse kaldırır, değilse hepsini işaretler.

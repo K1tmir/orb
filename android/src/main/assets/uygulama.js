@@ -16,3 +16,8 @@ function videoIzi({ hal, hatalar }) {
   videoOynadi = !!hal?.video?.some((v) => v.an > 0);
   izYaz("video", [videoOynadi ? "oynadı" : "oynamadı", hal ? JSON.stringify(hal).replaceAll('"', "") : "sayfa cevap vermedi", ...hatalar.map((x) => rakamsiz(x.replace(/https?:\/\/\S+/g, (a) => izYeri(a))).replace(/[#a-f]{8}-[#a-f-]{27}/gi, "…").slice(0, 200))]); ciz();
 }
+// Kayıtlı girişler (Sifre.java). Kaydetmeyi girişten sonra uygulama sorar, burada yalnızca hangilerinin kayıtlı olduğu görünür ve silinir.
+let girisler = []; const girisleriOku = async () => { girisler = await yerliGirisler(); ciz(); };
+const girisKarti = () => ayarGrubu("Kayıtlı girişler", girisler.length ? girisler.map((id) => h`<li>${ayarIci(SISTEM_IKON[id], SISTEMLER[id].ad)}<span class="tuslar"><button type="button" class="dugme ikincil" id="giris-sil-${id}" data-eylem="giris-sil" data-id="${id}">Sil<span class="gizli"> ${SISTEMLER[id].ad} girişini</span></button></span></li>`) : h`<li class="soz"><p>Kayıtlı giriş yok. Bir sisteme girince Orb kaydetmek ister misin diye sorar.</p></li>`, h`<p>Yalnızca bu telefonda, şifrelenmiş durur. OBS’nin güvenlik kodunu yine sen yazarsın.</p>`);
+EYLEMLER["giris-sil"] = async ({ id }) => { await yerliGirisSil(id); await girisleriOku(); bildir(`${SISTEMLER[id].ad} girişi silindi.`); };
+girisleriOku();

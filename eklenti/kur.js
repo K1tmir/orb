@@ -62,7 +62,7 @@ function numaraHalleri({ ieulearn: learn, obs }) {
 }
 function veriyiKur(okul, gorulme, simdi) {
   const kodlar = Object.values(okul.ieulearn?.okunan ?? {}).flatMap((x) => x.dersler.map((d) => d.donem).filter(Boolean));
-  const v = { ...donemBul(okul.takvim?.veri, simdi, kodlar), AKADEMIK_OKUL: okul.takvim?.veri ?? null, AKADEMIK_OKUMA: okul.takvim ? isoAn(okulSaati(okul.takvim.son)) : null, DERSLER: [], ODEVLER: [], TESTLER: [], DUYURULAR: [], ILETILER: [], MAILLER: [], MATERYALLER: [], KAYITLAR: [], NOTLAR_LEARN: [], AGIRLIK_LEARN: {} };
+  const v = { ...donemBul(okul.takvim?.veri, simdi, kodlar), AKADEMIK_OKUL: okul.takvim?.veri ?? null, AKADEMIK_OKUMA: okul.takvim ? isoAn(okulSaati(okul.takvim.son)) : null, KULUPLER: okul.kulup?.kulupler, ETKINLIKLER: okul.kulup?.etkinlikler, KULUP_OKUMA: okul.kulup ? isoAn(okulSaati(okul.kulup.son)) : null, DERSLER: [], ODEVLER: [], TESTLER: [], DUYURULAR: [], ILETILER: [], MAILLER: [], MATERYALLER: [], KAYITLAR: [], NOTLAR_LEARN: [], AGIRLIK_LEARN: {} };
   const ilkler = (sis, bolum) => gorulme[sis]?.[bolum] ?? {}, learn = okul.ieulearn;
   const haller = numaraHalleri(okul), { suren } = haller, nolar = Object.keys(learn?.okunan ?? {}).sort((a, b) => suren.includes(b) - suren.includes(a) || a.localeCompare(b)); // önce ana dal, eski kayıt en sonda
   const programi = (no) => learn?.numaralar.find((n) => n.no === no)?.program ?? ""; v.cap = suren.length > 1; v.PROGRAMLAR = suren.map(programi); v.eskiKayit = haller.eski.map((no) => programi(no) || no).join(", ");
@@ -95,8 +95,8 @@ function veriyiKur(okul, gorulme, simdi) {
   });
   obsKur(v, okul, haller, kodlar, simdi);
   for (const m of [...(okul.webmail?.liste ?? []), ...(okul.webmail?.bulunan ?? [])]) {
-    const g = okul.webmail.govde[m.id], ders = mailinDersi(m, v.DERSLER);
-    v.MAILLER.push({ id: `mail${m.id}`, zimbra: m.id, ders, kimden: m.kimden, adres: m.adres, konu: m.konu, tarih: m.tarih, ozet: m.ozet, okundu: m.okundu, metin: g?.metin, okunamadi: g?.okunamadi, ekler: (g?.ekler ?? []).map((e) => ({ ad: e.ad, adres: `${WEBMAIL_ADRES}home/~/?id=${m.id}&part=${e.parca}&auth=co&disp=a` })), asil: asilBul(m, ders, v), baglanti: `${WEBMAIL_ADRES}?view=msg&id=${encodeURIComponent(m.id)}`, ilk: ilkler("webmail", "mail")[m.id] });
+    const g = okul.webmail.govde[m.id], ders = mailinDersi(m, v.DERSLER, g?.metin), kaynak = mailinYeri(m, g?.metin);
+    v.MAILLER.push({ id: `mail${m.id}`, zimbra: m.id, ders, kimden: m.kimden, adres: m.adres, konu: m.konu, ...kaynak, tarih: m.tarih, ozet: m.ozet, okundu: m.okundu, metin: g?.metin, okunamadi: g?.okunamadi, ekler: (g?.ekler ?? []).map((e) => ({ ad: e.ad, adres: `${WEBMAIL_ADRES}home/~/?id=${m.id}&part=${e.parca}&auth=co&disp=a` })), asil: asilBul(m, ders, v), baglanti: `${WEBMAIL_ADRES}?view=msg&id=${encodeURIComponent(m.id)}`, ilk: ilkler("webmail", "mail")[m.id] });
   }
   for (const k of okul.panopto?.kayitlar ?? []) {
     const ders = v.DERSLER.find((d) => okuPanopto.anahtar(d) === k.ders); if (!ders) continue;
@@ -252,11 +252,30 @@ function kataloguKur(v, ects) {
   }
 }
 // Unvanlar atılır: "Dr. Öğr. Üyesi Ad Soyad" ile "Ad Soyad" aynı kişi.
-const UNVAN = /^(?:(?:Prof|Doç|Dr|Öğr|Üyesi|Araş|Arş|Gör|Yrd)\.?\s+)+/i, ayniAd = (a, b) => sade(a.replace(UNVAN, "")) === sade(b.replace(UNVAN, ""));
+const UNVAN = /^(?:(?:Prof|Doç|Dr|Öğr|Üyesi|Araş|Arş|Gör|Yrd)(?:\.\s*|\s+))+/i, ayniAd = (a, b) => sade(a.replace(UNVAN, "")) === sade(b.replace(UNVAN, ""));
 const learnMaili = (m) => /(^|[@.])(ieu)?learn[@.]/.test(m.adres); // "İEU Learn", learn@izmirekonomi.edu.tr
 const kodVar = (d, yazi, once = "") => !!d.kod && new RegExp(`(?<![\\p{L}\\d])${once}${d.kod.replace(" ", "\\s*")}(?![\\p{L}\\d])`, "iu").test(yazi);
-// Mail bir derse yalnızca kesinse bağlanır: gönderen tek bir dersin hocası, IEULearn'ün ödev mailinin yazdığı ders ("2026-1 CE 221 … dersi için yeni ödev") ya da konuda tek bir dersin kodu. Yoksa Genel.
-const mailinDersi = (m, dersler) => (teke(dersler.filter((d) => d.egitmenler.some((e) => e.mail && e.mail.toLowerCase() === m.adres))) ?? teke(dersler.filter((d) => learnMaili(m) && kodVar(d, m.ozet, `${d.donem} `))) ?? teke(dersler.filter((d) => kodVar(d, m.konu))))?.id ?? "genel";
+// Mail bir derse yalnızca kesinse bağlanır: gönderen tek bir dersin hocası, IEULearn'ün ödev mailinin yazdığı ders ("2026-1 CE 221 … dersi için yeni ödev") ya da konuda tek bir dersin kodu ya da hocanın OBS'den yolladığı mailin "Ders : CE 221(4) …" satırı. Yoksa Genel.
+const obsMaili = (m) => /^academicinbox@/.test(m.adres);
+const mailinDersi = (m, dersler, metin) => (teke(dersler.filter((d) => d.egitmenler.some((e) => e.mail && ayniAdres(e.mail) === ayniAdres(m.adres)))) ?? teke(dersler.filter((d) => learnMaili(m) && kodVar(d, m.ozet, `${d.donem} `))) ?? teke(dersler.filter((d) => kodVar(d, m.konu))) ?? teke(dersler.filter((d) => obsMaili(m) && satirlari(metin).some((s) => /^Ders\s*:/.test(s) && kodVar(d, s)))))?.id ?? "genel";
+// Okul herkese yolladıklarını tek adresten atıyor (ogr-tum@ekoid…), asıl birimi yalnızca metnin sonu söylüyor: birimin adı, altında "4 Kas 2026 12:22:29" ya da "25 Aralık 2026 15:35 | December 25, …". Okunamazsa mail "Diğer okul duyuruları"nda kalır.
+// Gerçek maillerde ad mail adresine bağlantılı, çoğunda tarihle arasında okulun resmi var: ikisi de atılır.
+const satirlari = (metin) => (metin ?? []).flatMap((p) => p.replace(BAG, "$1").split(/\n| \| /)).map((s) => s.trim()).filter((s) => s && !/^(\[resim[^\]]*\]\s*)+$/.test(s));
+function birimiBul(metin) { const l = satirlari(metin).slice(-10), i = l.findLastIndex((s) => /^\d{1,2} \p{L}{3,8} 20\d\d,? \d\d:\d\d/u.test(s)); return i > 0 && l[i - 1].length < 80 ? l[i - 1] : null; }
+// Birimin adı Türkçe harfsiz geliyor ("Kutuphane Mudurlugu"). Burada olmayan birim kendi yazdığı adla "Diğer okul duyuruları"na düşer.
+const harfsiz = (s) => sade(s).normalize("NFD").replace(/\p{M}/gu, "");
+const BIRIMLER = { "ogrenci dekanligi": ["Öğrenci Dekanlığı", "ogrenci"], "sistem ve operasyon mudurlugu": ["Sistem ve Operasyon", "ogrenci"], "genelsekreterlikofisi": ["Genel Sekreterlik", "ogrenci"], "yonetim bilgi sistemleri mudurlugu": ["Yönetim Bilgi Sistemleri", "ogrenci"],
+  "saglik, kultur ve spor mudurlugu": ["Sağlık, Kültür ve Spor", "kampus"], "sanat koordinatorlugu": ["Sanat Koordinatörlüğü", "kampus"],
+  "kutuphane mudurlugu": ["Kütüphane"], "teknoloji transfer ofisi": ["Teknoloji Transfer Ofisi"], "kurumsal iletisim mudurlugu": ["Kurumsal İletişim"], "uluslararasi iliskiler ofisi": ["Uluslararası İlişkiler"], "puam": ["PUAM"], "ieu yayinevi": ["İEÜ Yayınevi"], "yaratici ekonomi arastirmalari merkezi": ["Yaratıcı Ekonomi Araştırmaları Merkezi"],
+  "fen ve edebiyat fakultesi": ["Fen ve Edebiyat Fakültesi"], "guzel sanatlar ve tasarim fakultesi": ["Güzel Sanatlar ve Tasarım Fakültesi"], "iletisim fakultesi": ["İletişim Fakültesi"], "saglik bilimleri fakultesi": ["Sağlık Bilimleri Fakültesi"], "tip fakultesi": ["Tıp Fakültesi"], "isletme fakultesi": ["İşletme Fakültesi"], "hukuk fakultesi": ["Hukuk Fakültesi"], "muhendislik fakultesi": ["Mühendislik Fakültesi"],
+  "lisansustu egitim enstitusu": ["Lisansüstü Eğitim Enstitüsü"], "uygulamali yonetim bilimleri yuksekokulu": ["Uygulamalı Yönetim Bilimleri Yüksekokulu"], "meslek yuksekokulu": ["Meslek Yüksekokulu"] };
+function mailinYeri(m, metin) {
+  if (learnMaili(m)) return { yer: "learn" }; if (obsMaili(m)) return { yer: "obs" };
+  if (!/@ekoid\./.test(m.adres)) return { yer: /[@.](ieu|izmirekonomi)\.edu\.tr$/.test(m.adres) ? "kisiler" : "dis" };
+  const konu = m.konu.replace(/^(\s*\[[\w-]+\])+\s*/, "") || m.konu, yazi = birimiBul(metin); if (!yazi) return { konu, kimden: "Okul duyurusu", yer: "okul" };
+  const birim = harfsiz(yazi), [ad, yer] = BIRIMLER[birim] ?? [yazi, UNVAN.test(yazi) ? "ogrenci" : "okul"]; // rektör kendi adıyla yazıyor
+  return { konu, kimden: ad, birim, yer: yer ?? "okul" };
+}
 // IEULearn her duyuru, ödev ve mesaj için bir de mail atıyor. Aslı burada görünüyorsa mail gizlenir, bulunamazsa kalır. "Lab 1" iki derste de olabilir: ödevin dersi de tutmalı, dersi burada yoksa mail kalır. Duyuru maili dersini yazmıyor.
 function asilBul(m, ders, v) {
   if (!learnMaili(m)) return null;

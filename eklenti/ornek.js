@@ -117,7 +117,7 @@ const ILETILER = [
 ];
 
 // Webmail. asil: mailin haber verdiği IEULearn duyurusu ya da ödevi; o zaten görünüyorsa mail ayrıca gösterilmez.
-// ders: nasıl eşleştirileceği denenmedi, varsayım. Eşleşmeyen mail Genel'de kalır.
+// yer: derse bağlı olmayanın grubu (kur.js, mailinYeri). kisiler dışındakiler okulun herkese yolladıkları.
 const MAILLER = [
   { id: "m1", ders: "ce221", kimden: "Nehir Uçarsu", adres: "nehir.ucarsu@example.edu", konu: "Yarınki derse dizüstü bilgisayar getirin", tarih: "2026-12-22T13:41",
     metin: ["Yarın AVL ağaçlarını birlikte kodlayacağız. Bilgisayarınızda bir derleyici kurulu olsun.", "Getiremeyenler yanındakiyle çalışabilir."], ekler: [] },
@@ -139,21 +139,21 @@ const MAILLER = [
     metin: ["Rehberin kısa hali ekte. Sunumdan önce okumanız yeterli."], ekler: ["kaynak-rehberi.pdf"] },
   { id: "m10", ders: "econ203", kimden: "Çağla Öztepe", adres: "cagla.oztepe@example.edu", konu: "Vaka analizi 2 için veri dosyası", tarih: "2026-12-21T15:20",
     metin: ["Vaka analizinde kullanacağınız veri dosyası ekte. İkinci sayfadaki açıklamaları okumadan başlamayın."], ekler: ["vaka2-veri.xlsx"] },
-  { id: "m11", ders: null, kimden: "Ekin Yörük", adres: "ekin.yoruk@example.edu", konu: "Lab grubu değişikliği", tarih: "2026-12-22T11:48",
+  { id: "m11", ders: null, yer: "kisiler", kimden: "Ekin Yörük", adres: "ekin.yoruk@example.edu", konu: "Lab grubu değişikliği", tarih: "2026-12-22T11:48",
     metin: ["Bu haftaki laboratuvarda 2. ve 3. gruplar yer değiştirecek. Grubunuzu kapıdaki listeden kontrol edin."], ekler: [] },
-  { id: "m12", ders: null, kimden: "Öğrenci İşleri", adres: "ogrenciisleri@example.edu", konu: "Final programı OBS’de yayında", tarih: "2026-12-22T10:00",
+  { id: "m12", ders: null, yer: "ogrenci", kimden: "Öğrenci İşleri", adres: "ogrenciisleri@example.edu", konu: "Final programı OBS’de yayında", tarih: "2026-12-22T10:00",
     metin: ["Final sınavlarının tarihleri ve derslikleri OBS’de yayımlandı.", "Aynı saatte iki sınavı olanlar 25 Aralık’a kadar bölüm sekreterliğine başvursun."], ekler: [] },
-  { id: "m13", ders: null, kimden: "Kütüphane", adres: "kutuphane@example.edu", konu: "Final döneminde 24 saat açığız", tarih: "2026-12-22T09:00",
+  { id: "m13", ders: null, yer: "okul", kimden: "Kütüphane", adres: "kutuphane@example.edu", konu: "Final döneminde 24 saat açığız", tarih: "2026-12-22T09:00",
     metin: ["Kütüphane 28 Aralık ile 16 Ocak arasında 24 saat açık. Grup çalışma odaları için yer ayırtmanız gerekiyor."], ekler: [] },
-  { id: "m14", ders: null, kimden: "Kariyer Merkezi", adres: "kariyer@example.edu", konu: "Yaz stajı bilgilendirme toplantısı", tarih: "2026-12-21T14:00",
+  { id: "m14", ders: null, yer: "okul", kimden: "Kariyer Merkezi", adres: "kariyer@example.edu", konu: "Yaz stajı bilgilendirme toplantısı", tarih: "2026-12-21T14:00",
     metin: ["Toplantı 29 Aralık Salı 12:30’da konferans salonunda. Katılmak için kayıt gerekmiyor."], ekler: ["staj-takvimi.pdf"] },
-  { id: "m15", ders: null, kimden: "Müzik Kulübü", adres: "muzik@example.edu", konu: "Yılbaşı konseri 28 Aralık’ta", tarih: "2026-12-21T12:00", okundu: true,
+  { id: "m15", ders: null, yer: "kampus", kimden: "Sağlık, Kültür ve Spor", adres: "spor@example.edu", konu: "Yılbaşı konseri 28 Aralık’ta", tarih: "2026-12-21T12:00", okundu: true,
     metin: ["Konser 19:00’da başlıyor. Giriş ücretsiz."], ekler: [] },
-  { id: "m16", ders: null, kimden: "Bilgi İşlem", adres: "bilgiislem@example.edu", konu: "Planlı bakım: 26 Aralık gecesi", tarih: "2026-12-20T17:20",
+  { id: "m16", ders: null, yer: "ogrenci", kimden: "Bilgi İşlem", adres: "bilgiislem@example.edu", konu: "Planlı bakım: 26 Aralık gecesi", tarih: "2026-12-20T17:20",
     metin: ["26 Aralık 02:00 ile 06:00 arasında mail ve ders sistemlerine erişim olmayacak."], ekler: [] },
-  { id: "m17", ders: null, kimden: "Erasmus Ofisi", adres: "erasmus@example.edu", konu: "Bahar başvuru takvimi", tarih: "2026-12-16T11:00", okundu: true,
+  { id: "m17", ders: null, yer: "okul", kimden: "Erasmus Ofisi", adres: "erasmus@example.edu", konu: "Bahar başvuru takvimi", tarih: "2026-12-16T11:00", okundu: true,
     metin: ["Başvurular 11 Ocak’ta açılıyor. Gerekli belgelerin listesi ekte."], ekler: ["belgeler.pdf"] },
-  { id: "m18", ders: null, kimden: "Spor Merkezi", adres: "spor@example.edu", konu: "Final haftası salon saatleri", tarih: "2026-12-15T09:30", okundu: true,
+  { id: "m18", ders: null, yer: "kampus", kimden: "Spor Merkezi", adres: "spor@example.edu", konu: "Final haftası salon saatleri", tarih: "2026-12-15T09:30", okundu: true,
     metin: ["Salon final haftasında 08:00 ile 20:00 arasında açık."], ekler: [] },
 
   // IEULearn'ün kendi bildirim mailleri
@@ -163,10 +163,10 @@ const MAILLER = [
   { id: "b4", asil: "odev6", ders: "math240", kimden: "IEULearn", adres: "bildirim@example.edu", konu: "Yeni ödev: Ödev 6: Merkezî limit teoremi", tarih: "2026-12-22T10:19", metin: ["Mühendisler için Olasılık ve İstatistik dersinde yeni bir ödev var."], ekler: [] },
 
   // 30 günden eski: listede yok, yalnızca aramada çıkar
-  { id: "e1", ders: null, kimden: "Öğrenci İşleri", adres: "ogrenciisleri@example.edu", konu: "Ara sınav yer listesi", tarih: "2026-11-06T10:00", okundu: true, metin: ["Ara sınav derslikleri OBS’de yayımlandı."], ekler: [] },
-  { id: "e2", ders: null, kimden: "Burs Ofisi", adres: "burs@example.edu", konu: "Burs yenileme sonucu", tarih: "2026-10-20T15:40", okundu: true, metin: ["Bursun bu yıl için yenilendi. Yapman gereken bir şey yok."], ekler: [] },
+  { id: "e1", ders: null, yer: "ogrenci", kimden: "Öğrenci İşleri", adres: "ogrenciisleri@example.edu", konu: "Ara sınav yer listesi", tarih: "2026-11-06T10:00", okundu: true, metin: ["Ara sınav derslikleri OBS’de yayımlandı."], ekler: [] },
+  { id: "e2", ders: null, yer: "ogrenci", kimden: "Burs Ofisi", adres: "burs@example.edu", konu: "Burs yenileme sonucu", tarih: "2026-10-20T15:40", okundu: true, metin: ["Bursun bu yıl için yenilendi. Yapman gereken bir şey yok."], ekler: [] },
   { id: "e3", ders: "ce221", kimden: "Nehir Uçarsu", adres: "nehir.ucarsu@example.edu", konu: "Veri Yapıları: ilk hafta", tarih: "2026-09-28T17:00", okundu: true, metin: ["Ders izlencesi IEULearn’de. Ödevler dönem notunun %30’u, devam sınırı 14 saat."], ekler: ["izlence.pdf"] },
-  { id: "e4", ders: null, kimden: "Öğrenci İşleri", adres: "ogrenciisleri@example.edu", konu: "Ders kaydın onaylandı", tarih: "2026-09-25T09:15", okundu: true, metin: ["Güz dönemi ders kaydın danışmanın tarafından onaylandı."], ekler: [] },
+  { id: "e4", ders: null, yer: "ogrenci", kimden: "Öğrenci İşleri", adres: "ogrenciisleri@example.edu", konu: "Ders kaydın onaylandı", tarih: "2026-09-25T09:15", okundu: true, metin: ["Güz dönemi ders kaydın danışmanın tarafından onaylandı."], ekler: [] },
 ];
 
 // IEULearn: Materyaller. Dosya boyutu ve yüklenme tarihi sistemden gelmiyor.
@@ -643,6 +643,20 @@ const AKADEMIK_OKUL = {
 return { SIMDI, SON_BAKIS, DERSLERIN_BASI, DERSLERIN_SONU, TATILLER, PROGRAMLAR, DERSLER, HAFTALIK, ODEVLER, TESTLER, SINAVLAR, SINAVLAR_LEARN, DUYURULAR, ILETILER, MAILLER, MATERYALLER, KONULAR, KAYNAKLAR, ON_HAZIRLIK, ASISTANLAR, KAYITLAR, NOTLAR_LEARN, NOTLAR_OBS, ORTALAMALAR, DONEMLER, SIMDIKI_DONEM, MUFREDAT, ONKOSUL, ONKOSUL_METNI, TRANSKRIPT, ILK_PLANLAR, ILK_AGIRLIK, OBS_DEVAMSIZLIK, ILK_YOKLAMA, ILK_SINIR, AKADEMIK_OKUL, AKADEMIK_OKUMA };
 }
 
+// Uydurma kulüpler ve etkinlikler. Afişleri elle çizildi, üçüncüsününki bilerek yok.
+const ornekAfis = (zemin, sekil, yazi) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="${zemin}"/>${sekil}<g fill="#fff" font-family="Inter, sans-serif" font-weight="800" font-size="120">${yazi.map((s, i) => `<text x="80" y="${580 + i * 125}">${s}</text>`).join("")}</g></svg>`)}`;
+const ornekAfisler = () => ({
+  ke1: ornekAfis("#0f6b5e", `<g fill="#ffb14a"><circle cx="880" cy="190" r="75"/><path d="M880 230 990 480H770z"/><rect x="745" y="470" width="270" height="60" rx="20"/></g><g transform="rotate(14 560 260)"><rect x="450" y="150" width="220" height="220" rx="42" fill="#fff"/><g fill="#0f6b5e"><circle cx="510" cy="210" r="22"/><circle cx="560" cy="260" r="22"/><circle cx="610" cy="310" r="22"/></g></g>`, ["Yılın son", "oyun gecesi"]),
+  ke2: ornekAfis("#14264d", `<circle cx="900" cy="250" r="150" fill="#ffe3a8"/><circle cx="835" cy="205" r="140" fill="#14264d"/><g fill="#fff">${[[120, 130, 7], [260, 260, 10], [410, 110, 6], [560, 300, 8], [640, 90, 9], [1090, 470, 8], [1120, 90, 6], [330, 400, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>`, ["Kış gökyüzü", "gözlemi"]),
+});
+const ornekKulupler = () => ({
+  KULUPLER: ["Bisiklet Gezginleri Kulübü", "Gökyüzü Gözlem Kulübü", "Kısa Film Kulübü", "Masa Oyunları Kulübü", "Şehir Bahçeciliği Kulübü"], KULUP_OKUMA: "2026-12-22T14:18",
+  ETKINLIKLER: [
+    { id: "ke1", kulup: "Masa Oyunları Kulübü", ad: "Yılın son oyun gecesi", bas: "2026-12-23T18:00", bit: "2026-12-23T21:00", yer: "D002", metin: ["18.00 Tanışma ve oyun seçimi", "18.30 Masalar kurulur. Kendi oyununu da getirebilirsin."], afis: "ke1" },
+    { id: "ke2", kulup: "Gökyüzü Gözlem Kulübü", ad: "Kış gökyüzü gözlemi", bas: "2026-12-26T20:00", bit: "2026-12-27T01:00", yer: "M Blok terası", metin: ["Hava kapalıysa sunum yapılır."], afis: "ke2" },
+    { id: "ke3", kulup: "Kısa Film Kulübü", ad: "Kısa film atölyesi", bas: "2026-12-28T10:00", bit: "2026-12-30T17:00", yer: "C201", metin: [] },
+  ],
+});
 const ORNEK_OKUMA = "2026-12-22T14:18";
 // Okuyucuların verdiği biçime çevirir ve saati örneğin anına sabitler.
 function ornekKur(u) {
@@ -655,22 +669,22 @@ function ornekKur(u) {
     DERSLER: u.DERSLER.map((d) => ({ ...d, egitmenler: [{ ad: d.hoca, mail: d.id === "math240" ? "abdurrahman.uydurmagil@izmirekonomi.example" : null }], izlence: `https://${d.program ? "eco" : "ce"}.ieu.edu.tr/tr/syllabus/type/read/id/${d.kod.replace(" ", "+")}` })),
     ODEVLER: ek(u.ODEVLER, "ieulearn", "verildi"), TESTLER: u.TESTLER.map((t) => ({ ...t, ilk: ilk(t.verildi) })),
     DUYURULAR: ek(u.DUYURULAR, "ieulearn", "tarih").map((d) => (d.degisti ? { ...d, ...d.degisti, id: `${d.id}-2`, asilId: d.id, ilk: ilk(d.degisti.tarih), okundu: false, guncel: true, kimden: u.DERSLER.find((x) => x.id === d.ders).hoca } : { ...d, kimden: u.DERSLER.find((x) => x.id === d.ders)?.hoca ?? "IEULearn" })),
-    ILETILER: ek(u.ILETILER, "ieulearn", "tarih"), MAILLER: ek(u.MAILLER, "webmail", "tarih"),
+    ILETILER: ek(u.ILETILER, "ieulearn", "tarih"), MAILLER: ek(u.MAILLER, "webmail", "tarih").map((m) => (m.yer && m.yer !== "kisiler" ? { ...m, birim: harfsiz(m.kimden) } : m)),
     MATERYALLER: u.MATERYALLER.map((b) => ({ ...b, dosyalar: b.dosyalar.map((f) => ({ ...f, adres: SISTEMLER.ieulearn.adres, indir: SISTEMLER.ieulearn.adres, ilk: ilk(f.eklendi) })) })),
     SINAVLAR: u.SINAVLAR.map((x) => ({ ...x, tur: x.tur ?? ["Ara sınav", "Final"].find((t) => x.ad === t) })), // kur.js de yazıyor
     KAYITLAR: u.KAYITLAR.map((k) => ({ ...k, ilk: ilk(k.eklendi) })),
     NOTLAR_LEARN: u.NOTLAR_LEARN.map((n) => ({ ...n, id: n.oge, grup: `t:${n.tur}`, ilk: n.puan == null ? "" : ilk(n.tarih) })),
     NOTLAR_OBS: u.NOTLAR_OBS.map((n) => ({ ...n, sinavlar: (n.sinavlar ?? "").split(", ").filter(Boolean).map((s) => { const [, ad, puan] = s.match(/^(.+) (\d+)$/); return { ad, puan: +puan }; }) })),
-    AKTIF_DONEM: "2026-1",
+    AKTIF_DONEM: "2026-1", ...ornekKulupler(),
   });
-  return { veri: v, kayit: { ...yeniDurum(), yoklama, sinir, agirlik, planlar } };
+  afisler = ornekAfisler(); return { veri: v, kayit: { ...yeniDurum(), yoklama, sinir, agirlik, planlar } };
 }
 EYLEMLER.ornek = () => {
   const u = ornekVeri(), { tema } = durum;
   // Veride testler için bilerek uyuşmayan beş değer var. Gezene biri yeter: final sunumunun tarihi.
   delete u.ILK_AGIRLIK.math240.kendi; delete u.ILK_AGIRLIK.econ203; u.OBS_DEVAMSIZLIK.eng310 = 4; u.NOTLAR_LEARN.find((n) => n.ders === "phys102" && n.oge === "Ara sınav").puan = 58;
   const { veri, kayit } = ornekKur(u), hepsi = (x) => Object.fromEntries(Object.keys(SISTEMLER).map((id) => [id, x]));
-  ornek = true; durum = { ...kayit, tema }; okuma = { icerik: "dolu", cap: true, sistem: hepsi("guncel"), son: hepsi(ORNEK_OKUMA), eksik: {} };
+  ornek = true; durum = { ...kayit, tema, kulup: { "Gökyüzü Gözlem Kulübü": 1, "Masa Oyunları Kulübü": 1 } }; okuma = { icerik: "dolu", cap: true, sistem: hepsi("guncel"), son: hepsi(ORNEK_OKUMA), eksik: {} };
   veriKur(veri); location.hash = `#${BASLANGIC}`; ciz();
 };
 EYLEMLER["ornekten-cik"] = () => { history.replaceState(null, "", location.pathname); location.reload(); }; // her şey yalnızca bu sekmenin belleğindeydi

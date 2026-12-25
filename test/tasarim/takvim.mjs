@@ -5,7 +5,7 @@ const metin = () => J("kok.innerText"), yildizla = (ad) => t.tik(`[aria-label="A
 const gunler = (ad) => J(`[...kok.querySelectorAll(".ay td")].filter(x=>x.innerText.includes(${JSON.stringify(ad)})).map(x=>+x.querySelector("time").textContent).join()`);
 const sec = (v) => J(`(()=>{const e=document.getElementById("akademik-tur");e.focus();e.value="${v}";e.dispatchEvent(new Event("change",{bubbles:true}));})();1`);
 await t.git(adres("#bugun")); d("ders programı Bugün'de, hafta yazmıyor", await J(`kok.querySelectorAll(".program .ders-kutu").length`) === 13 && !/hafta/i.test(await J(`kok.querySelector(".program").textContent`)));
-await t.git(adres("#takvim/hafta")); d("Takvim aydan açılır", (await J(`[...kok.querySelectorAll(".secici a")].map(a=>a.textContent.trim()).join()`)) === "Ay,Akademik" && (await metin()).includes("Aralık 2026"));
+await t.git(adres("#takvim/hafta")); d("Takvim aydan açılır", (await J(`[...kok.querySelectorAll(".secici a")].map(a=>a.textContent.trim()).join()`)) === "Ay,Akademik,Kulüpler" && (await metin()).includes("Aralık 2026"));
 d("işaretlenmeyen akademik tarih ayda yok", !(await metin()).includes("Yılbaşı") && await J(`kok.querySelectorAll('.olay:is(.akademik,.sinav-donemi)').length`) === 0);
 await t.tik("#ay-sonraki"); await t.bekle(80); d("sonraki ay, odak yerinde", (await metin()).includes("Ocak 2027") && await J("document.activeElement.id") === "ay-sonraki", await J("document.activeElement.id"));
 await t.tik("#ay-onceki"); await t.tik("#ay-onceki"); d("önceki ay", (await metin()).includes("Kasım 2026"));

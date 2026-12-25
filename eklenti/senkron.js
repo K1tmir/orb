@@ -1,6 +1,6 @@
 // Cihazlar arası senkron: kullanıcının kendi Google Drive'ındaki gizli uygulama klasörü (drive.appdata). Orb'a ait sunucu yok.
 // Her cihaz yalnızca kendi dosyalarını yazar ("cihaz|ad"), ötekilerinkini okur: iki cihaz birbirinin yazdığını ezemez.
-let GOOGLE_KIMLIK = ""; // Google Cloud'daki web istemcisinin kimliği. Boşken senkron hiçbir yerde görünmez
+let GOOGLE_KIMLIK = "956798595766-beqa5mbtujnu0utnmgir1bkgc3256mck.apps.googleusercontent.com"; // Google Cloud'daki web istemcisinin kimliği, gizli değil. Boşken senkron hiçbir yerde görünmez
 const senkronVar = () => !!GOOGLE_KIMLIK;
 
 // ---------- Kayıtları birleştirme ----------
@@ -53,23 +53,24 @@ async function jetonAl(sor = false) {
   const r = await chrome.runtime.sendMessage({ kaynak: "google", kimlik: GOOGLE_KIMLIK, hesap: senkron.hesap, sor, eski: jeton?.deger ?? null }).catch(() => null); jeton = null;
   if (!r?.jeton) throw new Sorun("giris"); jeton = { deger: r.jeton, bitis: Date.now() + r.sure * 1000 }; return jeton.deger;
 }
-async function drive(yol, { headers, ...ek } = {}, ilk = true) {
-  const r = await fetch(`https://www.googleapis.com/${yol}`, { ...ek, cache: "no-store", signal: AbortSignal.timeout(30000), headers: { ...headers, Authorization: `Bearer ${await jetonAl()}` } }).catch((h) => { throw h instanceof Sorun ? h : new Sorun("ulasilamadi"); });
-  if (r.status === 401 && ilk) { jeton.bitis = 0; return drive(yol, { headers, ...ek }, false); }
-  if (r.status === 401) throw new Sorun("giris"); if (!r.ok && r.status !== 404) throw new Sorun(r.status === 403 ? "izin" : "ulasilamadi"); return r;
+// Arka plandan gider (arkaplan.js, driveIstegi). metin: gönderilecek yazı, sikis: gönderilen ya da gelen sıkıştırılmış.
+async function drive(yol, ek = {}, ilk = true) {
+  const r = await chrome.runtime.sendMessage({ kaynak: "drive", yol, jeton: await jetonAl(), ...ek }).catch(() => null);
+  if (!r) throw new Sorun("ulasilamadi");
+  if (r.durum === 401 && ilk) { if (jeton) jeton.bitis = 0; return drive(yol, ek, false); }
+  if (r.durum === 401) throw new Sorun("giris"); const ok = r.durum >= 200 && r.durum < 300; if (!ok && r.durum !== 404) throw new Sorun(r.durum === 403 ? "izin" : "ulasilamadi");
+  return { ok, json: () => JSON.parse(r.metin) };
 }
 async function driveListe() {
   const l = []; let sayfa = "";
-  do { const r = await drive(`drive/v3/files?spaces=appDataFolder&pageSize=1000&orderBy=createdTime&fields=nextPageToken,files(id,name,modifiedTime)${sayfa && `&pageToken=${encodeURIComponent(sayfa)}`}`); if (!r.ok) throw new Sorun("ulasilamadi"); const x = await r.json(); l.push(...x.files); sayfa = x.nextPageToken ?? ""; } while (sayfa);
+  do { const r = await drive(`drive/v3/files?spaces=appDataFolder&pageSize=1000&orderBy=createdTime&fields=nextPageToken,files(id,name,modifiedTime)${sayfa && `&pageToken=${encodeURIComponent(sayfa)}`}`); if (!r.ok) throw new Sorun("ulasilamadi"); const x = r.json(); l.push(...x.files); sayfa = x.nextPageToken ?? ""; } while (sayfa);
   return l.map((d) => { const [cihaz, ad] = d.name.split("|"); return { ...d, cihaz, ad }; });
 }
-const sikistir = (x) => new Response(new Blob([JSON.stringify(x)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
-const cozul = async (r) => JSON.parse(await new Response(new Blob([await r.arrayBuffer()]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
 async function driveYaz(ad, veri, olan = []) {
-  const body = await sikistir(veri), headers = { "Content-Type": "application/octet-stream" }; let id = olan[0]?.id;
-  if (!id) { const r = await drive("drive/v3/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: `${senkron.cihaz}|${ad}`, parents: ["appDataFolder"] }) }); if (!r.ok) throw new Sorun("ulasilamadi"); ({ id } = await r.json()); }
-  if (!(await drive(`upload/drive/v3/files/${id}?uploadType=media`, { method: "PATCH", headers, body })).ok) throw new Sorun("ulasilamadi");
-  for (const d of olan.slice(1)) await drive(`drive/v3/files/${d.id}`, { method: "DELETE" }); // iki sekme aynı anda ilk kez yazdıysa
+  let id = olan[0]?.id;
+  if (!id) { const r = await drive("drive/v3/files?fields=id", { yontem: "POST", metin: JSON.stringify({ name: `${senkron.cihaz}|${ad}`, parents: ["appDataFolder"] }) }); if (!r.ok) throw new Sorun("ulasilamadi"); ({ id } = r.json()); }
+  if (!(await drive(`upload/drive/v3/files/${id}?uploadType=media`, { yontem: "PATCH", metin: JSON.stringify(veri), sikis: true })).ok) throw new Sorun("ulasilamadi");
+  for (const d of olan.slice(1)) await drive(`drive/v3/files/${d.id}`, { yontem: "DELETE" }); // iki sekme aynı anda ilk kez yazdıysa
 }
 
 // ---------- Eşitleme ----------
@@ -101,8 +102,8 @@ async function esitle() {
     const l = await driveListe(), benim = Object.groupBy(l.filter((d) => d.cihaz === s.cihaz), (d) => d.ad); let geldi = false;
     for (const d of l) {
       if (d.cihaz === s.cihaz || s.gorulen[d.id] === d.modifiedTime) continue;
-      const r = await drive(`drive/v3/files/${d.id}?alt=media`); if (!r.ok) continue; // bu arada silindi
-      let x; try { x = await cozul(r); } catch { continue; } // yarım yazılmış, bir sonrakinde yeniden denenir
+      const r = await drive(`drive/v3/files/${d.id}?alt=media`, { sikis: true }); if (!r.ok) continue; // bu arada silindi
+      let x; try { x = r.json(); } catch { continue; } // yarım yazılmış, bir sonrakinde yeniden denenir
       if (senkron !== s || !(await gelen(d.ad, x))) continue; s.gorulen[d.id] = d.modifiedTime; geldi = true;
     }
     if (geldi) { if (!kurulu && Object.keys(SISTEMLER).some((id) => sistem[id]?.son)) { kurulu = true; sakla({ kurulu }); bakisGuncelle(); } veriyiYenile(); }
@@ -118,12 +119,16 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && sen
 // ---------- Ayarlar ----------
 const SENKRON_SOZU = "Bağlanınca derslerin, notların, maillerin, mesajların ve kendi kayıtların, kendi Google Drive’ındaki gizli bir klasöre yazılır. Aynı Google hesabını bağladığın öteki cihazında da görünür. Orb’u geliştirenler göremez, Orb da Drive’ındaki öteki dosyaları göremez.";
 const baglaDugmesi = (metin) => h`<button type="button" class="dugme ikincil" id="google-bagla" data-eylem="google-bagla">${metin}</button>`;
+let ayirSoruluyor = false;
 function senkronKarti() {
   if (!senkronVar()) return null;
-  if (!senkron.acik) return kart("Cihazlar arası senkron", h`<p>${SENKRON_SOZU}</p><p class="dugmeler">${baglaDugmesi("Google ile bağla")}</p>`);
+  if (!senkron.acik) return ayarGrubu("Senkron", h`<li class="soz"><p>${SENKRON_SOZU}</p></li>${ayarDugmesi("google-bagla", IKON.bulut, "Google ile bağla")}`);
   const sorun = { giris: "Google oturumu açılamadı.", izin: "Google Drive izin vermedi ya da yerin dolu.", ulasilamadi: "Google Drive’a ulaşılamadı, yeniden denenecek." }[senkron.hal];
-  return kart("Cihazlar arası senkron", h`<p>${senkron.hesap ? h`Bağlı hesap: <strong>${senkron.hesap}</strong>.` : "Google’a bağlı."} ${senkron.son ? h`Son eşitleme: ${zaman(okulSaati(senkron.son))}.` : "Henüz eşitlenmedi."}${sorun && h`<br><strong>${sorun}</strong>`}</p>
-    <p class="dugmeler">${senkron.hal === "giris" ? baglaDugmesi("Yeniden bağla") : h`<button type="button" class="dugme ikincil" id="google-esitle" data-eylem="google-esitle">Şimdi eşitle</button>`} <button type="button" class="dugme ikincil" id="google-ayir" data-eylem="google-ayir">Bağlantıyı kes</button></p><p class="soluk">Kesince bu cihazın Drive’daki kopyası silinir. Öteki cihazlarınki, onların bağlantısını da kesene kadar durur.</p>`);
+  const son = senkron.son ? h`Son eşitleme: ${zaman(okulSaati(senkron.son))}` : "Henüz eşitlenmedi";
+  return ayarGrubu("Senkron", h`<li class="sar">${ayarIci(IKON.bulut, "Google Drive", senkron.hesap || "Bağlı", sorun ? h`<strong class="sorun">${sorun}</strong>` : senkron.hal === "guncel" && h`<span class="iyi">${IKON.onay}<span class="gizli">Eşitlendi</span></span>`)}</li>
+    ${senkron.hal === "giris" ? ayarDugmesi("google-bagla", IKON.yenile, "Yeniden bağla", son) : ayarDugmesi("google-esitle", IKON.yenile, "Şimdi eşitle", son)}
+    ${ayirSoruluyor ? h`<li class="sar" role="group" aria-label="Bağlantıyı kes">${ayarIci(IKON.kes, "Emin misin?", "Bu cihazın Drive kopyası silinir, öteki cihazlarınki durur.")}<span class="tuslar"><button type="button" class="dugme ikincil kirmizi" id="google-ayir" data-eylem="google-ayir">Kes</button> <button type="button" class="dugme ikincil" id="google-ayir-vazgec" data-eylem="google-ayir-sor">Vazgeç</button></span></li>`
+      : ayarDugmesi("google-ayir-sor", IKON.kes, "Bağlantıyı kes", "Bu cihazın Drive kopyası silinir", h`class="kirmizi"`)}`);
 }
 Object.assign(EYLEMLER, {
   async "google-bagla"() {
@@ -134,10 +139,11 @@ Object.assign(EYLEMLER, {
     ciz(); const once = kurulu; await esitle(); if (!once && kurulu) location.hash = `#${BASLANGIC}`; ciz(); bildir(senkron.hal === "guncel" ? "Bağlandı ve eşitlendi." : "Bağlandı ama eşitlenemedi, yeniden denenecek."); if (kurulu) yenile();
   },
   async "google-esitle"() { bildir("Eşitleniyor…"); senkron.deneme = ""; await esitle(); ciz(); bildir(senkron.hal === "guncel" ? "Eşitlendi." : "Eşitlenemedi."); },
+  "google-ayir-sor"() { ayirSoruluyor = !ayirSoruluyor; odakIste = ayirSoruluyor ? "google-ayir-vazgec" : "google-ayir-sor"; ciz(); },
   async "google-ayir"() {
-    const { cihaz } = senkron; senkron = { ...SENKRON_YOK }; clearTimeout(senkronSaati); senkronSaati = null; await sakla({ senkron }); ciz();
+    ayirSoruluyor = false; odakIste = "google-bagla"; const { cihaz } = senkron; senkron = { ...SENKRON_YOK }; clearTimeout(senkronSaati); senkronSaati = null; await sakla({ senkron }); ciz();
     while (esitleniyor) await new Promise((r) => setTimeout(r, 100)); // süren yazma bitsin, sildikten sonra dosya kalmasın
-    try { for (const d of await driveListe()) if (d.cihaz === cihaz) await drive(`drive/v3/files/${d.id}`, { method: "DELETE" }); bildir("Bağlantı kesildi, bu cihazın Drive’daki kopyası silindi. Buradaki veriler duruyor."); }
+    try { for (const d of await driveListe()) if (d.cihaz === cihaz) await drive(`drive/v3/files/${d.id}`, { yontem: "DELETE" }); bildir("Bağlantı kesildi, bu cihazın Drive’daki kopyası silindi. Buradaki veriler duruyor."); }
     catch { bildir("Bağlantı kesildi ama Drive’daki kopya silinemedi. Drive’ın ayarlarında, Uygulamaları yönet bölümünden silebilirsin."); }
   },
 });

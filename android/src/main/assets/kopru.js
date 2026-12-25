@@ -9,6 +9,7 @@
   const b64 = (u) => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
   const bayt = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt());
   window.yerliPanopto = () => de("panoptoBagla");
+  window.yerliGirisler = () => de("girisler"); window.yerliGirisSil = (id) => de("girisSil", { id }); // yalnızca hangileri kayıtlı: şifre bu sayfaya gelmez
   window.yerliIndir = async (ad, icerik, tur) => {
     if (icerik instanceof Blob) { // zip büyük olabilir: parça parça yazılır
       const no = await de("indirBasla", { ad, tur });

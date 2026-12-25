@@ -18,6 +18,7 @@ export async function ac({ w = 1440, h = 900, sema = "light", okul, eklenti = EK
     if (m.method === "Runtime.executionContextsCleared") dunya.delete(m.sessionId); olaylar.push(m);
   };
   const yolla = (method, params, sessionId) => new Promise((r, j) => { const id = ++no; bekleyen.set(id, [r, j]); s.send(JSON.stringify({ id, method, params, sessionId })); }), cdp = (m, p = {}) => yolla(m, p, oturum);
+  await yolla("Browser.setDownloadBehavior", { behavior: "deny" }); // yoksa rastgele tıklayan test öğrencinin İndirilenler klasörüne sahte dosya bırakıyor. İndirmeyi deneyen test kendi klasörünü verir
   const sekmeAc = async () => { const { targetId } = await yolla("Target.createTarget", { url: "about:blank" }); oturum = (await yolla("Target.attachToTarget", { targetId, flatten: true })).sessionId; for (const d of ["Page", "Runtime", "Network", "Log", "Accessibility"]) await cdp(`${d}.enable`); await t.boyut(w, h); await t.sema(sema); return oturum; };
   const t = {
     cdp, olaylar, yolla, bekle, sekmeAc, oturum: () => oturum, oturumSec: (o) => { oturum = o; }, sekmeSec: async (o) => { oturum = o; await cdp("Page.bringToFront"); },
