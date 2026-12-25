@@ -1,6 +1,6 @@
 // Ayrı ve geçici profille başsız Chromium. Eklenti verilirse onu yükler, okul adreslerini sahte okula (vekil) yollar ve js() eklentinin kendi dünyasında çalışır.
 import { spawn } from "node:child_process"; import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
-export const EKLENTI = join(import.meta.dirname, "..", "eklenti"), FOTO = join(tmpdir(), "oasis-foto"); // ekran görüntüleri projeye değil geçici klasöre
+export const EKLENTI = process.env.EKLENTI ?? join(import.meta.dirname, "..", "eklenti"), FOTO = join(tmpdir(), "oasis-foto"); // ekran görüntüleri projeye değil geçici klasöre
 for (const s of ["SIGINT", "SIGTERM"]) process.once(s, () => process.exit(1)); // yarıda kesilen test de "exit" temizliğinden geçsin
 export const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function ac({ w = 1440, h = 900, sema = "light", okul, eklenti = EKLENTI } = {}) {

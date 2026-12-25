@@ -7,7 +7,7 @@
 
 Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. IEULearn, OBS, öğrenci webmail'i, Panopto ve sınav sitesindeki bilgilerini tek sayfada gösterir: ders programı, ödevler, sınavlar, mesajlar, notlar, devamsızlık ve transkript.
 
-Bu depoda olup son yayımlanan sürümde (0.3.1) henüz olmayanlar: Android uygulaması, kendi Google Drive'ınla cihazlar arası senkron, okulun toplu maillerini ayıran ve sessize alan mesaj grupları, Takvim'de öğrenci kulüplerinin etkinlikleri.
+Bu depoda olup yayımlanan sürümde (0.4.0) henüz olmayanlar: Android uygulaması ve kendi Google Drive'ınla cihazlar arası senkron.
 
 **Orb resmî değildir.** Bir öğrenci projesidir, üniversiteyle bağlantısı yoktur. Notlarda, tarihlerde ve devamsızlıkta geçerli olan her zaman okulun kendi sistemidir.
 
@@ -66,7 +66,7 @@ Orb Chromium, Firefox ve Waterfox'ta uydurma bir okulla denendi. Chrome ve Edge 
 | `eklenti/dersler.js` | Okulun herkese açık AKTS kataloğundan ders adları ve derslerin simgeleri. |
 | `logo/` | Logo dosyaları ve kullanım kılavuzu. |
 
-Derleme adımı ve bağımlılık yok, dosyalar olduğu gibi çalışır. `sh paketle.sh` indirilen iki dosyayı yapar. Projeyi çatallarsan sayfanın adresini `eklenti/arkaplan.js`, `eklenti/manifest.json` ve `test/sahte.mjs` içinde değiştir.
+Derleme adımı ve bağımlılık yok, dosyalar olduğu gibi çalışır. `sh paketle.sh yayin` indirilen iki dosyayı `yayin/` klasöründe yapar, senkron içlerinde kapalıdır. `sh paketle.sh` aynısını senkronla yapar. Projeyi çatallarsan sayfanın adresini `eklenti/arkaplan.js`, `eklenti/manifest.json` ve `test/sahte.mjs` içinde değiştir.
 
 ## Testler
 
