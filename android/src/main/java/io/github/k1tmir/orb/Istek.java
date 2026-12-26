@@ -33,7 +33,8 @@ final class Istek {
     return m.find() ? "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) " + m.group() + " Safari/537.36" : asil;
   }
 
-  static Istek gonder(String adres, String yontem, Map<String, String> basliklar, byte[] govde, boolean cerez, String tarayici) throws IOException {
+  /** enCok: cevabın en büyük boyu, bayt. Aşanı belleğe sığmaz, boşuna inmez. */
+  static Istek gonder(String adres, String yontem, Map<String, String> basliklar, byte[] govde, boolean cerez, String tarayici, int enCok) throws IOException {
     CookieManager kutu = CookieManager.getInstance();
     for (int i = 0; i < 12; i++) {
       if (!okulMu(Uri.parse(adres))) throw new IOException("izinsiz adres");
@@ -54,19 +55,20 @@ final class Istek {
           if (durum < 307 && !yontem.equals("GET")) { yontem = "GET"; govde = null; basliklar.remove("content-type"); }
           continue;
         }
+        if (b.getContentLengthLong() > enCok) throw new IOException("çok büyük");
         Istek r = new Istek();
         r.durum = durum; r.adres = adres; r.tur = b.getContentType(); r.ek = b.getHeaderField("Content-Disposition");
-        try (InputStream g = durum >= 400 ? b.getErrorStream() : b.getInputStream()) { r.govde = g == null ? new byte[0] : hepsi(g); }
+        try (InputStream g = durum >= 400 ? b.getErrorStream() : b.getInputStream()) { r.govde = g == null ? new byte[0] : hepsi(g, enCok); }
         return r;
       } finally { b.disconnect(); }
     }
     throw new IOException("çok fazla yönlendirme");
   }
 
-  private static byte[] hepsi(InputStream g) throws IOException {
+  private static byte[] hepsi(InputStream g, int enCok) throws IOException {
     ByteArrayOutputStream c = new ByteArrayOutputStream();
     byte[] p = new byte[65536];
-    for (int n; (n = g.read(p)) > 0; ) c.write(p, 0, n);
+    for (int n; (n = g.read(p)) > 0; c.write(p, 0, n)) if (n > enCok - c.size()) throw new IOException("çok büyük");
     return c.toByteArray();
   }
 }

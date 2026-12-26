@@ -225,15 +225,17 @@ public final class Orb extends Activity {
 
   private void yap(ExecutorService sira, int no, JavaScriptReplyProxy cevap, Is is) {
     sira.execute(() -> {
-      Object x = null; String hata = null;
-      try { x = is.yap(); } catch (Exception h) { hata = h.getClass().getSimpleName(); }
-      Object s = x; String e = hata; runOnUiThread(() -> cevapla(cevap, no, s, e));
+      String y; // cevabın yazısı da burada kurulur: çok büyük dosyada yer kalmazsa uygulama kapanmaz, sayfa hatayı alır
+      try { y = yazi(no, is.yap(), null); } catch (Exception | OutOfMemoryError h) { y = yazi(no, null, h.getClass().getSimpleName()); }
+      String s = y; runOnUiThread(() -> { if (!isDestroyed()) cevap.postMessage(s); });
     });
   }
 
   private void cevapla(JavaScriptReplyProxy cevap, int no, Object x, String hata) {
-    if (isDestroyed()) return;
-    try { cevap.postMessage(new JSONObject().put("no", no).put("hata", hata).put("x", x == null ? JSONObject.NULL : x).toString()); } catch (JSONException h) { throw new IllegalStateException(h); }
+    if (!isDestroyed()) cevap.postMessage(yazi(no, x, hata));
+  }
+  private static String yazi(int no, Object x, String hata) {
+    try { return new JSONObject().put("no", no).put("hata", hata).put("x", x == null ? JSONObject.NULL : x).toString(); } catch (JSONException h) { throw new IllegalStateException(h); }
   }
 
   // ---------- Google ----------
@@ -258,7 +260,7 @@ public final class Orb extends Activity {
     for (Iterator<String> k = b.keys(); k.hasNext(); ) { String ad = k.next(); basliklar.put(ad, b.getString(ad)); }
     // OBS'ye buradan istek atılırsa kullanıcı OBS'den çıkıyor: o yalnızca kendi görünümünden okunur.
     if (OBS.equals(Uri.parse(i.getString("adres")).getHost())) throw new IOException("izinsiz adres");
-    Istek r = Istek.gonder(i.getString("adres"), i.getString("yontem"), basliklar, i.isNull("govde") ? null : Base64.decode(i.getString("govde"), Base64.DEFAULT), i.getBoolean("cerez"), tarayici);
+    Istek r = Istek.gonder(i.getString("adres"), i.getString("yontem"), basliklar, i.isNull("govde") ? null : Base64.decode(i.getString("govde"), Base64.DEFAULT), i.getBoolean("cerez"), tarayici, 45 << 20); // sayfa da bundan büyüğünü almıyor (arkaplan.js, EN_BUYUK)
     return new JSONObject().put("durum", r.durum).put("adres", r.adres).put("tur", r.tur).put("govde", Base64.encodeToString(r.govde, Base64.NO_WRAP));
   }
 
@@ -320,8 +322,8 @@ public final class Orb extends Activity {
       Toast.makeText(this, "İndiriliyor…", Toast.LENGTH_SHORT).show();
       ag.execute(() -> {
         String soz;
-        try { Istek r = Istek.gonder(url, "GET", new HashMap<>(), null, true, tarayici); if (r.durum != 200) throw new IOException(); soz = indir(URLUtil.guessFileName(url, r.ek != null ? r.ek : ek, tur), tur, r.govde) + " İndirilenler klasörüne kaydedildi."; }
-        catch (IOException | RuntimeException h) { soz = "Dosya indirilemedi."; }
+        try { Istek r = Istek.gonder(url, "GET", new HashMap<>(), null, true, tarayici, Integer.MAX_VALUE); if (r.durum != 200) throw new IOException(); soz = indir(URLUtil.guessFileName(url, r.ek != null ? r.ek : ek, tur), tur, r.govde) + " İndirilenler klasörüne kaydedildi."; }
+        catch (IOException | RuntimeException | OutOfMemoryError h) { soz = "Dosya indirilemedi."; }
         String s = soz; runOnUiThread(() -> Toast.makeText(this, s, Toast.LENGTH_LONG).show());
       });
     });
@@ -332,7 +334,7 @@ public final class Orb extends Activity {
   /** Giriş sayfası açıksa kayıtlı bilgiyi yazar. Form gittiyse giriş olmuştur: yeni yazılanı kaydetmek için sorar. */
   private void girisBak(WebView w, String sunucu, String form) {
     String[] s = sunucu == null ? null : GIRISLER.get(sunucu); if (s == null) return;
-    if ("true".equals(form)) kayitOku(s[0], (k) -> { if (k != null) w.evaluateJavascript("(" + GIRIS + ")(" + k + ")", null); });
+    if ("true".equals(form)) kayitOku(s[0], (k) -> { if (k != null && sunucu.equals(Uri.parse(String.valueOf(w.getUrl())).getHost())) w.evaluateJavascript("(" + GIRIS + ")(" + k + ")", null); });
     else if ("false".equals(form) && yazilan != null && yazilan[0].equals(sunucu)) {
       String ad = yazilan[1], yeni = yazilan[2]; yazilan = null;
       kayitOku(s[0], (k) -> { if (!istenmeyen.contains(s[0]) && (k == null || !ad.equals(k.optString("ad")) || !yeni.equals(k.optString("sifre")))) girisSor(s, ad, yeni, k != null); });
