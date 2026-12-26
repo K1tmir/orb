@@ -693,9 +693,18 @@ function dersNotlari(d, ad) { // ad: dersin kendi sayfasında başlık dersin ad
     <p class="agirlik-toplam" data-cikti="eksik">${gruplar.length > 0 && !gruplar.some(secilmedi) && toplamSozu(c, duzen)}</p>
     ${duzen ? h`<div class="not-ekle">${Object.entries(GRUP_TURU).map(([key, [cogul, tek]], x) => key !== "t:Diğer" && !gruplar.some((g) => g.key === key || g.ad === cogul) && !k.gizli?.[`s:${cogul}`] && h`<button type="button" id="grup-ekle-${x}" data-eylem="not-grup-ekle" data-ders="${d.id}" data-g="${key}">+ ${tek}</button>`)}${Object.keys(k.gizli ?? {}).filter((key) => /^[sta]:/.test(key) && (!GRUP_TURU[key] || key === "t:Diğer")).map((key, x) => h`<button type="button" id="grup-geri-${x}" data-eylem="not-grup-ekle" data-ders="${d.id}" data-g="${key}">+ ${GRUP_TURU[key]?.[0] ?? key.slice(2)}</button>`)}<button type="button" id="grup-ekle-yeni" data-eylem="not-grup-ekle" data-ders="${d.id}">+ Başka</button>${Object.keys(k).length > 0 && h`<button type="button" class="yazi" id="not-sifirla" data-eylem="not-sifirla" data-ders="${d.id}" aria-label="${d.kisa}: yazdıklarımın hepsini sil">Sıfırla</button>`}</div>` : gruplar.length > 0 && !c.eksik.length && hedefKutusu(d, c)}</section>`;
 }
+// Hedefin harf karşılığı, yönetmelik m. 21. Yuvarlanmaz: 84,9 BB'dir. Tıp ve lisansüstü yönetmeliğin dışında, S/U ile biten derste harf yok.
+const HARF_SINIRI = [[90, "AA"], [85, "BA"], [80, "BB"], [75, "CB"], [70, "CC"], [65, "DC"], [60, "DD"], [50, "FD"], [0, "FF"]];
+const puanHarfi = (n) => HARF_SINIRI.find(([alt]) => n >= alt)[1];
+function hedefHarfi(d, c) {
+  const { hedef } = c.k; if (hedef == null || !c.acik.length || !kural() || MUFREDAT.find((x) => x.kod === d.kod)?.notsuz) return "";
+  const harf = puanHarfi(hedef), kalir = !gecer(harf);
+  return h`<p class="hedef-harf"><strong class="${kalir ? "kirmizi" : ""}">${harf}</strong> <span>${kalir ? "dersten kalırsın" : `katsayı ${sayi(KATSAYI[harf], 1)}`}</span></p>${gerekenNot(c, hedef) != null && h`<p class="soluk">Çan uygulanmazsa bu notu alırsın.</p>`}`;
+}
 function hedefKutusu(d, c) {
   const alan = (id, ad, veri, deger, etiket) => h`<label><span>${ad}</span><input type="number" min="0" max="100" step="any" inputmode="decimal" id="${id}" ${veri} data-ders="${d.id}" value="${deger ?? ""}" aria-label="${d.kisa}: ${etiket}"></label>`;
   return h`<div class="hedef">${c.acik.length > 0 && alan(`hedef-${d.id}`, "Hedef", h`data-nt="hedef"`, c.k.hedef, "hedeflediğin dönem toplamı, 100 üzerinden")}
+    <div data-cikti="harf" aria-live="polite">${hedefHarfi(d, c)}</div>
     <p data-cikti="hedef" aria-live="polite">${hedefSozu(c)}</p>
     ${c.acik.length > 0 && h`<details data-tahmin="${d.id}" ${tahminAcik.has(d.id) && h`open`}><summary>Beklediğin notlar</summary>${c.acik.map((g) => alan(`tahmin-${d.id}-${c.gruplar.indexOf(g)}`, `${g.ad || "Adsız"}${g.acik > 1 ? `, kalan ${g.acik}` : ""}`, h`data-nt="tahmin" data-g="${g.key}" placeholder="/ 100"`, c.k.tahmin?.[g.key], `${g.ad} için beklediğin not, 100 üzerinden`))}</details>`}</div>`;
 }
@@ -798,7 +807,7 @@ const puanMetni = (ders) => dersler().filter((d) => !ders || d.id === ders).flat
       ...(g.sinav ? [] : g.ogeler.map((o) => `    - ${o.ad || "Adsız"} | ${notNo(o)}${varsayimMetni(o)}${o.ek || (o.bekliyor && o.puan != null) ? " | kendi yazdığı" : ""}${o.sabit != null ? ` | OBS’de ağırlığı %${sayi(o.sabit)}` : ""}${g.agirliksiz && o !== g.sabit ? ` | ${kucuk(AGIRLIKSIZ(g))}` : o.sayilmaz ? " | sayılmıyor" : g.hazir && o.oran != null ? ` | ${puanYaz(o.oran * o.deger)} / ${puanYaz(o.deger)} puan` : ""}`))])];
 });
 
-// Transkript: geçmiş, bu dönem ve plan aynı tabloda. Kurallar: Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği (5.6.2026, 33271), m. 17, 21, 23, 27 ve 30
+// Transkript alınan notlar, Müfredat kalan dersler ve senaryo. Kurallar: Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği (5.6.2026, 33271), m. 17, 21, 23, 27 ve 30
 // ve Çift Anadal Programı Yönergesi, m. 5 ve 11. Ortalama AKTS ile ağırlıklanır, tekrarda son not geçer.
 const KATSAYI = { AA: 4, BA: 3.5, BB: 3, CB: 2.5, CC: 2, DC: 1.5, DD: 1, FD: 0.5, FF: 0, NA: 0 };
 const CAP_ORT = 2.72, yonetmelik = () => (2026 - DONEMLER[0].yil) * 2; // AKTS sınırlarının başladığı dönem, 2026–2027 Güz
@@ -875,8 +884,8 @@ function onkosulEksik(d, a, p) {
 }
 const eksikler = (p) => kendiDersleri().flatMap((d) => alinislar(d.kod, p).flatMap((a) => { const l = onkosulEksik(d, a, p); return l.length ? [{ d, a, l }] : []; }));
 
-// ---------- Transkript: geçmiş, bu dönem, plan ----------
-let silinenPlan = null, senaryoAcik = false; // senaryo saklanmaz, transkript her zaman yalın açılır
+// ---------- Senaryo: geçmiş, bu dönem ve plan aynı tabloda ----------
+let silinenPlan = null, senaryoAcik = false; // senaryo saklanmaz, Müfredat her zaman yalın açılır
 const kimlik = (kod) => kod.replace(/\W/g, "-");
 const kisaDonem = (t) => `${(t >> 1) + 1}. yıl ${kucuk(DONEMLER[t].mevsim)}`;
 const notSec = (d, deger, alan, bosluk) => h`<select id="${alan}-${kimlik(d.kod)}" data-plan="${alan}" data-kod="${d.kod}" aria-label="${d.ad}: ${alan === "tnot" ? "tekrarda beklenen not" : "beklenen not"}"><option value="">${bosluk}</option>${(d.notsuz ? ["S"] : Object.keys(KATSAYI)).map((n) => h`<option ${n === deger && h`selected`}>${n}</option>`)}</select>`;
@@ -896,34 +905,32 @@ function etki(d, a, p) {
 const etkiYaz = (n) => (n == null ? bosHucre : h`<span class="${n < 0 ? "kirmizi" : ""}">${n ? `${n < 0 ? "−" : "+"}${sayi(Math.abs(n), 2)}` : "0,00"}</span>`);
 const bosHucre = h`<span class="cizgi-yok" aria-hidden="true">–</span><span class="gizli">Yok</span>`;
 const hucre = (ad, icerik, sinif = "") => h`<td data-ad="${ad}" class="${sinif}">${icerik}</td>`;
-const SENARYO_SUTUNLARI = 2, SUTUNLAR = ["Ders", "Önkoşul", "Not", "Katsayı", "AKTS", "Kredi", "Puan", "Ortalamaya etkisi", "Değiştir"];
-function transkriptSatiri({ d, ana, a }, p) {
-  const id = kimlik(ana.kod), t = tekrarPlani(p, ana.kod), resmi = TRANSKRIPT.filter((x) => x.kod === ana.kod), sonResmi = resmi.at(-1), alindi = a.tur === "eski" || a.tur === "simdi";
-  const eskidi = alindi && a.i < resmi.length - 1, tekrarlanir = alindi && !eskidi && !d.notsuz, y = p?.ders[ana.kod] ?? {}, notlu = a.harf in KATSAYI;
-  const l = alinislar(ana.kod, p), burada = buradaMi(d.program), gecerli = l.filter(burada).filter(sayilir).at(-1), onceki = resmi.at(-2), gecersiz = !!a.harf && gecerli?.i !== a.i, tekrari = t && l.at(-1); // notu olan son alınış sayılır
+// Alınışın kodu ve özel durumu: tekrar, yaz okulu, ortak ders, çekilme.
+function alinisNotu({ d, ana, a }) {
+  const resmi = TRANSKRIPT.filter((x) => x.kod === ana.kod), alindi = a.tur === "eski" || a.tur === "simdi", eskidi = alindi && a.i < resmi.length - 1, onceki = resmi.at(-2), sonResmi = resmi.at(-1), burada = buradaMi(d.program);
+  return [a.baska?.kod ?? d.kod, a.harf === "W" && "dersten çekildin", { I: "notun eksik, harfe çevrilecek", P: "başarılı devam, ders sürüyor" }[a.gecici], a.disi, d.yersiz && "müfredattaki yeri OBS’de yazmıyor", d.okunamadi && "OBS’deki notu okunamadı", d.es && (d.es === d.kod ? "ana dalla ortak" : `ana dalda ${d.es}`), !burada(a) && OTEKINDE, eskidi && `${kisaDonem(sonResmi.donem)} döneminde ${a.baska ? `yerine ${ana.kod} alındı` : "tekrar"}`, a.tur === "tekrar" && "not yükseltme", alindi && resmi.length > 1 && !eskidi && (onceki.baska ? `${onceki.baska.kod} yerine` : "tekrar"), a.tur === "plan" && !d.es && a.donem !== d.sira && `müfredatta ${kisaDonem(d.sira)}`].filter(Boolean).join(", ");
+}
+const SUTUNLAR = ["Ders", "Önkoşul", "Not", "Katsayı", "AKTS", "Kredi", "Puan", "Ortalamaya etkisi", "Değiştir"];
+function senaryoSatiri({ d, ana, a }, p) {
+  const id = kimlik(ana.kod), t = tekrarPlani(p, ana.kod), resmi = TRANSKRIPT.filter((x) => x.kod === ana.kod), alindi = a.tur === "eski" || a.tur === "simdi";
+  const eskidi = alindi && a.i < resmi.length - 1, tekrarlanir = alindi && !eskidi && !d.notsuz, y = p.ders[ana.kod] ?? {}, notlu = a.harf in KATSAYI;
+  const l = alinislar(ana.kod, p), burada = buradaMi(d.program), gecerli = l.filter(burada).filter(sayilir).at(-1), gecersiz = !!a.harf && gecerli?.i !== a.i, tekrari = t && l.at(-1); // notu olan son alınış sayılır
   const eksik = onkosulEksik(d, a, p), bekleyen = eksikler(p).filter((x) => onkosullar(x.d).some(([asil, , kod]) => asil === ana.kod && x.l.some((m) => m.startsWith(kod)))).map((x) => x.d.kod);
-  const ek = [a.baska?.kod ?? d.kod, a.harf === "W" && "dersten çekildin", { I: "notun eksik, harfe çevrilecek", P: "başarılı devam, ders sürüyor" }[a.gecici], a.disi, d.yersiz && "müfredattaki yeri OBS’de yazmıyor", d.okunamadi && "OBS’deki notu okunamadı", d.es && (d.es === d.kod ? "ana dalla ortak" : `ana dalda ${d.es}`), !burada(a) && OTEKINDE, eskidi && `${kisaDonem(sonResmi.donem)} döneminde ${a.baska ? `yerine ${ana.kod} alındı` : "tekrar"}`, a.tur === "tekrar" && "not yükseltme", alindi && resmi.length > 1 && !eskidi && (onceki.baska ? `${onceki.baska.kod} yerine` : "tekrar"), a.tur === "plan" && !d.es && a.donem !== d.sira && `müfredatta ${kisaDonem(d.sira)}`].filter(Boolean).join(", ");
-  return h`<tr class="${gecersiz ? "eskidi" : ""}"><th scope="row">${a.baska?.ad ?? d.ad}<small>${ek}</small>${bekleyen.length > 0 && a.tur !== "tekrar" && h`<small class="kirmizi">${bekleyen.join(", ")} için önkoşul, sırası uymuyor</small>`}</th>
+  return h`<tr class="${gecersiz ? "eskidi" : ""}"><th scope="row">${a.baska?.ad ?? d.ad}<small>${alinisNotu({ d, ana, a })}</small>${bekleyen.length > 0 && a.tur !== "tekrar" && h`<small class="kirmizi">${bekleyen.join(", ")} için önkoşul, sırası uymuyor</small>`}</th>
     ${hucre("Önkoşul", eksik.length ? h`<strong class="kirmizi">${eksik.join(". ")}</strong>` : onkosulYazi(d) || bosHucre, `onkosul${onkosulYazi(d) ? "" : " bos-hucre"}`)}
-    ${hucre("Not", a.tur === "eski" ? (a.harf ?? a.gecici ? h`<strong>${a.harf ?? a.gecici}</strong>` : bosHucre) : !p ? a.gecici ?? "Sürüyor" : a.tur === "tekrar" ? a.harf ? h`<strong>${a.harf}</strong>` : "Seçilmedi" : notSec(ana, y.harf, "not", !y.harf && a.harf ? `${a.harf}, toplu` : "Not seç"), !p && !a.harf && !a.gecici ? "bos-hucre" : "")}
+    ${hucre("Not", a.tur === "eski" ? (a.harf ?? a.gecici ? h`<strong>${a.harf ?? a.gecici}</strong>` : bosHucre) : a.tur === "tekrar" ? a.harf ? h`<strong>${a.harf}</strong>` : "Seçilmedi" : notSec(ana, y.harf, "not", !y.harf && a.harf ? `${a.harf}, toplu` : "Not seç"))}
     ${hucre("Katsayı", notlu ? sayi(KATSAYI[a.harf], 1) : bosHucre, `sayi${notlu ? "" : " bos-hucre"}`)}${hucre("AKTS", alinisAktsi(d, a) ?? bosHucre, "sayi")}${hucre("Kredi", (d.es ? null : a.kredi) ?? d.kredi ?? bosHucre, "sayi")}${hucre("Puan", notlu ? sayi(KATSAYI[a.harf] * alinisAktsi(d, a), 1) : bosHucre, `sayi${notlu ? "" : " bos-hucre"}`)}
-    ${p && h`${hucre("Ortalamaya etkisi", gecersiz ? h`<span class="soluk">Sayılmıyor</span>` : a.tur === "eski" && notlu ? h`<span class="soluk">Ortalamada</span>` : etkiYaz(etki(d, a, p)), "sayi etki")}
-    ${hucre("Değiştir", a.tur === "plan" ? donemSec(ana, a.donem, "donem") : tekrarlanir && !t ? h`<button type="button" class="yazi" id="tekrar-${id}" data-eylem="plan-tekrar" data-kod="${ana.kod}" aria-label="${d.ad}: tekrar almayı dene">Tekrar al</button>` : "")}`}</tr>
-    ${p && tekrarlanir && t && h`<tr class="tekrar"><td colspan="${SUTUNLAR.length}"><div><span>Tekrar</span>${notSec(ana, t.harf, "tnot", "Not seç")}${donemSec(ana, tekrari.donem, "tdonem")}<span>${t.harf ? h`Ortalamaya etkisi <strong>${etkiYaz(etki(d, tekrari, p))}</strong>` : "Etkisini görmek için not seç"}</span><span>${buyuk(kisaDonem(tekrari.donem))} toplamı: ${yukSozu(yuk(tekrari.donem, p), aktsSiniri(tekrari.donem, p))}</span><button type="button" class="yazi" data-eylem="plan-tekrar" data-kod="${ana.kod}" aria-label="${d.ad}: tekrarı kaldır">Kaldır</button></div></td></tr>`}`;
+    ${hucre("Ortalamaya etkisi", gecersiz ? h`<span class="soluk">Sayılmıyor</span>` : a.tur === "eski" && notlu ? h`<span class="soluk">Ortalamada</span>` : etkiYaz(etki(d, a, p)), "sayi etki")}
+    ${hucre("Değiştir", a.tur === "plan" ? donemSec(ana, a.donem, "donem") : tekrarlanir && !t ? h`<button type="button" class="yazi" id="tekrar-${id}" data-eylem="plan-tekrar" data-kod="${ana.kod}" aria-label="${d.ad}: tekrar almayı dene">Tekrar al</button>` : "")}</tr>
+    ${tekrarlanir && t && h`<tr class="tekrar"><td colspan="${SUTUNLAR.length}"><div><span>Tekrar</span>${notSec(ana, t.harf, "tnot", "Not seç")}${donemSec(ana, tekrari.donem, "tdonem")}<span>${t.harf ? h`Ortalamaya etkisi <strong>${etkiYaz(etki(d, tekrari, p))}</strong>` : "Etkisini görmek için not seç"}</span><span>${buyuk(kisaDonem(tekrari.donem))} toplamı: ${yukSozu(yuk(tekrari.donem, p), aktsSiniri(tekrari.donem, p))}</span><button type="button" class="yazi" data-eylem="plan-tekrar" data-kod="${ana.kod}" aria-label="${d.ad}: tekrarı kaldır">Kaldır</button></div></td></tr>`}`;
 }
-// Kapalı başlıkta da adı ve özeti görünen dönem. Senaryonun açık kutuları yalın transkriptte açık kalmasın diye anahtarı ayrı.
-const donemKutusu = (id, key, acik, ad, ozet, govde, H = "h2") => h`<section class="kart donem" aria-labelledby="${id}">${kutu(key, acik, h`<${H} id="${id}">${ad}</${H}><span class="donem-ozet">${ozet.filter(Boolean).map((x) => h`<span>${x}</span>`)}</span>`, govde, "", `ac-${id}`)}</section>`;
-const donemAnahtari = (t, p) => `donem:${p ? "senaryo:" : ""}${t}`, donemAdi = (t) => h`${kisaDonem(t)}${t === SIMDIKI_DONEM && h` <small>bu dönem</small>`}`;
-function transkriptDonemi(pr, t, p) {
+// Kapalı başlıkta da adı ve özeti görünen dönem.
+const donemAnahtari = (t) => `donem:${t}`, donemAdi = (t) => h`${kisaDonem(t)}${t === SIMDIKI_DONEM && h` <small>bu dönem</small>`}`;
+function senaryoDonemi(pr, t, p) {
   const l = transkriptDersleri(pr, t, p), toplam = yukSozu(yuk(t, p), aktsSiniri(t, p)), b = hesap(pr, p, t, true), g = hesap(pr, p, t);
-  return donemKutusu(`donem-${t}`, donemAnahtari(t, p), p ? t >= SIMDIKI_DONEM : t === SIMDIKI_DONEM, donemAdi(t), [okuma.cap ? `${l.reduce((n, { d, a }) => n + alinisAktsi(d, a), 0)} AKTS` : toplam, b.ort != null && `dönem ortalaması ${ortYaz(b.ort)}`, b.ort != null && `genel ${ortYaz(g.ort)}`, okuma.cap && t >= yonetmelik() && h`iki transkript birlikte ${toplam}`],
-    l.length ? h`<table><caption class="gizli">${kisaDonem(t)}, ${DONEMLER[t].ad}</caption><thead><tr>${(p ? SUTUNLAR : SUTUNLAR.slice(0, -SENARYO_SUTUNLARI)).map((x) => h`<th scope="col">${x}</th>`)}</tr></thead><tbody>${l.map((x) => transkriptSatiri(x, p))}</tbody></table>` : h`<p class="bos">Bu dönemde ders yok.</p>`);
-}
-// Senaryo kapalıyken: müfredatta olup henüz geçilmemiş, bu dönem de alınmayan dersler.
-function alinacaklar(pr) {
-  const l = MUFREDAT.filter((d) => d.program === pr && !d.yersiz).map((d) => ({ d, ana: d.es ? MUFREDAT.find((x) => x.kod === d.es && !x.es) : d })).filter(({ ana }) => !alinislar(ana.kod).some((a) => !a.harf || gecer(a.harf))).sort((x, y) => x.ana.sira - y.ana.sira);
-  return l.length > 0 && donemKutusu("alinacaklar", "donem:kalan", false, "Alınacak dersler", [`${l.reduce((n, { d }) => n + d.akts, 0)} AKTS`],
-    h`<table class="kalan"><caption class="gizli">Müfredatta kalan dersler</caption><thead><tr>${["Ders", "Önkoşul", "Müfredatta", "AKTS", "Kredi"].map((x) => h`<th scope="col">${x}</th>`)}</tr></thead><tbody>${l.map(({ d, ana }) => h`<tr><th scope="row">${d.ad}<small>${d.kod}${d.es && ", ana dalla ortak"}${d.okunamadi && ", OBS’deki notu okunamadı"}</small></th>${hucre("Önkoşul", onkosulYazi(d) || bosHucre, `onkosul${onkosulYazi(d) ? "" : " bos-hucre"}`)}${hucre("Müfredatta", kisaDonem(ana.sira))}${hucre("AKTS", d.akts, "sayi")}${hucre("Kredi", d.kredi, "sayi")}</tr>`)}</tbody></table>`);
+  const ozet = [okuma.cap ? `${l.reduce((n, { d, a }) => n + alinisAktsi(d, a), 0)} AKTS` : toplam, b.ort != null && `dönem ortalaması ${ortYaz(b.ort)}`, b.ort != null && `genel ${ortYaz(g.ort)}`, okuma.cap && t >= yonetmelik() && h`iki transkript birlikte ${toplam}`].filter(Boolean);
+  return h`<section class="kart donem" aria-labelledby="donem-${t}">${kutu(donemAnahtari(t), t >= SIMDIKI_DONEM, h`<h2 id="donem-${t}">${donemAdi(t)}</h2><span class="donem-ozet">${ozet.map((x) => h`<span>${x}</span>`)}</span>`,
+    l.length ? h`<table><caption class="gizli">${kisaDonem(t)}, ${DONEMLER[t].ad}</caption><thead><tr>${SUTUNLAR.map((x) => h`<th scope="col">${x}</th>`)}</tr></thead><tbody>${l.map((x) => senaryoSatiri(x, p))}</tbody></table>` : h`<p class="bos">Bu dönemde ders yok.</p>`, "", `ac-donem-${t}`)}</section>`;
 }
 // Sütun: dönemin AKTS'si. Çizgi: o dönemki üst sınır. Sayıların hepsi yazıyla da duruyor.
 const SINIR_KURALLARI = () => [["Genel ortalama 2,00’nin altında", 32], ["Genel ortalama 2,00–2,49", 38], ["Genel ortalama 2,50 ve üstü", 44], [`O dönem mezun oluyor, en az ${kural().son} AKTS almış`, 48], ["Çift ana dal ya da yan dal", 48]];
@@ -938,36 +945,133 @@ function aktsGrafigi(p) {
 }
 // Programın müfredatı gelmediyse nedeni ve ne yapılacağı.
 const programYok = (pr, okunamadi, okunmadi) => !MUFREDAT.some((d) => d.program === pr) && h`<p class="bos">${pr in OBS_ORTALAMA ? okunamadi : okunmadi} ${/Geçiş Yap/.test(durumBilgisi("obs").eksik) || h`${!(pr in OBS_ORTALAMA) && "OBS’de Geçiş Yap’a basıp buraya dön. "}${dis(SISTEMLER.obs.adres, "OBS’yi aç")}`}</p>`;
+// Ortalama ve AKTS. Senaryoda olası sonuç yazar, altında bugünkü.
+function ozetListesi(pr, p) {
+  const simdi = hesap(pr), sonra = p ? hesap(pr, p) : simdi, ort = yuvarla(sonra.ort), ola = (ad) => (p ? `Olası ${ad}` : buyuk(ad));
+  const olcu = (ad, not) => h`<div><dt>${ad}</dt><dd class="iri">${ortYaz(sonra.ort)}</dd>${(p || not) && h`<dd class="soluk">${p && `Şu an ${ortYaz(simdi.ort)}`}${p && not && h`<br>`}${not}</dd>`}</div>`;
+  const aktsOlcu = (ad, simdiki, sonraki, hedef) => h`<div><dt>${ad}</dt><dd class="iri">${sonraki}${hedef && h` <span>/ ${hedef}</span>`}</dd><dd class="soluk">${p && `Şu an ${simdiki}`}${hedef && cubuk((100 * sonraki) / hedef)}</dd></div>`;
+  return h`<dl class="ozet">${pr ? h`${olcu(ola("çift ana dal ortalaması"), "")}${aktsOlcu("Ortak dersler dışında AKTS", simdi.kendi, sonra.kendi, kural()?.cap)}` : h`${olcu(ola("genel ortalama"), !kural() ? "" : ort < 2 ? h`<strong class="kirmizi">Mezuniyet için 2,00 gerekiyor</strong>` : okuma.cap && ort < CAP_ORT ? h`<strong class="kirmizi">Çift ana dal için 2,72 gerekiyor</strong>` : ort >= 3.5 ? "Yüksek şeref derecesi" : ort >= 3 ? "Şeref derecesi" : "")}${aktsOlcu("Kazanılan AKTS", simdi.akts, sonra.akts, kural()?.mezuniyet)}`}</dl>
+      ${OBS_ORTALAMA[pr] != null && !(Math.abs(yuvarla(simdi.ort) - OBS_ORTALAMA[pr]) < 0.011) && h`<p class="soluk">OBS’de yazan ortalama <strong>${ortYaz(OBS_ORTALAMA[pr])}</strong>. Orb’un hesabı farklı çıkıyor, resmî olan OBS’deki.</p>`}`;
+}
+function senaryo(pr) {
+  const p = plan(), simdi = hesap(pr), sonra = hesap(pr, p), sorunlu = eksikler(p);
+  return h`<section class="kart plan-ust" aria-labelledby="ozet-baslik"><header><h2 id="ozet-baslik">Senaryo</h2><button type="button" class="yazi" id="senaryo-ac" data-eylem="senaryo-ac" aria-expanded="true">Senaryoyu kapat</button></header><div class="senaryolar"><div role="group" aria-label="Senaryolar">${planlar().map((x) => h`<button type="button" id="plan-${x.id}" data-eylem="plan-sec" data-id="${x.id}" aria-pressed="${String(x === p)}">${x.ad || "Adsız"}</button>`)}</div><button type="button" class="yazi" id="plan-yeni" data-eylem="plan-yeni">Yeni senaryo</button>${silinenPlan && h`<button type="button" class="yazi" id="plan-geri" data-eylem="plan-geri">Silineni geri al</button>`}</div>
+      ${ozetListesi(pr, p)}
+      <div class="plan-ayar"><label>Not yazmadığın dersler <select id="plan-kalan" data-plan="kalan"><option value="">Hesaba katma</option>${Object.keys(KATSAYI).slice(0, 7).map((n) => h`<option value="${n}" ${n === p.kalan && h`selected`}>Hepsi ${n}</option>`)}</select></label><label>Senaryonun adı <input id="plan-ad" data-plan-ad maxlength="40" value="${p.ad}"></label><button type="button" class="yazi" id="plan-sil" data-eylem="plan-sil">${planlar().length > 1 ? "Senaryoyu sil" : "Senaryoyu temizle"}</button></div></section>
+    ${aktsGrafigi(p)}
+    ${sorunlu.length > 0 && h`<ul class="uyarilar onkosul-uyari">${sorunlu.map(({ d, a, l }) => h`<li class="gecikti"><strong>${d.kod}, ${kisaDonem(a.donem)}:</strong> ${l.join(". ")}</li>`)}</ul>`}
+    ${simdi.ort != null && h`<div class="etki-ayar"><label for="etki-turu">Ortalamaya etkisi</label> <select id="etki-turu" data-etki-turu>${[["senaryo", "Bu senaryoda"], ["mezun", "Mezun olurken"]].map(([id, ad]) => h`<option value="${id}" ${id === etkiTuru() && h`selected`}>${ad}</option>`)}</select><p class="soluk">${etkiTuru() === "mezun" ? `Notun, müfredat bitince (${mezunAgirligi(pr)} notlu AKTS) ortalamandaki payı. Başka derse not yazınca değişmez.` : `Notun, bu senaryonun ${sonra.agirlik} notlu AKTS’sindeki payı. Hepsi toplanınca ${ortYaz(simdi.ort)} ile ${ortYaz(sonra.ort)} arasındaki farkı verir, yuvarlama payıyla.`}</p></div>`}
+    ${DONEMLER.map((_, t) => senaryoDonemi(pr, t, p))}
+    <p class="soluk aciklama">Puan, katsayı ile AKTS’nin çarpımı. Tekrar alınan derste son not geçerli, daha düşük gelse bile. Dersin o dönem açılıp açılmadığı ve yaz dönemi hesaba katılmıyor.</p>`;
+}
+
+// ---------- Transkript: alınan notlar, yeniden eskiye ----------
+const dersSatiri = (key, isaret, sinif, ad, alt, akts, ayrinti) => kutu(key, false, h`<span class="harf ${sinif}">${isaret}</span><span class="govde"><strong>${ad}</strong><small>${alt}</small></span><span class="sag">${akts != null && `${akts} AKTS`}</span>`, h`<dl>${ayrinti.map(([b, v]) => h`<div><dt>${b}</dt><dd>${v}</dd></div>`)}</dl>`, "ders-satiri", `ac-${key.replace(/\W/g, "-")}`);
+const harfSirasi = (a) => KATSAYI[a.harf] ?? (gecer(a.harf) ? -1 : -2); // muaf ve S notların altında, çekilen ve bekleyen en sonda
+function notSatiri({ d, ana, a }) {
+  const l = alinislar(ana.kod), gecerli = l.filter(buradaMi(d.program)).filter(sayilir).at(-1), akts = alinisAktsi(d, a), onkosul = !a.baska && onkosulYazi(d), notlu = a.harf in KATSAYI, suruyor = a.tur === "simdi" && !a.gecici;
+  return h`<li class="${a.harf && gecerli?.i !== a.i ? "eskidi" : ""}">${dersSatiri(`not:${d.program}:${a.donem}:${ana.kod}:${a.i}`, suruyor ? h`<span aria-hidden="true">…</span><span class="gizli">Sürüyor</span>` : a.harf ?? a.gecici ?? "–", suruyor ? "simdi" : notlu && !gecer(a.harf) && a.i === l.length - 1 ? "kaldi" : "", a.baska?.ad ?? d.ad, alinisNotu({ d, ana, a }), akts,
+    [notlu && ["Katsayı", sayi(KATSAYI[a.harf], 1)], ["Kredi", (d.es ? null : a.kredi) ?? d.kredi], notlu && akts != null && ["Puan", sayi(KATSAYI[a.harf] * akts, 1)], ["Önkoşul", onkosul || "yok"]].filter((x) => x && x[1] != null && !(a.baska && x[0] === "Önkoşul")))}</li>`;
+}
+function transkriptDonemi(pr, t) {
+  const l = transkriptDersleri(pr, t).sort((x, y) => harfSirasi(y.a) - harfSirasi(x.a)), { ort } = hesap(pr, null, t, true);
+  return l.length > 0 && h`<section class="kart not-donemi" aria-labelledby="donem-${t}"><header><h2 id="donem-${t}">${donemAdi(t)}</h2>${ort != null && h`<span>ortalama <strong>${ortYaz(ort)}</strong></span>`}</header><ul class="ders-listesi">${l.map(notSatiri)}</ul></section>`;
+}
 function sayfaTranskript(pr) {
   if (!okunmus("obs")) return bos(["obs"], "Transkriptte ders yok.");
   const yok = programYok(pr, "Müfredat okunamadı, bu yüzden transkript gösterilemiyor.", "Bu programın transkripti okunmadı."); if (yok) return yok;
-  const p = senaryoAcik ? plan() : null, simdi = hesap(pr), sonra = p ? hesap(pr, p) : simdi, ort = yuvarla(sonra.ort), sorunlu = p ? eksikler(p) : [], ola = (ad) => (p ? `Olası ${ad}` : buyuk(ad));
-  const olcu = (ad, eski, yeni, not) => h`<div><dt>${ad}</dt><dd class="iri">${ortYaz(yeni)}</dd>${(p || not) && h`<dd class="soluk">${p && `Şu an ${ortYaz(eski)}`}${p && not && h`<br>`}${not}</dd>`}</div>`;
-  const aktsOlcu = (ad, simdiki, sonraki, hedef) => h`<div><dt>${ad}</dt><dd class="iri">${sonraki}${hedef && h` <span>/ ${hedef}</span>`}</dd><dd class="soluk">${p && `Şu an ${simdiki}`}${hedef && cubuk((100 * sonraki) / hedef)}</dd></div>`;
-  return h`<section class="kart plan-ust" aria-labelledby="ozet-baslik"><header><h2 id="ozet-baslik">${p ? "Senaryo" : "Şu anki durumun"}</h2><button type="button" class="${p ? "yazi" : "dugme ikincil"}" id="senaryo-ac" data-eylem="senaryo-ac" aria-expanded="${String(!!p)}">${p ? "Senaryoyu kapat" : "Senaryo aç"}</button></header>${p && h`<div class="senaryolar"><div role="group" aria-label="Senaryolar">${planlar().map((x) => h`<button type="button" id="plan-${x.id}" data-eylem="plan-sec" data-id="${x.id}" aria-pressed="${String(x === p)}">${x.ad || "Adsız"}</button>`)}</div><button type="button" class="yazi" id="plan-yeni" data-eylem="plan-yeni">Yeni senaryo</button>${silinenPlan && h`<button type="button" class="yazi" id="plan-geri" data-eylem="plan-geri">Silineni geri al</button>`}</div>`}
-      <dl class="ozet">${pr ? h`${olcu(ola("çift ana dal ortalaması"), simdi.ort, sonra.ort, "")}${aktsOlcu("Ortak dersler dışında AKTS", simdi.kendi, sonra.kendi, kural()?.cap)}` : h`${olcu(ola("genel ortalama"), simdi.ort, sonra.ort, !kural() ? "" : ort < 2 ? h`<strong class="kirmizi">Mezuniyet için 2,00 gerekiyor</strong>` : okuma.cap && ort < CAP_ORT ? h`<strong class="kirmizi">Çift ana dal için 2,72 gerekiyor</strong>` : ort >= 3.5 ? "Yüksek şeref derecesi" : ort >= 3 ? "Şeref derecesi" : "")}${aktsOlcu("Kazanılan AKTS", simdi.akts, sonra.akts, kural()?.mezuniyet)}`}</dl>
-      ${OBS_ORTALAMA[pr] != null && !(Math.abs(yuvarla(simdi.ort) - OBS_ORTALAMA[pr]) < 0.011) && h`<p class="soluk">OBS’de yazan ortalama <strong>${ortYaz(OBS_ORTALAMA[pr])}</strong>. Orb’un hesabı farklı çıkıyor, resmî olan OBS’deki.</p>`}
-      ${p && h`<div class="plan-ayar"><label>Not yazmadığın dersler <select id="plan-kalan" data-plan="kalan"><option value="">Hesaba katma</option>${Object.keys(KATSAYI).slice(0, 7).map((n) => h`<option value="${n}" ${n === p.kalan && h`selected`}>Hepsi ${n}</option>`)}</select></label><label>Senaryonun adı <input id="plan-ad" data-plan-ad maxlength="40" value="${p.ad}"></label><button type="button" class="yazi" id="plan-sil" data-eylem="plan-sil">${planlar().length > 1 ? "Senaryoyu sil" : "Senaryoyu temizle"}</button></div>`}</section>
-    ${p && aktsGrafigi(p)}
-    ${sorunlu.length > 0 && h`<ul class="uyarilar onkosul-uyari">${sorunlu.map(({ d, a, l }) => h`<li class="gecikti"><strong>${d.kod}, ${kisaDonem(a.donem)}:</strong> ${l.join(". ")}</li>`)}</ul>`}
-    ${p && simdi.ort != null && h`<div class="etki-ayar"><label for="etki-turu">Ortalamaya etkisi</label> <select id="etki-turu" data-etki-turu>${[["senaryo", "Bu senaryoda"], ["mezun", "Mezun olurken"]].map(([id, ad]) => h`<option value="${id}" ${id === etkiTuru() && h`selected`}>${ad}</option>`)}</select><p class="soluk">${etkiTuru() === "mezun" ? `Notun, müfredat bitince (${mezunAgirligi(pr)} notlu AKTS) ortalamandaki payı. Başka derse not yazınca değişmez.` : `Notun, bu senaryonun ${sonra.agirlik} notlu AKTS’sindeki payı. Hepsi toplanınca ${ortYaz(simdi.ort)} ile ${ortYaz(sonra.ort)} arasındaki farkı verir, yuvarlama payıyla.`}</p></div>`}
-    ${DONEMLER.map((_, t) => (p || transkriptDersleri(pr, t, p).length > 0) && transkriptDonemi(pr, t, p))}${!p && alinacaklar(pr)}
-    <p class="soluk aciklama">Puan, katsayı ile AKTS’nin çarpımı. Tekrar alınan derste son not geçerli, daha düşük gelse bile.${p && " Dersin o dönem açılıp açılmadığı ve yaz dönemi hesaba katılmıyor."}</p>`;
+  return h`<section class="kart not-ozeti" aria-label="Şu anki durumun">${ozetListesi(pr)}</section>
+    <div class="izgara iki">${DONEMLER.map((_, t) => transkriptDonemi(pr, t)).reverse()}</div>
+    <p class="soluk aciklama">Puan, katsayı ile AKTS’nin çarpımı. Tekrar alınan derste son not geçerli, daha düşük gelse bile.</p>`;
 }
-// Müfredat: programın dersleri dönem dönem. Not ve ortalama yazmaz.
-function mufredatDersi(d) {
-  const l = alinislar(d.es ?? d.kod), son = l.at(-1), suruyor = son && !son.harf && son.gecici !== "I", gecti = gecer(l.filter(sayilir).at(-1)?.harf), onkosul = onkosulYazi(d);
-  return h`<li><span class="gecti">${gecti && IKON.onay}</span><span class="govde"><strong>${d.ad}</strong><small>${[d.kod, d.secmeli && "seçmeli", d.es && (d.es === d.kod ? "ana dalla ortak" : `ana dalda ${d.es}`), d.okunamadi && "OBS’deki notu okunamadı"].filter(Boolean).join(", ")}${gecti && h`<span class="gizli">, geçildi</span>`}</small>${onkosul && h`<small>Önkoşul: ${onkosul}</small>`}</span><span class="sag">${d.akts != null && `${d.akts} AKTS`}${suruyor && h`<small>sürüyor</small>`}</span></li>`;
+
+// ---------- Müfredat: geriye ne kaldı ----------
+let mufredatSuz = "hepsi", secilenDers = null; // secilenDers: en son açılan ders, önkoşulları ve onu bekleyenler işaretlenir
+const suruyorMu = (l) => l.length > 0 && !l.at(-1).harf && l.at(-1).gecici !== "I";
+const ilkKucuk = (s) => (/^\p{Lu}\p{Ll}/u.test(s) ? kucuk(s[0]) + s.slice(1) : s); // "CE 303" olduğu gibi kalır
+// Bulunduğu sınıf, yönetmelik m. 25 ve 26: yıl sonunda ortalaması yeten bir üst sınıfa geçer. OBS'de sınıf görülmedi. shortcut: yatay geçişle gelen 1. sınıftan sayılır, OBS'de sınıf bulunursa oradan alınmalı
+function sinifi() {
+  if (!kural()) return null; let s = 1;
+  for (let t = 1; t < SIMDIKI_DONEM; t += 2) { const { ort } = hesap(0, null, t); if (s < (kural() === KURAL.onLisans ? 2 : 4) && ort != null && TRANSKRIPT.some((x) => x.donem >> 1 === t >> 1) && yuvarla(ort) >= [1.5, 1.7, 1.8][s - 1]) s++; }
+  return s;
 }
-function sayfaMufredat() {
+// Tek dersin önkoşulu. Müfredatta da transkriptte de olmayan kod belirsizdir: kodu değişmiş ya da yerine başka ders sayılmış olabilir.
+function dersKosulu([kod, en]) {
+  const asil = asilKod(kod), l = alinislar(asil), harf = l.filter(sayilir).at(-1)?.harf;
+  if (harf && yeter(harf, en)) return { sonuc: "tamam" };
+  if (suruyorMu(l)) return { sonuc: "suruyor", soz: kod };
+  if (harf) return { sonuc: "eksik", soz: `${kod} notun ${harf}, en az ${en === "devam" ? "FF" : en} gerekiyor` };
+  return l.length || MUFREDAT.some((x) => x.kod === asil) ? { sonuc: "eksik", soz: `önce ${kod}` } : { sonuc: "belirsiz", soz: `${kod} transkriptinde görünmüyor` };
+}
+// Yazıyla verilen şart: sınıf, ortalama ya da AKTS. Başkası (hocanın onayı gibi) belirsiz.
+function yaziKosulu(s, pr) {
+  const b = hesap(pr), sayisi = (x) => +x.replace(",", "."), sonuc = (oldu, soz) => ({ sonuc: oldu ? "tamam" : "eksik", soz }); let m;
+  if ((m = s.match(/^(\d)\. sınıf olmak$/i)) && sinifi()) return sonuc(sinifi() >= +m[1], `${m[1]}. sınıf olmak gerekiyor, notlarına göre ${sinifi()}. sınıftasın`);
+  if ((m = s.match(/^en az (\d(?:[.,]\d+)?) GNO.{0,3} sahip olmak$/i))) return sonuc(b.ort != null && yuvarla(b.ort) >= sayisi(m[1]), `ortalaman ${ortYaz(b.ort)}, en az ${ortYaz(sayisi(m[1]))} gerekiyor`);
+  if ((m = s.match(/^en az (\d+) AKTS dersi tamamlamış olmak$/i))) return sonuc(b.akts >= +m[1], `${b.akts} AKTS tamamladın, en az ${m[1]} gerekiyor`);
+  return { sonuc: "belirsiz" };
+}
+const hepsiGerek = (l) => { const sonuc = ["eksik", "belirsiz", "suruyor", "tamam"].find((x) => l.some((y) => y.sonuc === x)); return { sonuc, soz: l.filter((y) => y.sonuc === sonuc).map((y) => y.soz).filter(Boolean).join(sonuc === "suruyor" ? ", " : "; ") }; };
+const biriYeter = (l) => { const sonuc = ["tamam", "suruyor", "belirsiz", "eksik"].find((x) => l.some((y) => y.sonuc === x)), g = l.filter((y) => y.sonuc === sonuc), once = g.every((y) => /^önce /.test(y.soz)); return { sonuc, soz: once ? `önce ${g.map((y) => y.soz.slice(5)).join(" ya da ")}` : g.map((y) => y.soz).filter(Boolean).join(" ya da ") }; };
+// Dersin önkoşulu karşılandı mı? null: önkoşulu yok. "ve" ile "ya da" karışıksa hangisinin önce geldiği belli değil, denetlenmez.
+function kosulHali(d) {
+  const metin = ONKOSUL_METNI[d.kod], secenek = ONKOSUL_SECENEK[d.kod]; let k = null;
+  if (/^(Henüz okunmadı|Okunamadı|Katalogda yok)$/.test(metin)) return { sonuc: "belirsiz", soz: `Önkoşulu ${kucuk(metin)}` };
+  if (secenek) k = hepsiGerek(secenek.map((g) => biriYeter(g.map(dersKosulu))));
+  else if (metin) {
+    const duzgun = metin.replace(/(\d)\. (ya da|veya) (\d)\. sınıf/i, "$1. sınıf olmak ya da $3. sınıf"), ve = duzgun.split(" ve "), yada = duzgun.split(" ya da ");
+    k = ve.length > 1 && yada.length > 1 ? { sonuc: "belirsiz" } : (ve.length > 1 ? hepsiGerek : biriYeter)((ve.length > 1 ? ve : yada).map((x) => yaziKosulu(x, d.program)));
+  } else if (SECMELI_KOD.test(d.kod)) k = { sonuc: "belirsiz" };
+  else if (ONKOSUL[d.kod]?.length) k = hepsiGerek(ONKOSUL[d.kod].map(dersKosulu));
+  if (!k || k.sonuc === "tamam") return k;
+  return { ...k, soz: k.sonuc === "eksik" ? `Önkoşulu karşılanmadı: ${k.soz}` : k.sonuc === "suruyor" ? `Bu dönem ${k.soz} geçersen karşılanır` : `Şart: ${k.soz || ilkKucuk(onkosulYazi(d))}` };
+}
+// Okunamayan ya da denetlenemeyen şart "önkoşulu tamam" sayılmaz.
+function dersHali(d) {
+  const l = alinislar(d.es ?? d.kod), harf = l.filter(sayilir).at(-1)?.harf, suruyor = suruyorMu(l), hal = (tur, isaret, soz) => ({ tur, isaret, soz });
+  if (gecer(harf)) return hal("gecti", harf, suruyor ? "Bu dönem tekrar alıyorsun" : "");
+  if (suruyor) return hal("simdi", "…", l.at(-1).donem === SIMDIKI_DONEM ? "Bu dönem alıyorsun" : "Sürüyor, not bekleniyor");
+  if (d.okunamadi) return hal("bekle", "?", "OBS’deki notu okunamadı");
+  if (l.at(-1)?.gecici) return hal("bekle", "I", "Notun eksik, harfe çevrilecek");
+  if (harf) return harf in KATSAYI ? hal("kaldi", harf, "Kaldın, yeniden alman gerekiyor") : hal("bekle", harf, "Geçilmiş sayılmıyor");
+  const k = kosulHali(d);
+  return !k ? hal("acik", "+", "") : k.sonuc === "tamam" ? hal("acik", "+", "Önkoşulu karşılandı") : hal(k.sonuc === "eksik" ? "eksik" : "bekle", "–", k.soz);
+}
+const SUZGECLER = { hepsi: () => true, acik: (x) => x.hal.tur === "acik", kalan: (x) => !["gecti", "simdi"].includes(x.hal.tur) };
+function mufredatSatiri({ d, hal }) {
+  const asil = d.es ?? d.kod, gerek = (x) => [...(ONKOSUL[x.kod] ?? []), ...(ONKOSUL_SECENEK[x.kod] ?? []).flat()].map(([k]) => asilKod(k)), once = gerek(d), bekleyen = MUFREDAT.filter((x) => x.program === d.program && gerek(x).includes(asil)).map((x) => x.kod);
+  const isaret = "+–…".includes(hal.isaret) ? h`<span aria-hidden="true">${hal.isaret}</span>` : hal.isaret, gizli = { gecti: ", geçildi", acik: hal.soz ? "" : ", önkoşulu yok" }[hal.tur];
+  return h`<li data-asil="${asil}" data-kod="${d.kod}" data-once="${once.join("|")}">${dersSatiri(`ders:${d.program}:${d.kod}`, isaret, hal.tur, d.ad, h`${[d.kod, d.secmeli && "seçmeli", d.es && (d.es === d.kod ? "ana dalla ortak" : `ana dalda ${d.es}`)].filter(Boolean).join(", ")}${gizli && h`<span class="gizli">${gizli}</span>`}<span class="hal ${hal.tur}">${hal.soz && ` · ${hal.soz}`}</span><span class="bag"></span>`, d.akts,
+    [["Önce", onkosulYazi(d) || "önkoşulu yok"], ["Bunu bekleyenler", bekleyen.join(", ") || "yok"]])}</li>`;
+}
+function bagliDersler() {
+  const l = [...kok.querySelectorAll("[data-asil]")], sec = l.find((e) => e.dataset.kod === secilenDers), once = sec?.dataset.once.split("|") ?? [];
+  for (const e of l) {
+    const soz = !sec || e === sec ? "" : once.includes(e.dataset.asil) ? `${secilenDers} için gerekli` : e.dataset.once.split("|").includes(sec.dataset.asil) ? `Önce ${secilenDers} ister` : "";
+    e.classList.toggle("bagli", !!soz); e.querySelector(".bag").textContent = soz && ` · ${soz}`;
+  }
+}
+document.addEventListener("click", ({ target: e }) => { const s = e.closest("[data-asil] summary"); if (!s) return; const { kod } = s.closest("li").dataset; if (!s.parentElement.open) secilenDers = kod; else if (secilenDers === kod) secilenDers = null; bagliDersler(); }); // tıklama kutu açılmadan önce gelir
+function sayfaMufredat(pr) {
   if (!okunmus("obs")) return bos(["obs"], "Müfredatta ders yok.");
-  return h`${programlar().map((pr) => {
-    const kutusu = (t, ad, l, ozet) => l.length > 0 && donemKutusu(`mufredat-${pr}-${t}`, `mufredat:${pr}:${t}`, t === SIMDIKI_DONEM, ad, ozet, h`<ul class="satirlar">${l.map(mufredatDersi)}</ul>`, okuma.cap ? "h3" : "h2"), dersleri = MUFREDAT.filter((d) => d.program === pr);
-    return h`${okuma.cap && h`<h2 class="ara-baslik">${PROGRAMLAR[pr] || (pr ? "Çift ana dal" : "Ana dal")}${PROGRAMLAR[pr] && pr > 0 && ", çift ana dal"}</h2>`}${programYok(pr, "Müfredat okunamadı.", "Bu programın müfredatı okunmadı.") || h`${DONEMLER.map((_, t) => { const l = dersleri.filter((d) => !d.yersiz && d.sira === t); return kutusu(t, donemAdi(t), l, [`${l.reduce((n, d) => n + d.akts, 0)} AKTS`]); })}${kutusu("yersiz", "Müfredatta yeri yazmayanlar", dersleri.filter((d) => d.yersiz), [])}`}`;
-  })}`;
+  const yok = programYok(pr, "Müfredat okunamadı.", "Bu programın müfredatı okunmadı."); if (yok) return yok;
+  if (senaryoAcik) return senaryo(pr);
+  const hepsi = MUFREDAT.filter((d) => d.program === pr).map((d) => ({ d, hal: dersHali(d) })), l = hepsi.filter((x) => !x.d.yersiz), akts = (y) => y.reduce((n, { d }) => n + (d.akts ?? 0), 0), turu = (tur) => akts(l.filter((x) => x.hal.tur === tur));
+  const n = akts(l), gecti = turu("gecti"), simdi = turu("simdi"), gorunen = hepsi.filter(SUZGECLER[mufredatSuz]), liste = (y) => h`<ul class="ders-listesi">${y.map(mufredatSatiri)}</ul>`, yersiz = gorunen.filter((x) => x.d.yersiz);
+  const yil = (y) => {
+    const buYil = (x) => !x.d.yersiz && x.d.sira >> 1 === y, butun = hepsi.filter(buYil), g = gorunen.filter(buYil), gecilen = butun.filter((x) => x.hal.tur === "gecti").length, ad = h`<h2>${y + 1}. yıl</h2>`; if (!g.length) return "";
+    const govde = h`<div class="izgara iki">${[2 * y, 2 * y + 1].map((t) => { const x = g.filter(({ d }) => d.sira === t); return x.length > 0 && h`<section class="kart not-donemi"><header><h3>${DONEMLER[t].mevsim}</h3><span>${akts(x)} AKTS</span></header>${liste(x)}</section>`; })}</div>`;
+    return gecilen === butun.length ? kutu(`yil:${pr}:${y}`, false, h`${ad}<span class="yil-ozet">Tamamlandı, ${butun.length} ders<span class="goster">i göster</span></span>`, govde, "yil", `ac-yil-${y}`) : h`<div class="yil"><div class="yil-bas">${ad}<span class="yil-ozet">${gecilen} / ${butun.length} ders geçildi</span></div>${govde}</div>`;
+  };
+  return h`<section class="kart mufredat-bar" aria-label="Müfredattaki ilerlemen"><span class="cubuk parcali" aria-hidden="true"><i class="gecilen" style="width:${(100 * gecti) / (n || 1)}%"></i><i class="suren" style="width:${(100 * simdi) / (n || 1)}%"></i></span>
+      <ul class="gosterge"><li><i class="gecilen"></i>Geçtiğin <strong>${gecti}</strong></li><li><i class="suren"></i>Bu dönem <strong>${simdi}</strong></li><li><i class="kalan"></i>Kalan <strong>${n - gecti - simdi}</strong> AKTS</li></ul></section>
+    <div class="mufredat-ust"><div class="secenek" role="group" aria-label="Dersleri süz">${[["hepsi", "Hepsi"], ["acik", `+ Önkoşulu tamam ${hepsi.filter(SUZGECLER.acik).length}`], ["kalan", "Kalanlar"]].map(([id, ad]) => h`<button type="button" id="suz-${id}" data-eylem="mufredat-suz" data-id="${id}" aria-pressed="${String(id === mufredatSuz)}">${ad}</button>`)}</div><button type="button" class="dugme ikincil" id="senaryo-ac" data-eylem="senaryo-ac" aria-expanded="false">Senaryo aç</button></div>
+    ${gorunen.length ? DONEMLER.map((_, t) => t % 2 === 0 && yil(t / 2)) : h`<p class="bos">Bu süzgece uyan ders yok.</p>`}
+    ${yersiz.length > 0 && h`<div class="yil"><div class="yil-bas"><h2>Müfredatta yeri yazmayanlar</h2></div><section class="kart not-donemi">${liste(yersiz)}</section></div>`}`;
 }
 const planYaz = (f) => degistir((d) => { d.planlar ??= structuredClone(ILK_PLANLAR); f(d.planlar.find((p) => p.id === d.plan) ?? d.planlar[0], d); });
 Object.assign(EYLEMLER, {
+  "mufredat-suz"({ id }) { mufredatSuz = id; ciz(); },
   "senaryo-ac"() { senaryoAcik = !senaryoAcik; silinenPlan = null; ciz(); },
   "plan-sec"({ id }) { planYaz((_, d) => { d.plan = id; }); ciz(); },
   "plan-yeni"() { planYaz((_, d) => { const n = 1 + Math.max(0, ...d.planlar.map((p) => +p.id.slice(1))); d.planlar.push({ id: `p${n}`, ad: `Senaryo ${n}`, kalan: "", ders: {}, tekrar: {} }); d.plan = `p${n}`; }); silinenPlan = null; ciz(); document.getElementById("plan-ad").select(); },
@@ -978,6 +1082,7 @@ Object.assign(EYLEMLER, {
 });
 document.addEventListener("change", ({ target: e }) => {
   const { plan: alan, kod } = e.dataset;
+  if ("programSec" in e.dataset) { secilenDers = null; odakIste = e.id; location.hash = notAdresi(e.dataset.programSec, +e.value); return; }
   if ("etkiTuru" in e.dataset) { degistir((d) => { d.etkiTuru = e.value; }); return ciz(); }
   if ("aktsSinir" in e.dataset) { degistir((d) => { d.aktsSinir = e.value; }); return ciz(); }
   if (!alan) return;
@@ -987,7 +1092,7 @@ document.addEventListener("change", ({ target: e }) => {
     else if (alan === "tdonem") p.tekrar[kod].donem = +e.value;
     else (p.ders[kod] ??= {})[alan === "not" ? "harf" : "donem"] = alan === "not" ? e.value : +e.value;
   });
-  if (alan === "donem") acikKutular.set(donemAnahtari(e.value, true), true); // kapalı kutudaki alana odak dönemez
+  if (alan === "donem") acikKutular.set(donemAnahtari(e.value), true); // kapalı kutudaki alana odak dönemez
   ciz();
   if (alan === "donem") document.getElementById(e.id)?.scrollIntoView({ block: "center" }); // ders başka döneme taşındı, peşinden git
 });
@@ -1002,8 +1107,13 @@ const yerlestir = () => {
 };
 const boyIzle = new ResizeObserver(yerlestir);
 const kartlariIzle = () => { yerlestir(); boyIzle.disconnect(); for (const e of kok.querySelectorAll(".izgara.sik, .izgara.sik > *")) boyIzle.observe(e); };
-const NOT_SAYFALARI = { donem: ["Bu dönem", () => h`${not(["ieulearn", "obs"])}${derssiz() || h`<div class="izgara sik">${dersler().map((d) => dersNotlari(d))}</div>`}`], transkript: ["Transkript", () => h`${not(["obs"])}${sayfaTranskript(0)}`], cap: ["ÇAP transkripti", () => h`${not(["obs"])}${sayfaTranskript(1)}`], mufredat: ["Müfredat", () => h`${not(["obs"])}${sayfaMufredat()}`] };
-const sayfaNotlar = (k = "donem") => { if (k === "ortalamalar" || k === "plan") k = "transkript"; if (!Object.hasOwn(NOT_SAYFALARI, k)) k = "donem"; if (k === "cap" && !okuma.cap) k = "transkript"; return h`${baslik("Notlar")}${secici("Notlar", Object.entries(NOT_SAYFALARI).filter(([id]) => id !== "cap" || okuma.cap).map(([id, [ad]]) => [id, ad, id === "donem" ? "#notlar" : `#notlar/${id}`]), k)}${NOT_SAYFALARI[k][1]()}`; };
+const NOT_SAYFALARI = { donem: ["Bu dönem", () => h`${not(["ieulearn", "obs"])}${derssiz() || h`<div class="izgara sik">${dersler().map((d) => dersNotlari(d))}</div>`}`], transkript: ["Transkript", (pr) => h`${not(["obs"])}${sayfaTranskript(pr)}`], mufredat: ["Müfredat", (pr) => h`${not(["obs"])}${sayfaMufredat(pr)}`] };
+const notAdresi = (k, pr) => (k === "donem" ? "#notlar" : `#notlar/${k}${pr ? "/cap" : ""}`), ESKI_ADRES = { ortalamalar: ["transkript"], cap: ["transkript", "cap"], plan: ["mufredat"] };
+function sayfaNotlar(k = "donem", alt) {
+  if (Object.hasOwn(ESKI_ADRES, k)) [k, alt] = ESKI_ADRES[k]; if (!Object.hasOwn(NOT_SAYFALARI, k)) k = "donem";
+  const pr = alt === "cap" && okuma.cap ? 1 : 0;
+  return h`${baslik("Notlar")}<div class="notlar-ust">${secici("Notlar", Object.entries(NOT_SAYFALARI).map(([id, [ad]]) => [id, ad, notAdresi(id, pr)]), k)}${okuma.cap && k !== "donem" && h`<select id="program-sec" data-program-sec="${k}" aria-label="Program">${[0, 1].map((x) => h`<option value="${x}" ${x === pr && h`selected`}>${PROGRAMLAR[x] || (x ? "Çift ana dal" : "Ana dal")}${PROGRAMLAR[x] && x > 0 && ", çift ana dal"}</option>`)}</select>`}</div>${NOT_SAYFALARI[k][1](pr)}`;
+}
 // Düz metne transkript ve senaryolar.
 const notMetni = () => [...programlar().flatMap((pr) => MUFREDAT.filter((d) => d.program === pr).flatMap((d) => alinislar(d.es ?? d.kod).map((a) => `- ${PROGRAMLAR[pr] || (pr ? "Çift ana dal" : "Ana dal")} | transkript | ${DONEMLER[a.donem].ad}${a.disi ? `, ${a.disi}` : ""} | ${a.baska ? `${a.baska.kod} ${a.baska.ad}` : `${d.kod} ${d.ad}`} | ${a.harf ?? (a.gecici ? `${a.gecici}, sürüyor` : "sürüyor")} | ${alinisAktsi(d, a) ?? "?"} AKTS | ${(d.es ? null : a.kredi) ?? d.kredi ?? "?"} kredi${a.baska ? ` | yerine ${d.es ?? d.kod} alındı` : ""}${buradaMi(pr)(a) ? "" : ` | ${OTEKINDE}`}${onkosulYazi(d) ? ` | önkoşul: ${onkosulYazi(d)}` : ""}`))),
   ...planlar().flatMap((p) => [`- Senaryo: ${p.ad || "Adsız"} (kendi tahmini, resmî not değil) | olası genel ortalama ${ortYaz(hesap(0, p).ort)}${okuma.cap ? ` | çift ana dal ${ortYaz(hesap(1, p).ort)}` : ""}`,
@@ -1236,11 +1346,11 @@ const SAYFALAR = { bugun: ["Bugün", sayfaBugun], mesajlar: ["Mesajlar", sayfaMe
 EYLEMLER.tema = ({ id }) => { degistir((d) => { d.tema = id; }); ciz(); };
 EYLEMLER["butun-gunler"] = (_, e) => { butunGunler = !butunGunler; odakIste = e.id; ciz(); };
 // Dar ekranda tablo yana kayıyor: bugün ya da açık öğe görünür başlasın, hafta sonuna doğru pazartesi günü açılmasın.
-function cizildi() { kartlariIzle(); for (const e of kok.querySelectorAll(".tablo")) { const g = e.querySelector("[aria-current]") ?? e.querySelector(".bugun"); if (g) { const a = e.getBoundingClientRect(), b = g.getBoundingClientRect(); if (b.right > a.right) e.scrollLeft += b.right - a.right + 12; } } }
+function cizildi() { kartlariIzle(); bagliDersler(); for (const e of kok.querySelectorAll(".tablo")) { const g = e.querySelector("[aria-current]") ?? e.querySelector(".bugun"); if (g) { const a = e.getBoundingClientRect(), b = g.getBoundingClientRect(); if (b.right > a.right) e.scrollLeft += b.right - a.right + 12; } } }
 // Aynı listede başka öğe açılınca liste yerinde kalır.
 const sayfaKimligi = (yol) => { const [yer, ...son] = yol.split("/"); return yer === "mesajlar" ? mesajAdresi(son).yol : yer === "devamsizlik" ? yer : yer === "takvim" && son[0] !== "akademik" ? `takvim/${son[0] === "kulupler" ? son[0] : "ay"}` : yol; };
 function sayfayiCiz(yol) {
-  if (yol[0] !== "notlar" || !yol[1]) senaryoAcik = false; if (yol[0] !== "ayarlar") ayirSoruluyor = false;
+  if (yol[0] !== "notlar" || !["mufredat", "plan"].includes(yol[1])) { senaryoAcik = false; mufredatSuz = "hepsi"; } if (yol[0] !== "ayarlar") ayirSoruluyor = false;
   const yer = Object.hasOwn(SAYFALAR, yol[0]) ? yol[0] : "bugun", [ad, sayfa] = SAYFALAR[yer], ders = yer === "ders" && dersBul(yol[1]);
   const govde = iskelet(yer, ders?.id, sayfa(...yol.slice(1)));
   return { baslik: mesajDurumu().acik?.baslik ?? (yer === "takvim" && isBul(yol[3])?.ad || null) ?? (ders ? ders.ad : ad), govde };

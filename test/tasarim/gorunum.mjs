@@ -1,6 +1,6 @@
 // Taslak D, görünüm: her genişlikte taşan kutu, küçük dokunma alanı, adsız öğe, çift kimlik olmasın. node gorunum.mjs
 import { ac, adres } from "./surucu.mjs";
-const YERLER = ["#bugun", "#mesajlar", "#mesajlar/yeni/m4", "#takvim", "#takvim/ay/2027-01", "#takvim/akademik", "#takvim/kulupler", "#takvim/kulupler/ke1", "#takvim/kulupler/tumu", "#devamsizlik", "#notlar", "#notlar/transkript", "#notlar/cap", "#notlar/mufredat", "#ders/ce221", "#ders/eng310", "#dersler", "#ayarlar"];
+const YERLER = ["#bugun", "#mesajlar", "#mesajlar/yeni/m4", "#takvim", "#takvim/ay/2027-01", "#takvim/akademik", "#takvim/kulupler", "#takvim/kulupler/ke1", "#takvim/kulupler/tumu", "#devamsizlik", "#notlar", "#notlar/transkript", "#notlar/transkript/cap", "#notlar/mufredat", "#notlar/mufredat/cap", "#ders/ce221", "#ders/eng310", "#dersler", "#ayarlar"];
 const esitMi = (ad, a, b) => d(ad, a === b, a);
 const d = (ad, ok, ek = "") => console.log(ok ? "ok " : "HATA", ad, ok ? "" : ek);
 await Promise.all([1440, 1100, 390, 320].map(async (w) => {

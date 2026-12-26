@@ -34,6 +34,10 @@ await esit("notların değeri ağırlığı aşarsa söylenir", `grupHesabi({agi
 await esit("kazanılan, kaybedilen, kalan 100 eder", `(()=>{const c=notHesabi("ce223");return [c.kazanilan,c.kayip,c.kalan].map(yuvarla)})()`, [20.95, 8.05, 71]);
 await esit("hedef 70 için 70", `gerekenNot(notHesabi("ce223"),70)`, 70);
 d("70 yetiyor, 69 yetmiyor", await J(`(()=>{const c=notHesabi("ce223");return c.olasi(.7)>=70&&c.olasi(.69)<70})()`));
+const harfi = () => J(`kok.querySelector('[data-not-kart="ce223"] [data-cikti="harf"]').innerText.replace(/\\s+/g, " ").trim()`), CAN = " Çan uygulanmazsa bu notu alırsın.";
+await esit("harf sınırları, yuvarlamadan", `[100,90,89.9,85,84.9,80,75,70,65,60,59.9,50,49.9,0].map(puanHarfi).join()`, "AA,AA,BA,BA,BB,BB,CB,CC,DC,DD,FD,FD,FF,FF");
+for (const [n, bek] of [["85", `BA katsayı 3,5${CAN}`], ["59", `FD dersten kalırsın${CAN}`], ["95", "AA katsayı 4,0"], ["", ""]]) { await yaz("hedef-ce223", n); const v = await harfi(); d(`hedef "${n}" harf notu`, v === bek, v); }
+await yaz("hedef-ce223", "85"); await J(`globalThis.eskiM = MUFREDAT.find((x) => x.kod === "CE 223"); eskiM.notsuz = true; notTazele("ce223"); 1`); d("notsuz derste harf yazmaz", await harfi() === "", await harfi()); await J(`delete eskiM.notsuz; 1`);
 await yaz("hedef-ce223", "95"); d("tutmayan hedef söylenir", (await kart("ce223")).includes("artık tutmuyor") && (await kart("ce223")).includes("91,95"), await kart("ce223"));
 await yaz("hedef-ce223", "15"); d("ulaşılmış hedef", (await kart("ce223")).includes("şimdiden ulaştın")); await yaz("hedef-ce223", "60"); d("odak alanda kalır", await J(`document.activeElement.id`) === "hedef-ce223");
 await t.tik('[data-tahmin="ce223"] summary'); await yaz(`tahmin-ce223-${await no("ce223", "t:Test")}`, "80"); await yaz(`tahmin-ce223-${await no("ce223", "g1")}`, "75");

@@ -44,7 +44,7 @@ const DENE = String(async (tohum) => {
   const kaybolan = () => {
     Object.assign(suzgec, { ders: "", tur: "", bas: "", son: "" }); notAcik = notGrup = notOge = null; // önceki okulda basılan düğmelerden süzgeç ya da açık düzenleme kalmasın
     const tek = (x) => String(x).replace(/\s+/g, " ").trim(), cek = (y) => { const d = new DOMParser().parseFromString(icerigiKur(y).govde.s, "text/html"); return [tek(d.body.textContent), [...d.querySelectorAll('a[href^="#"]')].map((a) => decodeURIComponent(a.getAttribute("href").slice(1)))]; };
-    const sira = ["bugun", "mesajlar/hepsi", "mesajlar/biten", "takvim", "devamsizlik", "notlar", "notlar/transkript", "notlar/cap", "dersler"], gor = new Set(sira); let yazi = ""; for (let y; (y = sira.shift());) { const [m, l] = cek(y); yazi += `${m}\n`; for (const h of l) if (gor.size < 160 && !gor.has(h) && /^(ders|takvim\/ay)\//.test(h)) { gor.add(h); sira.push(h); } }
+    const sira = ["bugun", "mesajlar/hepsi", "mesajlar/biten", "takvim", "devamsizlik", "notlar", "notlar/transkript", "notlar/transkript/cap", "notlar/mufredat", "notlar/mufredat/cap", "dersler"], gor = new Set(sira); let yazi = ""; for (let y; (y = sira.shift());) { const [m, l] = cek(y); yazi += `${m}\n`; for (const h of l) if (gor.size < 160 && !gor.has(h) && /^(ders|takvim\/ay)\//.test(h)) { gor.add(h); sira.push(h); } }
     const l = {}, bak = (tur, id, ad) => (l[`${tur} ${id}`] ??= []).push(ad), kod = (t) => (t ? donemKodu(t, []) : null); // iki numarada da olanın adlarından biri yeter
     if (okunmus("ieulearn")) for (const v of Object.values(okul.ieulearn.okunan)) {
       const odevi = (id) => v.odevler?.some((o) => o.id === id);
@@ -62,7 +62,7 @@ const DENE = String(async (tohum) => {
   };
   if (dene("kur", () => { listeleriKur(); return true; })) {
     const kendi = durum; durum = yeniDurum(); dene("kayıp", kaybolan); durum = kendi; // öğrenci bir notu listeden kendisi silmiş olabilir
-    const sira = ["bugun", "mesajlar/hepsi", "mesajlar/ara/ödev", "takvim", "takvim/akademik", "takvim/kulupler", "takvim/kulupler/__proto__", "takvim/kulupler/tumu", "takvim/kulupler/tumu/x", "devamsizlik", "notlar", "notlar/transkript", "notlar/cap", "dersler", "ders/yok", "ai", "ayarlar", "ders/__proto__", "ders/constructor", "takvim/constructor", "takvim/ay/2026-13", "takvim/ay/9999-01/x", "takvim/ay/2026-12/__proto__", "devamsizlik/2026-02-30", "devamsizlik/0000-00-00", "notlar/__proto__", "mesajlar/constructor", "mesajlar/hepsi/__proto__", "mesajlar/ara/[(*", "mesajlar/ara/%", "mesajlar/ara/ ", "__proto__", "/", "//"], gor = new Set(sira);
+    const sira = ["bugun", "mesajlar/hepsi", "mesajlar/ara/ödev", "takvim", "takvim/akademik", "takvim/kulupler", "takvim/kulupler/__proto__", "takvim/kulupler/tumu", "takvim/kulupler/tumu/x", "devamsizlik", "notlar", "notlar/transkript", "notlar/transkript/cap", "notlar/mufredat", "notlar/mufredat/cap", "dersler", "ders/yok", "ai", "ayarlar", "ders/__proto__", "ders/constructor", "takvim/constructor", "takvim/ay/2026-13", "takvim/ay/9999-01/x", "takvim/ay/2026-12/__proto__", "devamsizlik/2026-02-30", "devamsizlik/0000-00-00", "notlar/__proto__", "mesajlar/constructor", "mesajlar/hepsi/__proto__", "mesajlar/ara/[(*", "mesajlar/ara/%", "mesajlar/ara/ ", "__proto__", "/", "//"], gor = new Set(sira);
     for (let n = 0; sira.length && n < 90; n++) {
       const y = sira.splice(n < 32 ? 0 : Math.floor(r() * sira.length), 1)[0]; history.replaceState("x", "", `#${encodeURI(y)}`);
       if (dene(y, () => { ciz(); return true; })) bak(y); else continue;

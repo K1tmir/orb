@@ -301,7 +301,7 @@ const ONKOSUL = {
   "MATH 102": [["MATH 101", "FD"]], "ECON 211": [["MATH 101", "DD"], ["MATH 102", "DD"], ["ECON 101", "DD"]], "ECON 202": [["ECON 102", "DD"]], "ECON 212": [["ECON 101", "DD"], ["ECON 102", "DD"], ["MATH 101", "DD"], ["MATH 102", "DD"]],
   ...Object.fromEntries(["ECON 301", "ECON 303", "ECON 305", "ECON 401", "ECON 496"].map((k) => [k, [["ECON 101", "DD"], ["ECON 102", "DD"]]])),
 };
-// Sınıf şartı yalnızca yazılır, denetlenmez.
+// Sınıf şartı yazıyla gelir.
 const ONKOSUL_METNI = { "ENG 310": "3. ya da 4. sınıf olmak", "FENG 497": "4. sınıf olmak" };
 
 // OBS: Transkript. Sayfası teknik denemede okunmadı, alanlar varsayım. harf: null, dönem sürüyor.
