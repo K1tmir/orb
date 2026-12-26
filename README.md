@@ -7,7 +7,7 @@
 
 Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. IEULearn, OBS, öğrenci webmail'i, Panopto ve sınav sitesindeki bilgilerini tek sayfada gösterir: ders programı, ödevler, sınavlar, mesajlar, notlar, devamsızlık ve transkript.
 
-Android uygulaması da var, yeni çıktı ve şimdiye kadar tek bir telefonda denendi. Bu depoda olup yayımlanan sürümde (0.5.0) henüz olmayan: kendi Google Drive'ınla cihazlar arası senkron, yeni Transkript ve Müfredat. Safari ve App Store planlanıyor.
+Android uygulaması da var, yeni çıktı ve şimdiye kadar tek bir telefonda denendi. İstersen bilgisayarın ile telefonun kendi Google Drive'ın üzerinden eşitlenir. Safari ve App Store planlanıyor.
 
 **Orb resmî değildir.** Bir öğrenci projesidir, üniversiteyle bağlantısı yoktur. Notlarda, tarihlerde ve devamsızlıkta geçerli olan her zaman okulun kendi sistemidir.
 
