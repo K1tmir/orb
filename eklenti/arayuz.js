@@ -510,12 +510,19 @@ function programDegis(f, metin) {
 const isaretSil = (d, ders, an, saat) => { const y = d.yoklama[ders]; if (!y) return; for (const x of dersSaatleri(an, +saat)) delete y.gun[x]; y.elle = Math.max(y.elle, -gunSaati(y)); };
 Object.assign(EYLEMLER, {
   "ders-yok"({ ders, an, saat }) { odakIste = `var-${ders}-${an}`; programDegis((d) => { (d.dersYok ??= []).push(`${ders}@${an}`); isaretSil(d, ders, an, saat); }, `${dersBul(ders).kisa} ${an.slice(11)}: yapılmadı yazıldı.`); },
-  "ders-var"({ ders, an }) { odakIste = `yok-${ders}-${an}`; programDegis((d) => { d.dersYok = d.dersYok.filter((x) => x !== `${ders}@${an}`); }, `${dersBul(ders).kisa} ${an.slice(11)}: yapıldı.`); },
+  // Saat işaretleri dersin saatine göre tutuluyor: bir dersin iki kaydı aynı saate gelmesin.
+  "ders-var"({ ders, an }) {
+    const l = gununDersleri(`${an.slice(0, 10)}T00:00`, ders, true), y = l.find((d) => d.iptal && isoAn(d.t) === an);
+    if (y && l.some((d) => !d.iptal && d.t < y.son && y.t < d.son)) return bildir(`${dersBul(ders).kisa} için o saatte telafi yazılı. Önce telafiyi sil.`);
+    odakIste = `yok-${ders}-${an}`; programDegis((d) => { d.dersYok = d.dersYok.filter((x) => x !== `${ders}@${an}`); }, `${dersBul(ders).kisa} ${an.slice(11)}: yapıldı.`);
+  },
   "telafi-sil"({ ders, an, saat }) { odakIste = "telafi-ac"; programDegis((d) => { d.ekDers = d.ekDers.filter((x) => !(x.ders === ders && `${x.gun}T${x.bas}` === an)); isaretSil(d, ders, an, saat); }, `${dersBul(ders).kisa}: telafi silindi.`); },
   "telafi-koy"({ gun }) {
     const [ders, bas, saat] = ["ders", "bas", "saat"].map((x) => document.getElementById(`telafi-${x}`).value), yeni = dersSaatleri(`${gun}T${bas}`, +saat), son = isoAn(+new Date(yeni.at(-1)) + 45 * 6e4);
     if (son.slice(0, 10) !== gun) return bildir("Bu ders gece yarısını geçiyor. Daha erken başlat ya da saatini azalt.");
-    if (gununDersleri(`${gun}T00:00`, ders).some((d) => isoAn(d.t) < son && yeni[0] < isoAn(d.son))) return bildir(`${dersBul(ders).kisa} dersinin o saatte zaten dersi var.`);
+    const l = gununDersleri(`${gun}T00:00`, ders, true);
+    if (l.some((d) => d.iptal && isoAn(d.t) === yeni[0])) return bildir(`${dersBul(ders).kisa} ${bas} dersi “yapılmadı” yazılı. Yapıldıysa “Ders yapıldı”ya bas.`);
+    if (l.some((d) => !d.iptal && isoAn(d.t) < son && yeni[0] < isoAn(d.son))) return bildir(`${dersBul(ders).kisa} dersinin o saatte zaten dersi var.`);
     odakIste = `yok-${ders}-${yeni[0]}`; programDegis((d) => { (d.ekDers ??= []).push({ ders, gun, bas, saat: +saat }); }, `${dersBul(ders).kisa}: ${gunAy(gun)} ${bas} telafi eklendi.`);
   },
 });
@@ -874,14 +881,10 @@ const asilKod = (kod) => MUFREDAT.find((d) => d.kod === kod && !d.es)?.kod ?? MU
 const onkosullar = (d) => (ONKOSUL[d.kod] ?? []).map(([kod, en]) => [asilKod(kod), en, kod]);
 const yeter = (harf, en) => (en === "devam" ? harf !== "NA" : NOTSUZ_GECER.includes(harf) || KATSAYI[harf] >= KATSAYI[en]);
 const onkosulYazi = (d) => ONKOSUL_METNI[d.kod] ?? (SECMELI_KOD.test(d.kod) ? "Seçeceğin derse bağlı" : null) ?? onkosullar(d).map(([, en, kod]) => (en === "FD" ? `${kod} (FD yeter)` : en === "devam" ? `${kod} (almış olmak yeter)` : kod)).join(", ");
-// Alındığı dönemden önce tamamlanmamış önkoşullar. Kaydı yapılmış derse karışılmaz, not yazılmamış ders geçilecek sayılır.
-function onkosulEksik(d, a, p) {
-  if (a.tur !== "plan") return [];
-  return onkosullar(d).flatMap(([asil, en, kod]) => {
-    const once = alinislar(asil, p).filter((x) => x.harf !== "W" && x.donem < a.donem).at(-1);
-    return !once ? [`${kod} daha önce alınmalı`] : once.harf && !yeter(once.harf, en) ? [`${kod} notu ${once.harf}, en az ${en === "devam" ? "FF" : en} gerekiyor`] : [];
-  });
-}
+// Senaryonun en iyi olasılığı: not yazılmamış ders AA ile geçilmiş sayılır. Buna rağmen tutmayan şart kesin tutmuyordur.
+const enIyi = (p) => ({ ...p, kalan: p.kalan || "AA", tekrar: Object.fromEntries(Object.entries(p.tekrar).map(([kod, t]) => [kod, { ...t, harf: t.harf || "AA" }])) });
+// Planlanan dersin, alınacağı dönemin başında kesin karşılanmamış olacak önkoşulları. Kaydı yapılmış derse karışılmaz, belirsiz olan yazılmaz.
+const onkosulEksik = (d, a, p) => (a.tur !== "plan" ? [] : kosulParcalari(d, enIyi(p), a.donem).map(biriYeter).filter((k) => k.sonuc === "eksik").map((k) => buyuk(k.once ? `${k.soz.slice(5)} daha önce alınmalı` : k.soz)));
 const eksikler = (p) => kendiDersleri().flatMap((d) => alinislar(d.kod, p).flatMap((a) => { const l = onkosulEksik(d, a, p); return l.length ? [{ d, a, l }] : []; }));
 
 // ---------- Senaryo: geçmiş, bu dönem ve plan aynı tabloda ----------
@@ -911,11 +914,11 @@ function alinisNotu({ d, ana, a }) {
   return [a.baska?.kod ?? d.kod, a.harf === "W" && "dersten çekildin", { I: "notun eksik, harfe çevrilecek", P: "başarılı devam, ders sürüyor" }[a.gecici], a.disi, d.yersiz && "müfredattaki yeri OBS’de yazmıyor", d.okunamadi && "OBS’deki notu okunamadı", d.es && (d.es === d.kod ? "ana dalla ortak" : `ana dalda ${d.es}`), !burada(a) && OTEKINDE, eskidi && `${kisaDonem(sonResmi.donem)} döneminde ${a.baska ? `yerine ${ana.kod} alındı` : "tekrar"}`, a.tur === "tekrar" && "not yükseltme", alindi && resmi.length > 1 && !eskidi && (onceki.baska ? `${onceki.baska.kod} yerine` : "tekrar"), a.tur === "plan" && !d.es && a.donem !== d.sira && `müfredatta ${kisaDonem(d.sira)}`].filter(Boolean).join(", ");
 }
 const SUTUNLAR = ["Ders", "Önkoşul", "Not", "Katsayı", "AKTS", "Kredi", "Puan", "Ortalamaya etkisi", "Değiştir"];
-function senaryoSatiri({ d, ana, a }, p) {
+function senaryoSatiri({ d, ana, a }, p, sorunlu) {
   const id = kimlik(ana.kod), t = tekrarPlani(p, ana.kod), resmi = TRANSKRIPT.filter((x) => x.kod === ana.kod), alindi = a.tur === "eski" || a.tur === "simdi";
   const eskidi = alindi && a.i < resmi.length - 1, tekrarlanir = alindi && !eskidi && !d.notsuz, y = p.ders[ana.kod] ?? {}, notlu = a.harf in KATSAYI;
   const l = alinislar(ana.kod, p), burada = buradaMi(d.program), gecerli = l.filter(burada).filter(sayilir).at(-1), gecersiz = !!a.harf && gecerli?.i !== a.i, tekrari = t && l.at(-1); // notu olan son alınış sayılır
-  const eksik = onkosulEksik(d, a, p), bekleyen = eksikler(p).filter((x) => onkosullar(x.d).some(([asil, , kod]) => asil === ana.kod && x.l.some((m) => m.startsWith(kod)))).map((x) => x.d.kod);
+  const eksik = onkosulEksik(d, a, p), bekleyen = sorunlu.filter((x) => onkosullar(x.d).some(([asil, , kod]) => asil === ana.kod && x.l.some((m) => m.startsWith(kod)))).map((x) => x.d.kod);
   return h`<tr class="${gecersiz ? "eskidi" : ""}"><th scope="row">${a.baska?.ad ?? d.ad}<small>${alinisNotu({ d, ana, a })}</small>${bekleyen.length > 0 && a.tur !== "tekrar" && h`<small class="kirmizi">${bekleyen.join(", ")} için önkoşul, sırası uymuyor</small>`}</th>
     ${hucre("Önkoşul", eksik.length ? h`<strong class="kirmizi">${eksik.join(". ")}</strong>` : onkosulYazi(d) || bosHucre, `onkosul${onkosulYazi(d) ? "" : " bos-hucre"}`)}
     ${hucre("Not", a.tur === "eski" ? (a.harf ?? a.gecici ? h`<strong>${a.harf ?? a.gecici}</strong>` : bosHucre) : a.tur === "tekrar" ? a.harf ? h`<strong>${a.harf}</strong>` : "Seçilmedi" : notSec(ana, y.harf, "not", !y.harf && a.harf ? `${a.harf}, toplu` : "Not seç"))}
@@ -926,11 +929,11 @@ function senaryoSatiri({ d, ana, a }, p) {
 }
 // Kapalı başlıkta da adı ve özeti görünen dönem.
 const donemAnahtari = (t) => `donem:${t}`, donemAdi = (t) => h`${kisaDonem(t)}${t === SIMDIKI_DONEM && h` <small>bu dönem</small>`}`;
-function senaryoDonemi(pr, t, p) {
+function senaryoDonemi(pr, t, p, sorunlu) {
   const l = transkriptDersleri(pr, t, p), toplam = yukSozu(yuk(t, p), aktsSiniri(t, p)), b = hesap(pr, p, t, true), g = hesap(pr, p, t);
   const ozet = [okuma.cap ? `${l.reduce((n, { d, a }) => n + alinisAktsi(d, a), 0)} AKTS` : toplam, b.ort != null && `dönem ortalaması ${ortYaz(b.ort)}`, b.ort != null && `genel ${ortYaz(g.ort)}`, okuma.cap && t >= yonetmelik() && h`iki transkript birlikte ${toplam}`].filter(Boolean);
   return h`<section class="kart donem" aria-labelledby="donem-${t}">${kutu(donemAnahtari(t), t >= SIMDIKI_DONEM, h`<h2 id="donem-${t}">${donemAdi(t)}</h2><span class="donem-ozet">${ozet.map((x) => h`<span>${x}</span>`)}</span>`,
-    l.length ? h`<table><caption class="gizli">${kisaDonem(t)}, ${DONEMLER[t].ad}</caption><thead><tr>${SUTUNLAR.map((x) => h`<th scope="col">${x}</th>`)}</tr></thead><tbody>${l.map((x) => senaryoSatiri(x, p))}</tbody></table>` : h`<p class="bos">Bu dönemde ders yok.</p>`, "", `ac-donem-${t}`)}</section>`;
+    l.length ? h`<table><caption class="gizli">${kisaDonem(t)}, ${DONEMLER[t].ad}</caption><thead><tr>${SUTUNLAR.map((x) => h`<th scope="col">${x}</th>`)}</tr></thead><tbody>${l.map((x) => senaryoSatiri(x, p, sorunlu))}</tbody></table>` : h`<p class="bos">Bu dönemde ders yok.</p>`, "", `ac-donem-${t}`)}</section>`;
 }
 // Sütun: dönemin AKTS'si. Çizgi: o dönemki üst sınır. Sayıların hepsi yazıyla da duruyor.
 const SINIR_KURALLARI = () => [["Genel ortalama 2,00’nin altında", 32], ["Genel ortalama 2,00–2,49", 38], ["Genel ortalama 2,50 ve üstü", 44], [`O dönem mezun oluyor, en az ${kural().son} AKTS almış`, 48], ["Çift ana dal ya da yan dal", 48]];
@@ -961,7 +964,7 @@ function senaryo(pr) {
     ${aktsGrafigi(p)}
     ${sorunlu.length > 0 && h`<ul class="uyarilar onkosul-uyari">${sorunlu.map(({ d, a, l }) => h`<li class="gecikti"><strong>${d.kod}, ${kisaDonem(a.donem)}:</strong> ${l.join(". ")}</li>`)}</ul>`}
     ${simdi.ort != null && h`<div class="etki-ayar"><label for="etki-turu">Ortalamaya etkisi</label> <select id="etki-turu" data-etki-turu>${[["senaryo", "Bu senaryoda"], ["mezun", "Mezun olurken"]].map(([id, ad]) => h`<option value="${id}" ${id === etkiTuru() && h`selected`}>${ad}</option>`)}</select><p class="soluk">${etkiTuru() === "mezun" ? `Notun, müfredat bitince (${mezunAgirligi(pr)} notlu AKTS) ortalamandaki payı. Başka derse not yazınca değişmez.` : `Notun, bu senaryonun ${sonra.agirlik} notlu AKTS’sindeki payı. Hepsi toplanınca ${ortYaz(simdi.ort)} ile ${ortYaz(sonra.ort)} arasındaki farkı verir, yuvarlama payıyla.`}</p></div>`}
-    ${DONEMLER.map((_, t) => senaryoDonemi(pr, t, p))}
+    ${DONEMLER.map((_, t) => senaryoDonemi(pr, t, p, sorunlu))}
     <p class="soluk aciklama">Puan, katsayı ile AKTS’nin çarpımı. Tekrar alınan derste son not geçerli, daha düşük gelse bile. Dersin o dönem açılıp açılmadığı ve yaz dönemi hesaba katılmıyor.</p>`;
 }
 
@@ -990,40 +993,43 @@ let mufredatSuz = "hepsi", secilenDers = null; // secilenDers: en son açılan d
 const suruyorMu = (l) => l.length > 0 && !l.at(-1).harf && l.at(-1).gecici !== "I";
 const ilkKucuk = (s) => (/^\p{Lu}\p{Ll}/u.test(s) ? kucuk(s[0]) + s.slice(1) : s); // "CE 303" olduğu gibi kalır
 // Bulunduğu sınıf, yönetmelik m. 25 ve 26: yıl sonunda ortalaması yeten bir üst sınıfa geçer. OBS'de sınıf görülmedi. shortcut: yatay geçişle gelen 1. sınıftan sayılır, OBS'de sınıf bulunursa oradan alınmalı
-function sinifi() {
+// p: senaryonun, son döneminin başındaki sınıfı.
+function sinifi(p, son = SIMDIKI_DONEM) {
   if (!kural()) return null; let s = 1;
-  for (let t = 1; t < SIMDIKI_DONEM; t += 2) { const { ort } = hesap(0, null, t); if (s < (kural() === KURAL.onLisans ? 2 : 4) && ort != null && TRANSKRIPT.some((x) => x.donem >> 1 === t >> 1) && yuvarla(ort) >= [1.5, 1.7, 1.8][s - 1]) s++; }
+  for (let t = 1; t < son; t += 2) { const { ort } = hesap(0, p, t); if (s < (kural() === KURAL.onLisans ? 2 : 4) && ort != null && (t >= SIMDIKI_DONEM || TRANSKRIPT.some((x) => x.donem >> 1 === t >> 1)) && yuvarla(ort) >= [1.5, 1.7, 1.8][s - 1]) s++; }
   return s;
 }
 // Tek dersin önkoşulu. Müfredatta da transkriptte de olmayan kod belirsizdir: kodu değişmiş ya da yerine başka ders sayılmış olabilir.
-function dersKosulu([kod, en]) {
-  const asil = asilKod(kod), l = alinislar(asil), harf = l.filter(sayilir).at(-1)?.harf;
-  if (harf && yeter(harf, en)) return { sonuc: "tamam" };
+// p yoksa bugün, varsa o senaryoda t döneminin başında.
+function dersKosulu([kod, en], p, t) {
+  const asil = asilKod(kod), l = alinislar(asil, p).filter((x) => !p || (x.harf !== "W" && x.donem < t)), harf = (p ? l : l.filter(sayilir)).at(-1)?.harf;
+  if (harf ? yeter(harf, en) : p && l.length) return { sonuc: "tamam" }; // senaryoda not bekleyen ders geçilecek sayılır
   if (suruyorMu(l)) return { sonuc: "suruyor", soz: kod };
-  if (harf) return { sonuc: "eksik", soz: `${kod} notun ${harf}, en az ${en === "devam" ? "FF" : en} gerekiyor` };
+  if (harf) return { sonuc: "eksik", soz: `${kod} ${p ? "notu" : "notun"} ${harf}, en az ${en === "devam" ? "FF" : en} gerekiyor` };
   return l.length || MUFREDAT.some((x) => x.kod === asil) ? { sonuc: "eksik", soz: `önce ${kod}` } : { sonuc: "belirsiz", soz: `${kod} transkriptinde görünmüyor` };
 }
-// Yazıyla verilen şart: sınıf, ortalama ya da AKTS. Başkası (hocanın onayı gibi) belirsiz.
-function yaziKosulu(s, pr) {
-  const b = hesap(pr), sayisi = (x) => +x.replace(",", "."), sonuc = (oldu, soz) => ({ sonuc: oldu ? "tamam" : "eksik", soz }); let m;
-  if ((m = s.match(/^(\d)\. sınıf olmak$/i)) && sinifi()) return sonuc(sinifi() >= +m[1], `${m[1]}. sınıf olmak gerekiyor, notlarına göre ${sinifi()}. sınıftasın`);
-  if ((m = s.match(/^en az (\d(?:[.,]\d+)?) GNO.{0,3} sahip olmak$/i))) return sonuc(b.ort != null && yuvarla(b.ort) >= sayisi(m[1]), `ortalaman ${ortYaz(b.ort)}, en az ${ortYaz(sayisi(m[1]))} gerekiyor`);
-  if ((m = s.match(/^en az (\d+) AKTS dersi tamamlamış olmak$/i))) return sonuc(b.akts >= +m[1], `${b.akts} AKTS tamamladın, en az ${m[1]} gerekiyor`);
+// Yazıyla verilen şart: sınıf, ortalama ya da AKTS. Başkası (hocanın onayı gibi) belirsiz. Yılı dolmadan o yılların AKTS'sini tamamlamış olan yatay geçişle gelmiş olabilir, onun sınıfı da belirsiz.
+function yaziKosulu(s, pr, p, t = SIMDIKI_DONEM) {
+  const b = hesap(pr, p, p && t - 1), sinif = sinifi(p, t), sayisi = (x) => +x.replace(",", "."), sonuc = (oldu, soz) => ({ sonuc: oldu ? "tamam" : "eksik", soz }); let m;
+  if ((m = s.match(/^(\d)\. sınıf olmak$/i)) && sinif && !(sinif < +m[1] && (t >> 1) + 1 < +m[1] && b.akts >= 60 * (m[1] - 1))) return sonuc(sinif >= +m[1], `${m[1]}. sınıf olmak gerekiyor, ${p ? `o dönem en çok ${sinif}. sınıfta olursun` : `notlarına göre ${sinif}. sınıftasın`}`);
+  if ((m = s.match(/^en az (\d(?:[.,]\d+)?) GNO.{0,3} sahip olmak$/i))) return sonuc(b.ort != null && yuvarla(b.ort) >= sayisi(m[1]), p ? `en az ${ortYaz(sayisi(m[1]))} ortalama gerekiyor, o dönemin başında en çok ${ortYaz(b.ort)} olabilir` : `ortalaman ${ortYaz(b.ort)}, en az ${ortYaz(sayisi(m[1]))} gerekiyor`);
+  if ((m = s.match(/^en az (\d+) AKTS dersi tamamlamış olmak$/i))) return sonuc(b.akts >= +m[1], p ? `en az ${m[1]} AKTS gerekiyor, o dönemin başında en çok ${b.akts} olur` : `${b.akts} AKTS tamamladın, en az ${m[1]} gerekiyor`);
   return { sonuc: "belirsiz" };
 }
 const hepsiGerek = (l) => { const sonuc = ["eksik", "belirsiz", "suruyor", "tamam"].find((x) => l.some((y) => y.sonuc === x)); return { sonuc, soz: l.filter((y) => y.sonuc === sonuc).map((y) => y.soz).filter(Boolean).join(sonuc === "suruyor" ? ", " : "; ") }; };
-const biriYeter = (l) => { const sonuc = ["tamam", "suruyor", "belirsiz", "eksik"].find((x) => l.some((y) => y.sonuc === x)), g = l.filter((y) => y.sonuc === sonuc), once = g.every((y) => /^önce /.test(y.soz)); return { sonuc, soz: once ? `önce ${g.map((y) => y.soz.slice(5)).join(" ya da ")}` : g.map((y) => y.soz).filter(Boolean).join(" ya da ") }; };
-// Dersin önkoşulu karşılandı mı? null: önkoşulu yok. "ve" ile "ya da" karışıksa hangisinin önce geldiği belli değil, denetlenmez.
+const biriYeter = (l) => { const sonuc = ["tamam", "suruyor", "belirsiz", "eksik"].find((x) => l.some((y) => y.sonuc === x)), g = l.filter((y) => y.sonuc === sonuc), once = g.every((y) => /^önce /.test(y.soz)); return { sonuc, once, soz: once ? `önce ${g.map((y) => y.soz.slice(5)).join(" ya da ")}` : g.map((y) => y.soz).filter(Boolean).join(" ya da ") }; };
+// Önkoşulun parçaları: hepsi gerek, bir parçanın içindekilerden biri yeter. "ve" ile "ya da" karışıksa hangisinin önce geldiği belli değil, denetlenmez.
+function kosulParcalari(d, p, t) {
+  const ders = (x) => dersKosulu(x, p, t), yazi = (x) => yaziKosulu(x, d.program, p, t), secenek = ONKOSUL_SECENEK[d.kod];
+  if (secenek) return secenek.map((g) => g.map(ders));
+  const metin = ONKOSUL_METNI[d.kod]?.replace(/(\d)\. (?:ya da|veya) (\d)\. sınıf/i, (_, a, b) => `${Math.min(a, b)}. sınıf`), ve = metin?.split(" ve "), yada = metin?.split(" ya da ");
+  if (metin) return ve.length > 1 && yada.length > 1 ? [[{ sonuc: "belirsiz" }]] : ve.length > 1 ? ve.map((x) => [yazi(x)]) : [yada.map(yazi)];
+  return SECMELI_KOD.test(d.kod) ? [[{ sonuc: "belirsiz" }]] : (ONKOSUL[d.kod] ?? []).map((x) => [ders(x)]);
+}
+// Dersin önkoşulu bugün karşılandı mı? null: önkoşulu yok.
 function kosulHali(d) {
-  const metin = ONKOSUL_METNI[d.kod], secenek = ONKOSUL_SECENEK[d.kod]; let k = null;
-  if (/^(Henüz okunmadı|Okunamadı|Katalogda yok)$/.test(metin)) return { sonuc: "belirsiz", soz: `Önkoşulu ${kucuk(metin)}` };
-  if (secenek) k = hepsiGerek(secenek.map((g) => biriYeter(g.map(dersKosulu))));
-  else if (metin) {
-    const duzgun = metin.replace(/(\d)\. (ya da|veya) (\d)\. sınıf/i, "$1. sınıf olmak ya da $3. sınıf"), ve = duzgun.split(" ve "), yada = duzgun.split(" ya da ");
-    k = ve.length > 1 && yada.length > 1 ? { sonuc: "belirsiz" } : (ve.length > 1 ? hepsiGerek : biriYeter)((ve.length > 1 ? ve : yada).map((x) => yaziKosulu(x, d.program)));
-  } else if (SECMELI_KOD.test(d.kod)) k = { sonuc: "belirsiz" };
-  else if (ONKOSUL[d.kod]?.length) k = hepsiGerek(ONKOSUL[d.kod].map(dersKosulu));
-  if (!k || k.sonuc === "tamam") return k;
+  const metin = ONKOSUL_METNI[d.kod]; if (/^(Henüz okunmadı|Okunamadı|Katalogda yok)$/.test(metin)) return { sonuc: "belirsiz", soz: `Önkoşulu ${kucuk(metin)}` };
+  const l = kosulParcalari(d), k = l.length ? hepsiGerek(l.map(biriYeter)) : null; if (!k || k.sonuc === "tamam") return k;
   return { ...k, soz: k.sonuc === "eksik" ? `Önkoşulu karşılanmadı: ${k.soz}` : k.sonuc === "suruyor" ? `Bu dönem ${k.soz} geçersen karşılanır` : `Şart: ${k.soz || ilkKucuk(onkosulYazi(d))}` };
 }
 // Okunamayan ya da denetlenemeyen şart "önkoşulu tamam" sayılmaz.
@@ -1105,8 +1111,10 @@ const yerlestir = () => {
   const n = getComputedStyle(g).gridTemplateColumns.split(" ").length; g.classList.toggle("tek-sutun", n === 1);
   if (n > 1) { const boy = l.map((e) => e.getBoundingClientRect().height); l.forEach((e, i) => { e.style.gridColumn = i % n + 1; e.style.gridRow = `span ${Math.ceil(boy[i]) + 16}`; }); }
 };
-const boyIzle = new ResizeObserver(yerlestir);
-const kartlariIzle = () => { yerlestir(); boyIzle.disconnect(); for (const e of kok.querySelectorAll(".izgara.sik, .izgara.sik > *")) boyIzle.observe(e); };
+// Yandaki liste uzunken ay görünür kalır: pencereye sığıyorsa üstte, sığmıyorsa sonu görününce durur (son haftası listenin sonunu beklemesin).
+const ayiTut = () => { const ay = kok.querySelector(".ay-duzen > :has(> .aylar)"); if (ay) ay.style.top = `min(1rem, 100dvh - ${ay.offsetHeight}px - 1rem)`; };
+const boyIzle = new ResizeObserver(() => { yerlestir(); ayiTut(); });
+const kartlariIzle = () => { yerlestir(); ayiTut(); boyIzle.disconnect(); for (const e of kok.querySelectorAll(".izgara.sik, .izgara.sik > *, .ay-duzen > :has(> .aylar)")) boyIzle.observe(e); };
 const NOT_SAYFALARI = { donem: ["Bu dönem", () => h`${not(["ieulearn", "obs"])}${derssiz() || h`<div class="izgara sik">${dersler().map((d) => dersNotlari(d))}</div>`}`], transkript: ["Transkript", (pr) => h`${not(["obs"])}${sayfaTranskript(pr)}`], mufredat: ["Müfredat", (pr) => h`${not(["obs"])}${sayfaMufredat(pr)}`] };
 const notAdresi = (k, pr) => (k === "donem" ? "#notlar" : `#notlar/${k}${pr ? "/cap" : ""}`), ESKI_ADRES = { ortalamalar: ["transkript"], cap: ["transkript", "cap"], plan: ["mufredat"] };
 function sayfaNotlar(k = "donem", alt) {

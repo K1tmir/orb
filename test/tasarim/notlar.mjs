@@ -55,7 +55,7 @@ await sec("akts-sinir", "x"); await J(`document.getElementById("akts-sinir").val
 await t.yol("#notlar/mufredat"); await J(`planYaz(p=>{delete p.ders["PHYS 102"];p.kalan=""});ciz();1`); const fizik = () => J(`[...document.getElementById("donem-1").closest("section").querySelectorAll("tbody tr")].find(e=>e.innerText.includes("PHYS 102")).querySelector(".etki").innerText`);
 d("tekrarın notu yokken eski not sayılır", (await fizik()).includes("Ortalamada"), await fizik()); await sec("not-PHYS-102", "BB"); d("tekrarın notu varken sayılmaz", (await fizik()).includes("Sayılmıyor"), await fizik());
 d("bilinmeyen önkoşul yok diye yazmaz", await J(`onkosulYazi(MUFREDAT.find(m=>m.kod==="ELEC 001"))==="Seçeceğin derse bağlı"&&onkosulYazi(MUFREDAT.find(m=>m.kod==="ENG 310")).includes("sınıf")`));
-await J(`ONKOSUL["EEE 242"] = [["XYZ 999", "DD"]]; ciz(); 1`); d("müfredatta olmayan önkoşul sayfayı bozmaz, yazılır", (await metin()).includes("XYZ 999 daha önce alınmalı") && await J(`icerigiKur("ai").govde.s.includes("XYZ 999 daha önce alınmalı")`)); await J("chrome.storage.local.clear().then(()=>1)");
+await J(`ONKOSUL["EEE 242"] = [["XYZ 999", "DD"]]; ciz(); 1`); d("müfredatta olmayan önkoşul yazılır ama eksik denmez", (await metin()).includes("XYZ 999") && !(await metin()).includes("XYZ 999 daha önce") && await J(`!icerigiKur("ai").govde.s.includes("XYZ 999 daha önce")`)); await J("chrome.storage.local.clear().then(()=>1)");
 await t.git(adres("#notlar"));
 await t.yol("#ai"); d("düz metinde transkript ve senaryo", (await metin()).includes("transkript | 2025–2026 Bahar | PHYS 102 Fizik II | DD") && (await metin()).includes("resmî not değil"));
 await t.yol("#bugun"); d("ana ekranda ortalama yok", !/ortalama/i.test(await metin()));
