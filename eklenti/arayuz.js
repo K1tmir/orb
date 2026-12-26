@@ -29,6 +29,7 @@ const IKON = {
   bulut: svg('<path d="M7 19a4.500 4.500 0 0 1-.6-8.950 6 6 0 0 1 11.500-.9A5 5 0 0 1 17 19z"/>'),
   kes: svg('<path d="M10 6.500l1.500-1.500a4.250 4.250 0 0 1 6 6L16 12.500M14 17.500 12.500 19a4.250 4.250 0 0 1-6-6L8 11.500M4 4l16 16"/>'),
   yukle: svg('<path d="M12 15.500V4M7 8.800l5-5 5 5M4.500 20.500h15"/>'),
+  surpriz: svg('<path fill="currentColor" stroke="none" opacity=".5" d="M9.44 5.31 12.85 3.22 14.36 5.69 10.95 7.78ZM6.85 12.1 8.55 12.1 8.55 15.3 6.85 15.3Z"/><path fill="currentColor" stroke="none" d="M14.5 2H19a3 3 0 0 1 3 3V19a3 3 0 0 1-3 3H6L9.12 14.65A5.8 5.8 0 1 0 12.32 7.13Z"/><path fill="#e2401f" stroke="none" d="M4.8 3 1.2 9.9l13.3 2.6Z"/>'), // logo/easteregg.svg
   metin: svg('<path d="M5.500 3.500H14l4.500 4.500v12.500h-13z"/><path class="d" d="M14 3.500V8h4.500z"/><path d="M9 12.500h6M9 16.500h6"/>'),
 };
 // Simge dersin kodundan bulunur (dersler.js), renk listedeki sırasından.
@@ -73,7 +74,7 @@ const sistemSimgeleri = () => { const l = Object.keys(SISTEMLER).map(durumBilgis
 
 function iskelet(yer, ders, icerik) {
   const link = ([id, ad, say]) => h`<li><a href="#${id}" ${id === yer && h`aria-current="page"`}>${IKON[id]}<span>${ad}</span>${say?.() > 0 && h`<b>${say()}</b>`}${uyusmazSay(id)}</a></li>`;
-  const ayarda = ["ayarlar", "ai"].includes(yer) && h`aria-current="page"`;
+  const ayarda = ["ayarlar", "ai", "dusun"].includes(yer) && h`aria-current="page"`;
   return h`<a class="atla" href="#baslik" data-eylem="atla">İçeriğe geç</a>
     <nav class="yan" aria-label="Bölümler" data-kaydir="yan"><p class="marka"><a href="#bugun">${LOGO}<span class="gizli">Orb</span></a></p><ul>${YERLER.map(link)}</ul>
       ${dersler().length > 0 && h`<h2>Derslerim</h2>`}<ul>${dersler().map((d) => h`<li><a href="#ders/${d.id}" ${d.id === ders && h`aria-current="page"`} title="${d.ad}">${rozet(d.id)}<span class="ders-ad">${d.kisa}</span>${yeniSayisi(d.id)}</a></li>`)}</ul>${durumlar()}<ul class="son"><li><a href="#ayarlar" ${ayarda}>${IKON.ayarlar}<span>Ayarlar</span></a></li></ul></nav>
@@ -1325,7 +1326,15 @@ const sayfaAyarlar = () => h`${baslik("Ayarlar")}
   ${ayarGrubu("Görünüm", h`<li>${ayarIci(IKON.tema, "Tema")}<span class="secenek" role="group" aria-label="Tema">${TEMALAR.map(([id, ad]) => h`<button type="button" id="tema-${id}" data-eylem="tema" data-id="${id}" aria-pressed="${String(durum.tema === id)}">${ad}</button>`)}</span></li>`)}
   ${UYGULAMA && girisKarti()}
   ${senkronKarti()}
-  ${ayarGrubu("Verilerin", h`${ayarDugmesi("yedek-al", INDIR, "Yedek al", "Yalnızca senin yazdıkların. Okuldan gelen notlar ve mailler içinde yok.")}${ayarDugmesi("yedek-yukle", IKON.yukle, "Yedekten geri yükle")}<li><a href="#ai">${ayarIci(IKON.metin, "Düz metin", "Kopyala ya da yapay zekaya okut", OK)}</a></li>`, h`<input type="file" id="yedek-dosya" accept=".json,application/json" hidden>`)}`;
+  ${ayarGrubu("Verilerin", h`${ayarDugmesi("yedek-al", INDIR, "Yedek al", "Yalnızca senin yazdıkların. Okuldan gelen notlar ve mailler içinde yok.")}${ayarDugmesi("yedek-yukle", IKON.yukle, "Yedekten geri yükle")}<li><a href="#ai">${ayarIci(IKON.metin, "Düz metin", "Kopyala ya da yapay zekaya okut", OK)}</a></li>`, h`<input type="file" id="yedek-dosya" accept=".json,application/json" hidden>`)}
+  <a class="surpriz" href="#dusun">${IKON.surpriz}<span class="gizli">Sürpriz</span></a>`;
+
+// Sürpriz (#dusun): metin dusun.js'te. Aynı sayfa yeniden çizilince baştan belirmez.
+const dusunYazi = (s) => s.split(/\^(\d)|_([^_]+)_/).map((x, i) => i % 3 === 0 ? x : x && (i % 3 === 1 ? h`<sup>${x}</sup>` : h`<em>${x}</em>`));
+const sayfaDusun = () => h`<article class="dusun${suAnki !== "dusun" ? " belir" : ""}">${baslik("Okullarımız Bize Düşünmeyi Öğretmelidir!")}
+  <div><p class="kunye">E. V. İlyenkov</p>${DUSUN.map((p) => p[0] === ">" ? h`<blockquote>${dusunYazi(p.slice(1))}</blockquote>` : p[0] === "*" ? h`<p class="dipnot">${dusunYazi(p)}</p>` : h`<p>${dusunYazi(p)}</p>`)}
+  <h2>Notlar</h2><ol>${DUSUN_NOTLARI.map((n) => h`<li>${dusunYazi(n)}</li>`)}</ol>
+  <p class="kunye">Çeviren: Siyaveş Azeri. İdealin Diyalektiği, Yordam Kitap, 2020.</p></div></article>`;
 
 // Yedek: yalnızca öğrencinin kendi kayıtları. Geri yüklerken tanınmayan alan alınmaz, türü tutmayan dosya hiç yüklenmez.
 const YEDEK_TURU = "oasis-yedek", YEDEK_ALANLARI = { tema: "string", okunan: "array", biten: "array", sessiz: "object", yoklama: "object", sinir: "object", agirlik: "object", yokSecim: "object", ekDers: "array", dersYok: "array", sinavSecim: "object", yildiz: "array", yildizBilgi: "object", akademikTur: "string", kulup: "object", etkinlik: "object", tarihler: "object", planlar: "array", plan: "string", etkiTuru: "string", aktsSinir: "string", defter: "object" };
@@ -1350,7 +1359,7 @@ document.addEventListener("change", async ({ target: e }) => {
 });
 
 const SAYFALAR = { bugun: ["Bugün", sayfaBugun], mesajlar: ["Mesajlar", sayfaMesajlar], takvim: ["Takvim", sayfaTakvim], devamsizlik: ["Devamsızlık", sayfaDevamsizlik], notlar: ["Notlar", sayfaNotlar],
-  ders: ["Dersler", sayfaDers], dersler: ["Dersler", sayfaDersler], ayarlar: ["Ayarlar", sayfaAyarlar], ai: ["Düz metin", sayfaDuzMetin] };
+  ders: ["Dersler", sayfaDers], dersler: ["Dersler", sayfaDersler], ayarlar: ["Ayarlar", sayfaAyarlar], ai: ["Düz metin", sayfaDuzMetin], dusun: ["Düşünmek", sayfaDusun] };
 EYLEMLER.tema = ({ id }) => { degistir((d) => { d.tema = id; }); ciz(); };
 EYLEMLER["butun-gunler"] = (_, e) => { butunGunler = !butunGunler; odakIste = e.id; ciz(); };
 // Dar ekranda tablo yana kayıyor: bugün ya da açık öğe görünür başlasın, hafta sonuna doğru pazartesi günü açılmasın.

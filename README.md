@@ -71,6 +71,7 @@ Orb Chromium, Firefox ve Waterfox'ta uydurma bir okulla denendi. Chrome ve Edge 
 | `eklenti/ortak.js`, `arayuz.js`, `arayuz.css` | Arayüz. |
 | `eklenti/ornek.js` | "Örnekle gez"in uydurma verisi. Tasarım testleri de bunu kullanır. |
 | `eklenti/dersler.js` | Okulun herkese açık AKTS kataloğundan ders adları ve derslerin simgeleri. |
+| `eklenti/dusun.js` | Ayarlar'daki sürprizin metni: E. V. İlyenkov, çeviren Siyaveş Azeri, Yordam Kitap. |
 | `logo/` | Logo dosyaları ve kullanım kılavuzu. |
 
 Derleme adımı ve bağımlılık yok, dosyalar olduğu gibi çalışır. `sh paketle.sh yayin` eklentinin indirilen iki dosyasını `yayin/` klasöründe yapar. Android uygulamasını aynı içerikle derlemek için `android/` içinde `gradle -Peklenti=../yayin/eklenti assembleRelease`. Projeyi çatallarsan sayfanın adresini `eklenti/arkaplan.js`, `eklenti/manifest.json` ve `test/sahte.mjs` içinde değiştir. Senkron için `eklenti/senkron.js` içindeki `GOOGLE_KIMLIK` yerine kendi Google Cloud kimliğini yaz ya da boş bırak: boşken senkron görünmez.
@@ -101,4 +102,4 @@ sh test/tasarim/hepsi.sh
 
 ## Lisans
 
-Kod [MIT lisanslı](LICENSE). Lisans üniversitenin adını, markalarını ve `eklenti/dersler.js` ile testlerdeki takvimde duran okul verilerini kapsamaz.
+Kod [MIT lisanslı](LICENSE). Lisans üniversitenin adını, markalarını ve `eklenti/dersler.js` ile testlerdeki takvimde duran okul verilerini ve `eklenti/dusun.js` içindeki yazıyı kapsamaz; yazı çevirmenin ve yayınevinin izniyle duruyor.
