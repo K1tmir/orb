@@ -235,7 +235,7 @@ function mufredatKur(v, l, donemi, ects, simdi) {
 const SECMELI_KOD = /^(R?ELEC|TMD|FIELD|POOL) /; // müfredattaki seçmeli yuvası, ders değil
 const katalogHali = (x) => (!x ? "henüz okunmadı" : x.okunamadi ? "okunamadı" : ""); // ders sayfaları bir seferde değil, birkaç dakikada okunur
 function kataloguKur(v, ects) {
-  Object.assign(v, { KONULAR: {}, ON_HAZIRLIK: {}, KAYNAKLAR: {}, ASISTANLAR: {}, ONKOSUL: {}, ONKOSUL_METNI: {} });
+  Object.assign(v, { KONULAR: {}, ON_HAZIRLIK: {}, KAYNAKLAR: {}, ASISTANLAR: {}, ONKOSUL: {}, ONKOSUL_METNI: {}, ONKOSUL_SECENEK: {} });
   for (const d of v.DERSLER) {
     const x = ects[d.kod]; d.konusuz = !d.kod ? "" : katalogHali(x); if (!x || x.okunamadi || x.yok) continue;
     d.izlence = `https://ects.ieu.edu.tr/new/syllabus${x.yeni ? "_v2" : ""}.php?course_code=${encodeURIComponent(d.kod)}&lang=tr`;
@@ -245,10 +245,10 @@ function kataloguKur(v, ects) {
   const kendi = new Set([...(v.MUFREDAT ?? []), ...(v.TRANSKRIPT ?? [])].map((d) => d.kod));
   for (const { kod } of v.MUFREDAT ?? []) {
     const x = ects[kod]; if (SECMELI_KOD.test(kod)) continue;
-    // Koşulun ("CE 303 ya da CE 323") öğrencinin müfredatında ya da transkriptinde tek karşılığı varsa denetlenir. Yoksa yalnızca yazılır: kodu değişmiş ya da yerine başka ders sayılmış olabilir.
+    // Koşulun ("CE 303 ya da CE 323") öğrencinin müfredatında ya da transkriptinde tek karşılığı varsa denetlenir. Yoksa yazısı ve seçenekleri kalır, Müfredat onlara tek tek bakar (kosulHali): kodu değişmiş ya da yerine başka ders sayılmış olabilir.
     const l = x?.onkosul?.map((g) => teke(g.filter(([k]) => kendi.has(k))));
     if (!x || x.okunamadi || x.yok || x.onkosulMetni) v.ONKOSUL_METNI[kod] = buyuk(katalogHali(x)) || (x.yok ? "Katalogda yok" : x.onkosulMetni);
-    else if (l?.every(Boolean)) v.ONKOSUL[kod] = l; else if (l) v.ONKOSUL_METNI[kod] = x.onkosul.map((g) => g.map(([k]) => k).join(" ya da ")).join(" ve ");
+    else if (l?.every(Boolean)) v.ONKOSUL[kod] = l; else if (l) v.ONKOSUL_SECENEK[kod] = x.onkosul, v.ONKOSUL_METNI[kod] = x.onkosul.map((g) => g.map(([k]) => k).join(" ya da ")).join(" ve ");
   }
 }
 // Unvanlar atılır: "Dr. Öğr. Üyesi Ad Soyad" ile "Ad Soyad" aynı kişi.

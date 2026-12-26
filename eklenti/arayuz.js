@@ -969,14 +969,13 @@ function senaryo(pr) {
 const dersSatiri = (key, isaret, sinif, ad, alt, akts, ayrinti) => kutu(key, false, h`<span class="harf ${sinif}">${isaret}</span><span class="govde"><strong>${ad}</strong><small>${alt}</small></span><span class="sag">${akts != null && `${akts} AKTS`}</span>`, h`<dl>${ayrinti.map(([b, v]) => h`<div><dt>${b}</dt><dd>${v}</dd></div>`)}</dl>`, "ders-satiri", `ac-${key.replace(/\W/g, "-")}`);
 const harfSirasi = (a) => KATSAYI[a.harf] ?? (gecer(a.harf) ? -1 : -2); // muaf ve S notların altında, çekilen ve bekleyen en sonda
 function notSatiri({ d, ana, a }) {
-  const l = alinislar(ana.kod), gecerli = l.filter(buradaMi(d.program)).filter(sayilir).at(-1), akts = alinisAktsi(d, a), onkosul = !a.baska && onkosulYazi(d), notlu = a.harf in KATSAYI;
-  return h`<li class="${a.harf && gecerli?.i !== a.i ? "eskidi" : ""}">${dersSatiri(`not:${d.program}:${a.donem}:${ana.kod}:${a.i}`, a.harf ?? a.gecici ?? "–", notlu && !gecer(a.harf) && a.i === l.length - 1 ? "kaldi" : "", a.baska?.ad ?? d.ad, alinisNotu({ d, ana, a }), akts,
+  const l = alinislar(ana.kod), gecerli = l.filter(buradaMi(d.program)).filter(sayilir).at(-1), akts = alinisAktsi(d, a), onkosul = !a.baska && onkosulYazi(d), notlu = a.harf in KATSAYI, suruyor = a.tur === "simdi" && !a.gecici;
+  return h`<li class="${a.harf && gecerli?.i !== a.i ? "eskidi" : ""}">${dersSatiri(`not:${d.program}:${a.donem}:${ana.kod}:${a.i}`, suruyor ? h`<span aria-hidden="true">…</span><span class="gizli">Sürüyor</span>` : a.harf ?? a.gecici ?? "–", suruyor ? "simdi" : notlu && !gecer(a.harf) && a.i === l.length - 1 ? "kaldi" : "", a.baska?.ad ?? d.ad, alinisNotu({ d, ana, a }), akts,
     [notlu && ["Katsayı", sayi(KATSAYI[a.harf], 1)], ["Kredi", (d.es ? null : a.kredi) ?? d.kredi], notlu && akts != null && ["Puan", sayi(KATSAYI[a.harf] * akts, 1)], ["Önkoşul", onkosul || "yok"]].filter((x) => x && x[1] != null && !(a.baska && x[0] === "Önkoşul")))}</li>`;
 }
 function transkriptDonemi(pr, t) {
-  const l = transkriptDersleri(pr, t), bekler = ({ a }) => a.tur === "simdi" && !a.gecici, bekleyen = l.filter(bekler), notlar = l.filter((x) => !bekler(x)).sort((x, y) => harfSirasi(y.a) - harfSirasi(x.a)), { ort } = hesap(pr, null, t, true);
-  return l.length > 0 && h`<section class="kart not-donemi${t === SIMDIKI_DONEM ? " enli" : ""}" aria-labelledby="donem-${t}"><header><h2 id="donem-${t}">${donemAdi(t)}</h2><span>${ort != null && h`ortalama <strong>${ortYaz(ort)}</strong>`}${ort != null && bekleyen.length > 0 && ", "}${bekleyen.length > 0 && `${bekleyen.length} ders, not bekleniyor`}</span></header>
-    ${bekleyen.length > 0 && h`<p>${bekleyen.map(({ d, a }) => `${d.ad}${a.i > 0 && !alinislar(d.es ?? d.kod)[a.i - 1].baska ? " (tekrar)" : ""}`).join(", ")}</p>`}${notlar.length > 0 && h`<ul class="ders-listesi">${notlar.map(notSatiri)}</ul>`}</section>`;
+  const l = transkriptDersleri(pr, t).sort((x, y) => harfSirasi(y.a) - harfSirasi(x.a)), { ort } = hesap(pr, null, t, true);
+  return l.length > 0 && h`<section class="kart not-donemi" aria-labelledby="donem-${t}"><header><h2 id="donem-${t}">${donemAdi(t)}</h2>${ort != null && h`<span>ortalama <strong>${ortYaz(ort)}</strong></span>`}</header><ul class="ders-listesi">${l.map(notSatiri)}</ul></section>`;
 }
 function sayfaTranskript(pr) {
   if (!okunmus("obs")) return bos(["obs"], "Transkriptte ders yok.");
@@ -990,7 +989,44 @@ function sayfaTranskript(pr) {
 let mufredatSuz = "hepsi", secilenDers = null; // secilenDers: en son açılan ders, önkoşulları ve onu bekleyenler işaretlenir
 const suruyorMu = (l) => l.length > 0 && !l.at(-1).harf && l.at(-1).gecici !== "I";
 const ilkKucuk = (s) => (/^\p{Lu}\p{Ll}/u.test(s) ? kucuk(s[0]) + s.slice(1) : s); // "CE 303" olduğu gibi kalır
-// Okunamayan ya da yazıyla verilen şart "önkoşulu tamam" sayılmaz.
+// Bulunduğu sınıf, yönetmelik m. 25 ve 26: yıl sonunda ortalaması yeten bir üst sınıfa geçer. OBS'de sınıf görülmedi. shortcut: yatay geçişle gelen 1. sınıftan sayılır, OBS'de sınıf bulunursa oradan alınmalı
+function sinifi() {
+  if (!kural()) return null; let s = 1;
+  for (let t = 1; t < SIMDIKI_DONEM; t += 2) { const { ort } = hesap(0, null, t); if (s < (kural() === KURAL.onLisans ? 2 : 4) && ort != null && TRANSKRIPT.some((x) => x.donem >> 1 === t >> 1) && yuvarla(ort) >= [1.5, 1.7, 1.8][s - 1]) s++; }
+  return s;
+}
+// Tek dersin önkoşulu. Müfredatta da transkriptte de olmayan kod belirsizdir: kodu değişmiş ya da yerine başka ders sayılmış olabilir.
+function dersKosulu([kod, en]) {
+  const asil = asilKod(kod), l = alinislar(asil), harf = l.filter(sayilir).at(-1)?.harf;
+  if (harf && yeter(harf, en)) return { sonuc: "tamam" };
+  if (suruyorMu(l)) return { sonuc: "suruyor", soz: kod };
+  if (harf) return { sonuc: "eksik", soz: `${kod} notun ${harf}, en az ${en === "devam" ? "FF" : en} gerekiyor` };
+  return l.length || MUFREDAT.some((x) => x.kod === asil) ? { sonuc: "eksik", soz: `önce ${kod}` } : { sonuc: "belirsiz", soz: `${kod} transkriptinde görünmüyor` };
+}
+// Yazıyla verilen şart: sınıf, ortalama ya da AKTS. Başkası (hocanın onayı gibi) belirsiz.
+function yaziKosulu(s, pr) {
+  const b = hesap(pr), sayisi = (x) => +x.replace(",", "."), sonuc = (oldu, soz) => ({ sonuc: oldu ? "tamam" : "eksik", soz }); let m;
+  if ((m = s.match(/^(\d)\. sınıf olmak$/i)) && sinifi()) return sonuc(sinifi() >= +m[1], `${m[1]}. sınıf olmak gerekiyor, notlarına göre ${sinifi()}. sınıftasın`);
+  if ((m = s.match(/^en az (\d(?:[.,]\d+)?) GNO.{0,3} sahip olmak$/i))) return sonuc(b.ort != null && yuvarla(b.ort) >= sayisi(m[1]), `ortalaman ${ortYaz(b.ort)}, en az ${ortYaz(sayisi(m[1]))} gerekiyor`);
+  if ((m = s.match(/^en az (\d+) AKTS dersi tamamlamış olmak$/i))) return sonuc(b.akts >= +m[1], `${b.akts} AKTS tamamladın, en az ${m[1]} gerekiyor`);
+  return { sonuc: "belirsiz" };
+}
+const hepsiGerek = (l) => { const sonuc = ["eksik", "belirsiz", "suruyor", "tamam"].find((x) => l.some((y) => y.sonuc === x)); return { sonuc, soz: l.filter((y) => y.sonuc === sonuc).map((y) => y.soz).filter(Boolean).join(sonuc === "suruyor" ? ", " : "; ") }; };
+const biriYeter = (l) => { const sonuc = ["tamam", "suruyor", "belirsiz", "eksik"].find((x) => l.some((y) => y.sonuc === x)), g = l.filter((y) => y.sonuc === sonuc), once = g.every((y) => /^önce /.test(y.soz)); return { sonuc, soz: once ? `önce ${g.map((y) => y.soz.slice(5)).join(" ya da ")}` : g.map((y) => y.soz).filter(Boolean).join(" ya da ") }; };
+// Dersin önkoşulu karşılandı mı? null: önkoşulu yok. "ve" ile "ya da" karışıksa hangisinin önce geldiği belli değil, denetlenmez.
+function kosulHali(d) {
+  const metin = ONKOSUL_METNI[d.kod], secenek = ONKOSUL_SECENEK[d.kod]; let k = null;
+  if (/^(Henüz okunmadı|Okunamadı|Katalogda yok)$/.test(metin)) return { sonuc: "belirsiz", soz: `Önkoşulu ${kucuk(metin)}` };
+  if (secenek) k = hepsiGerek(secenek.map((g) => biriYeter(g.map(dersKosulu))));
+  else if (metin) {
+    const duzgun = metin.replace(/(\d)\. (ya da|veya) (\d)\. sınıf/i, "$1. sınıf olmak ya da $3. sınıf"), ve = duzgun.split(" ve "), yada = duzgun.split(" ya da ");
+    k = ve.length > 1 && yada.length > 1 ? { sonuc: "belirsiz" } : (ve.length > 1 ? hepsiGerek : biriYeter)((ve.length > 1 ? ve : yada).map((x) => yaziKosulu(x, d.program)));
+  } else if (SECMELI_KOD.test(d.kod)) k = { sonuc: "belirsiz" };
+  else if (ONKOSUL[d.kod]?.length) k = hepsiGerek(ONKOSUL[d.kod].map(dersKosulu));
+  if (!k || k.sonuc === "tamam") return k;
+  return { ...k, soz: k.sonuc === "eksik" ? `Önkoşulu karşılanmadı: ${k.soz}` : k.sonuc === "suruyor" ? `Bu dönem ${k.soz} geçersen karşılanır` : `Şart: ${k.soz || ilkKucuk(onkosulYazi(d))}` };
+}
+// Okunamayan ya da denetlenemeyen şart "önkoşulu tamam" sayılmaz.
 function dersHali(d) {
   const l = alinislar(d.es ?? d.kod), harf = l.filter(sayilir).at(-1)?.harf, suruyor = suruyorMu(l), hal = (tur, isaret, soz) => ({ tur, isaret, soz });
   if (gecer(harf)) return hal("gecti", harf, suruyor ? "Bu dönem tekrar alıyorsun" : "");
@@ -998,15 +1034,13 @@ function dersHali(d) {
   if (d.okunamadi) return hal("bekle", "?", "OBS’deki notu okunamadı");
   if (l.at(-1)?.gecici) return hal("bekle", "I", "Notun eksik, harfe çevrilecek");
   if (harf) return harf in KATSAYI ? hal("kaldi", harf, "Kaldın, yeniden alman gerekiyor") : hal("bekle", harf, "Geçilmiş sayılmıyor");
-  const metin = ONKOSUL_METNI[d.kod]; if (/^(Henüz okunmadı|Okunamadı|Katalogda yok)$/.test(metin)) return hal("bekle", "–", `Önkoşulu ${kucuk(metin)}`);
-  if (metin || SECMELI_KOD.test(d.kod)) return hal("bekle", "–", `Şart: ${ilkKucuk(onkosulYazi(d))}`);
-  const eksik = onkosullar(d).filter(([asil, en]) => { const h = alinislar(asil).filter(sayilir).at(-1)?.harf; return !h || !yeter(h, en); }), alinmamis = eksik.filter(([asil]) => !suruyorMu(alinislar(asil))), adlar = (x) => x.map(([, , kod]) => kod).join(", ");
-  return alinmamis.length ? hal("bekle", "–", `Önce ${adlar(alinmamis)}`) : hal("acik", "+", eksik.length ? `Bu dönem ${adlar(eksik)} geçersen açılır` : "");
+  const k = kosulHali(d);
+  return !k ? hal("acik", "+", "") : k.sonuc === "tamam" ? hal("acik", "+", "Önkoşulu karşılandı") : hal(k.sonuc === "eksik" ? "eksik" : "bekle", "–", k.soz);
 }
 const SUZGECLER = { hepsi: () => true, acik: (x) => x.hal.tur === "acik", kalan: (x) => !["gecti", "simdi"].includes(x.hal.tur) };
 function mufredatSatiri({ d, hal }) {
-  const asil = d.es ?? d.kod, once = onkosullar(d).map(([x]) => x), bekleyen = MUFREDAT.filter((x) => x.program === d.program && onkosullar(x).some(([k]) => k === asil)).map((x) => x.kod);
-  const isaret = "+–…".includes(hal.isaret) ? h`<span aria-hidden="true">${hal.isaret}</span>` : hal.isaret, gizli = { gecti: ", geçildi", acik: hal.soz ? "" : ", önkoşulu tamam" }[hal.tur];
+  const asil = d.es ?? d.kod, gerek = (x) => [...(ONKOSUL[x.kod] ?? []), ...(ONKOSUL_SECENEK[x.kod] ?? []).flat()].map(([k]) => asilKod(k)), once = gerek(d), bekleyen = MUFREDAT.filter((x) => x.program === d.program && gerek(x).includes(asil)).map((x) => x.kod);
+  const isaret = "+–…".includes(hal.isaret) ? h`<span aria-hidden="true">${hal.isaret}</span>` : hal.isaret, gizli = { gecti: ", geçildi", acik: hal.soz ? "" : ", önkoşulu yok" }[hal.tur];
   return h`<li data-asil="${asil}" data-kod="${d.kod}" data-once="${once.join("|")}">${dersSatiri(`ders:${d.program}:${d.kod}`, isaret, hal.tur, d.ad, h`${[d.kod, d.secmeli && "seçmeli", d.es && (d.es === d.kod ? "ana dalla ortak" : `ana dalda ${d.es}`)].filter(Boolean).join(", ")}${gizli && h`<span class="gizli">${gizli}</span>`}<span class="hal ${hal.tur}">${hal.soz && ` · ${hal.soz}`}</span><span class="bag"></span>`, d.akts,
     [["Önce", onkosulYazi(d) || "önkoşulu yok"], ["Bunu bekleyenler", bekleyen.join(", ") || "yok"]])}</li>`;
 }
