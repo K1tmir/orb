@@ -273,7 +273,7 @@ function mailinYeri(m, metin) {
   if (learnMaili(m)) return { yer: "learn" }; if (obsMaili(m)) return { yer: "obs" };
   if (!/@ekoid\./.test(m.adres)) return { yer: /[@.](ieu|izmirekonomi)\.edu\.tr$/.test(m.adres) ? "kisiler" : "dis" };
   const konu = m.konu.replace(/^(\s*\[[\w-]+\])+\s*/, "") || m.konu, yazi = birimiBul(metin); if (!yazi) return { konu, kimden: "Okul duyurusu", yer: "okul" };
-  const birim = harfsiz(yazi), [ad, yer] = BIRIMLER[birim] ?? [yazi, UNVAN.test(yazi) ? "ogrenci" : "okul"]; // rektör kendi adıyla yazıyor
+  const birim = harfsiz(yazi), [ad, yer] = Object.hasOwn(BIRIMLER, birim) ? BIRIMLER[birim] : [yazi, UNVAN.test(yazi) ? "ogrenci" : "okul"]; // rektör kendi adıyla yazıyor
   return { konu, kimden: ad, birim, yer: yer ?? "okul" };
 }
 // IEULearn her duyuru, ödev ve mesaj için bir de mail atıyor. Aslı burada görünüyorsa mail gizlenir, bulunamazsa kalır. "Lab 1" iki derste de olabilir: ödevin dersi de tutmalı, dersi burada yoksa mail kalır. Duyuru maili dersini yazmıyor.
