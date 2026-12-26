@@ -23,19 +23,24 @@ const OKUYUCU = {
   kulup: () => kulupOku(okul.kulup),
   takvim: async () => { const x = await takvimOku(); return { ...x, veri: { son: new Date().toISOString(), veri: x.veri } }; },
 };
+// Okunan ve hali birlikte yazılır. Yazılamadıysa son okuma eskisi kalır: sonraki açılışta eski veri yeni okunmuş görünmesin.
+async function okumayiSakla(id, s, kayit) {
+  const once = sistem[id]?.son; sistem[id] = s;
+  if (!(await sakla({ ...kayit, sistem: isaretle(sistem) })) && kayit) Object.assign(s, { son: once, ...(!once && { hal: "okunamadi" }) });
+}
 async function sistemiOku(id, zorla) {
-  const s = { ...sistem[id], deneme: new Date().toISOString() }; okunuyor.add(id);
+  const s = { ...sistem[id], deneme: new Date().toISOString() }; let kayit; okunuyor.add(id);
   try {
     const { veri, hal, eksik, ek } = await OKUYUCU[id](zorla), bulunan = okul[id]?.bulunan; if (hal === "eklenti") throw new Sorun(hal);
     gorulme[id] = gorulmeKur(id, veri, gorulme[id], s.deneme); okul[id] = bulunan ? { ...veri, bulunan } : veri;
     Object.assign(s, { hal, eksik }); if (["guncel", "okunamadi"].includes(hal) || !s.son) { s.son = s.deneme; delete s.kimden; } // yarısı okunabildiyse son okuma eskisi kalır
-    await sakla({ [`okul:${id}`]: isaretle(veri), [`gorulme:${id}`]: isaretle(gorulme[id]), ...ek });
+    kayit = { [`okul:${id}`]: isaretle(veri), [`gorulme:${id}`]: isaretle(gorulme[id]), ...ek };
   } catch (h) {
     if (!(h instanceof Sorun)) console.error(id, h);
     if (h.hal === "eklenti" || !chrome.runtime?.id) return eklentiEskidi();
     Object.assign(s, { hal: h.hal ?? "okunamadi", eksik: h.eksik ?? "" }); izYaz(`sistem ${id}`, [s.hal, s.eksik, !(h instanceof Sorun) && h.name]);
   } finally { okunuyor.delete(id); }
-  sistem[id] = s; await sakla({ sistem: isaretle(sistem) }); esitleSonra(); getirilemedi.clear(); for (const [soz, a] of aramalar) if (a.hal === "olmadi") aramalar.delete(soz); // giriş yapılmış olabilir
+  await okumayiSakla(id, s, kayit); esitleSonra(); getirilemedi.clear(); for (const [soz, a] of aramalar) if (a.hal === "olmadi") aramalar.delete(soz); // giriş yapılmış olabilir
   veriyiYenile();
 }
 // Bir seferde tek sekme okur: iki sekme aynı anda numara değiştirmesin. Kilit depoda durur, çünkü navigator.locks Waterfox'ta eklentinin işinin bitmesini beklemiyor. Sekme çökerse kalan kilit 30 saniyede düşer.
@@ -44,10 +49,10 @@ async function kilitle(is, istendi) {
   if (yenileniyor || eklentiEski || ornek) return;
   yenileniyor = true; let nabiz;
   try {
-    const kimin = async () => { const { kilit: k } = await chrome.storage.local.get("kilit"); return k && Date.now() - k.an < KILIT ? k.yazan : null; }, al = () => chrome.storage.local.set({ kilit: { yazan: SEKME, an: Date.now() } });
+    const kimin = async () => { const { kilit: k } = await chrome.storage.local.get("kilit"); return k && Date.now() - k.an < KILIT ? k.yazan : null; }, al = () => sakla({ kilit: { yazan: SEKME, an: Date.now() } });
     const mesgul = () => { if (istendi) bildir(MESGUL); }; // kendiliğinden okuma sessizce vazgeçer
     if (await kimin()) return mesgul();
-    await al(); await new Promise((r) => setTimeout(r, 60)); if ((await kimin()) !== SEKME) return mesgul(); // aynı anda iki sekme aldıysa sonuncusununki geçer
+    if (!(await al())) return; await new Promise((r) => setTimeout(r, 60)); if ((await kimin()) !== SEKME) return mesgul(); // aynı anda iki sekme aldıysa sonuncusununki geçer
     kilitBende = true; nabiz = setInterval(al, KILIT / 3); try { await is(); } finally { clearInterval(nabiz); kilitBende = false; await chrome.storage.local.remove("kilit"); }
   } catch (h) { if (chrome.runtime?.id) console.error(h); else eklentiEskidi(); } finally { yenileniyor = false; }
 }
@@ -69,7 +74,13 @@ function sistemleriYaz() {
   okuma.icerik = kurulu ? "dolu" : "ilk";
   for (const id of Object.keys(SISTEMLER)) { okuma.sistem[id] = sistem[id]?.hal ?? "hic"; okuma.son[id] = sistem[id]?.son && isoAn(okulSaati(sistem[id].son)); okuma.eksik[id] = sistem[id]?.eksik; (okuma.kimden ??= {})[id] = sistem[id]?.kimden; }
 }
-function listeleriKur() { if (ornek) return; sistemleriYaz(); const { cap, obsNotu, eskiKayit, ...v } = veriyiKur(okul, gorulme, saatKaynagi()); Object.assign(okuma, { cap, obsNotu, obsKaldi: !!okul.obs?.kaldi, eskiKayit }); veriKur(v); }
+// Kaydı bozuk bir sistem ötekileri götürmesin: yalnızca o bırakılır ve hiç okunmamış gibi yeniden okunur. Depodaki kaydı yenisi gelene kadar durur.
+function bozuguBirak() {
+  const saglam = {};
+  for (const [id, x] of Object.entries(okul)) try { veriyiKur({ ...saglam, [id]: x }, gorulme, saatKaynagi()); saglam[id] = x; } catch (h) { console.error(id, h); sistem[id] = { ...sistem[id], hal: "okunamadi", son: undefined }; }
+  okul = saglam; return veriyiKur(okul, gorulme, saatKaynagi());
+}
+function listeleriKur() { if (ornek) return; let x; try { x = veriyiKur(okul, gorulme, saatKaynagi()); } catch { x = bozuguBirak(); } sistemleriYaz(); const { cap, obsNotu, eskiKayit, ...v } = x; Object.assign(okuma, { cap, obsNotu, obsKaldi: !!okul.obs?.kaldi, eskiKayit }); veriKur(v); }
 function veriyiYenile() { listeleriKur(); sessizCiz(); }
 // Kendiliğinden gelen çizim okuyanı bölmez: yazarken, seçerken ve basılıyken bekler.
 let bekleyenCizim = false, basili = false;
@@ -97,17 +108,18 @@ async function metinGetir(m) {
   } catch (h) { if (!(h instanceof Sorun)) console.error(h); getirilemedi.add(m.id); if (h.hal === "giris") sistem[m.sistem].hal = h.hal; } // oturum bitmiş: hemen söylenir, dönünce beklemeden okunur
   getiriliyor.delete(m.id); veriyiYenile();
 }
-// Kulüp etkinliğinin afişi bir kez iner. Geçen etkinliklerinki silinir.
+// Kulüp etkinliğinin afişi bir kez iner. Geçen etkinliklerinki silinir. 10 MB'lık depo kayıtlarla ortak: sınırı aşanlar yalnızca sayfa açıkken durur.
+const AFIS_YERI = 4e6;
 async function afisGetir(yol) {
   if (ornek || getiriliyor.has(yol) || getirilemedi.has(yol)) return; getiriliyor.add(yol);
   try {
     const { resim } = await iste("afis", { yol }); if (!resim) throw new Sorun("okunamadi");
-    const kalan = new Set(ETKINLIKLER?.map((e) => e.afis)); afisler = { ...Object.fromEntries(Object.entries(afisler).filter(([k]) => kalan.has(k))), [yol]: resim }; await sakla({ afis: afisler });
+    const kalan = new Set(ETKINLIKLER?.map((e) => e.afis)); afisler = { ...Object.fromEntries(Object.entries(afisler).filter(([k]) => kalan.has(k))), [yol]: resim }; if (Object.values(afisler).reduce((n, x) => n + x.length, 0) < AFIS_YERI) await sakla({ afis: afisler });
   } catch (h) { if (!(h instanceof Sorun)) console.error(h); getirilemedi.add(yol); }
   getiriliyor.delete(yol); if (kok.querySelector("div.afis")) sessizCiz(); // açık etkinlik afiş bekliyor
 }
 // Kulüpler açıkken yaklaşanların afişleri sırayla önceden iner. Açılan etkinliğinki sıra beklemez (etkinlikOku).
-// shortcut: en yakın 12 etkinlik, eklenti deposu 10 MB ve kayıtlarla ortak. Etkinlik çoğalırsa sınırsız depo izni gerekir.
+// shortcut: en yakın 12 etkinlik. Etkinlik çoğalırsa sınırsız depo izni gerekir.
 let afisSirasi = false;
 async function afisleriGetir() {
   if (afisSirasi) return; afisSirasi = true;

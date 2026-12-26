@@ -7,9 +7,20 @@ const yeniDurum = () => ({ tema: "otomatik", okunan: [], biten: [], yoklama: {},
 let durum = yeniDurum();
 const SEKME = crypto.randomUUID(); // kendi yazdığının haberi geri gelince yeni yazılanı ezmesin
 let ornek = false; // uydurma veriyle geziliyor (ornek.js): saklanmaz, okula istek gitmez
-async function sakla(alanlar) { if (ornek) return; try { await chrome.storage.local.set(alanlar); } catch { bildir("Saklanamadı. Eklenti güncellendiyse sayfayı yenile."); } }
+const kendiKaydi = () => ({ ...durum, yazan: SEKME });
+// Depo dolabiliyor (Chromium'da 10 MB). O zaman kulüp afişleri atılır: onlar yeniden iner, öğrencinin yazdığı inmez. Dönen: saklandı mı.
+// shortcut: yalnızca afişler atılır, okul kayıtları tek başına 10 MB'a yaklaşırsa mail metinleri de atılmalı.
+async function sakla(alanlar) {
+  if (ornek) return true;
+  try { await chrome.storage.local.set(alanlar); return true; } catch { /* dolu ya da eklenti güncellendi */ }
+  if (!chrome.runtime?.id) { eklentiEski = true; bildir("Saklanamadı. Eklenti güncellendi, sayfayı yenile."); return false; }
+  if (alanlar.afis) return false;
+  afisler = {};
+  try { await chrome.storage.local.remove("afis"); await chrome.storage.local.set(alanlar.kendi ? { ...alanlar, kendi: kendiKaydi() } : alanlar); return true; } // bu arada yeni bir şey yazıldıysa eskisi üstüne gelmesin
+  catch { bildir(`Saklanamadı, ${UYGULAMA ? "telefonda yer kalmamış" : "tarayıcının Orb’a ayırdığı yer dolmuş"} olabilir. Yazdıkların kaybolmasın diye Ayarlar’dan yedek al.`); return false; }
+}
 const temaUygula = () => { document.documentElement.dataset.tema = durum.tema; };
-function degistir(f) { const once = yaprak(durum); f(durum); damgala(once); temaUygula(); sakla({ kendi: { ...durum, yazan: SEKME } }); esitleSonra(); }
+function degistir(f) { const once = yaprak(durum); f(durum); damgala(once); temaUygula(); sakla({ kendi: kendiKaydi() }); esitleSonra(); }
 
 // Sistemlerin hali, yenile.js yazar. icerik "ilk" iken yalnızca kurulum sayfası görünür. eksik: okunamayan bölümlerin adları.
 let okuma = { icerik: "ilk", cap: false, sistem: { ieulearn: "hic", obs: "hic", panopto: "hic", webmail: "hic", sinav: "hic" }, son: {}, eksik: {}, obsNotu: "", eskiKayit: "" }; // obsNotu: OBS okundu ama bir şey eksik (öteki numara, eski dönem). eskiKayit: dersi bitmiş görünen öteki programın adı
@@ -340,7 +351,15 @@ let suAnki = null, onceki = null, odakIste = null;
 const iz = (e) => (e?.id ? `#${CSS.escape(e.id)}` : e?.getAttribute?.("href") ? `a[href=${JSON.stringify(e.getAttribute("href"))}]` : null);
 const izdeki = (secici) => (secici ? kok.querySelector(secici) : null);
 
-const icerigiKur = (yol) => (okuma.icerik === "ilk" ? { baslik: "Orb’u kur", govde: sayfaIlkAcilis() } : sayfayiCiz(yol.split("/")));
+// Çizilemeyen sayfanın yerine. Menü de aynı kayıtlardan kurulduğu için burada yalnızca düz bağlantılar var.
+const sayfaAcilamadi = () => h`<main id="icerik" class="ilk"><h1 id="baslik" tabindex="-1">Bu sayfa açılamadı</h1>
+  <p class="giris">Orb’un sakladığı kayıtlardan birinde beklenmeyen bir şey var. Yazdıkların silinmedi. “Şimdi yenile” okuldan gelenleri yeniden okur, düzelmezse yedeğini al.</p>
+  <p class="dugmeler"><button type="button" class="dugme" data-eylem="yenile" id="yenile">Şimdi yenile</button> <button type="button" class="dugme ikincil" data-eylem="yedek-al" id="yedek-al">Yedek al</button></p>
+  <h2>Öteki sayfalar</h2><nav class="dugmeler" aria-label="Bölümler">${[...YERLER, ["ayarlar", "Ayarlar"]].map(([id, ad]) => h`<a class="dugme ikincil" href="#${id}">${ad}</a>`)}</nav></main>`;
+function icerigiKur(yol) {
+  if (okuma.icerik === "ilk") return { baslik: "Orb’u kur", govde: sayfaIlkAcilis() };
+  try { return sayfayiCiz(yol.split("/")); } catch (h) { console.error(h); return { baslik: "Bu sayfa açılamadı", govde: sayfaAcilamadi() }; }
+}
 // Kendiliğinden gelen yenilik yalnızca değişen parçaları değiştirir: odak, kaydırma, açılmış bölümler ve ekran okuyucunun yeri kaymaz.
 function yamala(a, b) {
   if (a.isEqualNode(b)) return;

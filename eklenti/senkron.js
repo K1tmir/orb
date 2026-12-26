@@ -78,14 +78,14 @@ async function driveYaz(ad, veri, olan = []) {
 async function gelen(ad, x) {
   if (ad === "kendi") {
     const y = birlestir(durum, x.kayit); if (JSON.stringify([...yaprak(y)]) !== JSON.stringify([...yaprak(durum)])) { durum = y; temaUygula(); } else durum.damga = y.damga;
-    await sakla({ kendi: { ...durum, yazan: SEKME } }); return true;
+    return sakla({ kendi: kendiKaydi() }); // yazılamadıysa okunmuş sayılmaz, bir sonrakinde yeniden gelir
   }
   if (!OKUNANLAR.includes(ad)) return true; if (okunuyor.has(ad)) return false;
   if ((sistem[ad]?.son ?? "") >= x.son) return true;
+  try { veriyiKur({ ...okul, [ad]: x.veri }, gorulme, saatKaynagi()); } catch (h) { console.error("senkron", ad, h); return true; } // öteki cihaz başka sürümdeyse kaydını bu sürüm açamayabilir: buradaki durur
   const bulunan = okul[ad]?.bulunan, s = sistem[ad] ?? {}; okul[ad] = bulunan ? { ...x.veri, bulunan } : x.veri; gorulme[ad] = ilkGorulme(x.gorulme, gorulme[ad]);
   // Girişin hali bu cihazın kendisinin. Okuyabiliyorsa az önce ötekinin okuduğunu bir daha okumaz: iki cihaz aynı anda OBS'de numara değiştirmesin.
-  sistem[ad] = { ...s, son: x.son, kimden: x.cihaz, ...(s.hal === "guncel" && !(s.deneme > x.son) && { deneme: x.son }) };
-  await sakla({ [`okul:${ad}`]: isaretle(x.veri), [`gorulme:${ad}`]: isaretle(gorulme[ad]), sistem: isaretle(sistem) }); return true;
+  await okumayiSakla(ad, { ...s, son: x.son, kimden: x.cihaz, ...(s.hal === "guncel" && !(s.deneme > x.son) && { deneme: x.son }) }, { [`okul:${ad}`]: isaretle(x.veri), [`gorulme:${ad}`]: isaretle(gorulme[ad]) }); return true;
 }
 const imKur = (s) => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 0x01000193); return `${s.length}-${x >>> 0}`; };
 function giden(ad) {

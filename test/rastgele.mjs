@@ -13,7 +13,7 @@ const DENE = String(async (tohum) => {
   const tur = (yol) => yol.map((k) => (/\d/.test(k) ? "*" : k)).join("."), gez = (x, f, yol = []) => { if (x && typeof x === "object") for (const k of Object.keys(x)) { f(x, k, [...yol, k]); gez(x[k], f, [...yol, k]); } };
   const degerler = window.__degerler ??= (() => { const m = {}; gez(T.okul, (x, k, y) => { (m[tur(y)] ??= []).push(x[k]); }); return m; })();
   // Okuyucuların boş ya da null verebildiği alanlar ve hiç okunamamış olabilen bölümler
-  const BOS = { null: /(son|mail|adres|indir|verildi|tam|puan|odev|ders|harf|ort|oran|yer|tarih|alinan|saat|genel|klasor|kredi|akts|kitap)$/, "": /(ozet|sube|kimden|yer|durum|hoca)$/ }, OLMAZ = /(iletiler|duyurular\.\*|bildirimler|liste|olaylar\.\*|kayitlar)\.\*\.tarih$|takvim|haftalik|dersler\.\*\.(ad|kod|akts|kredi)$|transkript|^webmail.*boyut/;
+  const BOS = { null: /(son|mail|adres|indir|verildi|tam|puan|odev|ders|harf|ort|oran|yer|tarih|alinan|saat|genel|klasor|kredi|akts|kitap)$/, "": /(ozet|sube|kimden|yer|durum|hoca)$/ }, OLMAZ = /(iletiler|duyurular\.\*|bildirimler|liste|olaylar\.\*|kayitlar)\.\*\.tarih$|takvim|haftalik|dersler\.\*\.(ad|kod|akts|kredi)$|transkript|^webmail.*(boyut|adres)/;
   const BOLUM = /^(ieulearn\.okunan\.\*\.(odevler|testler|iletiler|bildirimler|(icerik|duyurular|notlar|egitmenler|ayrinti|olaylar|iletiMetni)\.\*)|obs\.okunan\.\*\.\w+|webmail\.govde\.\*|ects\.\*)$/, YAZI = /(^|\.)(ad|baslik|konu|ozet|metin\.\*|bolum|klasor|oge|kimden|aciklama\.\*|yazi)$/;
   const ZOR = ["<img src=x class=sizdi>", "&lt;b&gt; & \"tırnak\" 'tek'", "x".repeat(300), "Ders ".repeat(60), "😀", "a|b]\n[c](http://x)", "Ödev 4", "constructor", "__proto__", "Final", "0"];
   okul = structuredClone(T.okul); gorulme = structuredClone(T.gorulme); sistem = structuredClone(T.sistem); aramalar.clear(); durum = { ...yeniDurum(), ...(olur(0.7) && window.__durum && structuredClone(window.__durum)) };
@@ -38,7 +38,7 @@ const DENE = String(async (tohum) => {
   const bak = (ad) => {
     cizilen++;
     const m = kok.innerHTML, k = [...kok.querySelectorAll("[id]")].map((e) => e.id), c = k.find((x, i) => k.indexOf(x) !== i), kotu = m.match(/.{0,50}(?:undefined|\bNaN\b|\[object|Invalid Date|Infinity|>(?:null|true|false)<).{0,40}/)?.[0];
-    if (kotu) sorunlar.add(`${ad}: sızan değer: ${kotu}`); if (c) sorunlar.add(`${ad}: çift kimlik ${c}`); if (kok.querySelector(".sizdi")) sorunlar.add(`${ad}: yazı etikete dönüştü`); if (kok.querySelectorAll("h1").length !== 1 || kok.textContent.trim().length < 40) sorunlar.add(`${ad}: sayfa boş`);
+    if (kotu) sorunlar.add(`${ad}: sızan değer: ${kotu}`); if (c) sorunlar.add(`${ad}: çift kimlik ${c}`); if (kok.querySelector(".sizdi")) sorunlar.add(`${ad}: yazı etikete dönüştü`); if (kok.querySelectorAll("h1").length !== 1 || kok.textContent.trim().length < 40) sorunlar.add(`${ad}: sayfa boş`); if (kok.querySelector("main.ilk")) sorunlar.add(`${ad}: sayfa açılamadı`);
   };
   // Okuldan gelen her şeyin adı bir sayfada ve düz metinde geçmeli. Bilerek gösterilmeyenler dışında: görünenin mail kopyası, 30 günden eski mail, bitmiş dersin ödevi, bırakılan ders, sınavıyla birleşen test, müfredatı okunamayan transkript.
   const kaybolan = () => {

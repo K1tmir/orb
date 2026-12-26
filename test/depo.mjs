@@ -1,0 +1,38 @@
+// Dolan depo ve bozulan kayıt: öğrencinin yazdığı kaybolmaz, tek bir bozuk kayıt Orb'u boş bırakmaz. node test/depo.mjs
+import { ac, bekle, de, esit } from "./surucu.mjs"; import { sahteOkul } from "./sahte.mjs"; import { gun, uydurmaCevap, uydurmaOkul } from "./uydurma.mjs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
+const o = uydurmaOkul(), giris = { learn: true, webmail: true, panopto: true, obs: true }, okul = await sahteOkul(uydurmaCevap(o, giris, new Set())), OBS = "https://obs.izmirekonomi.edu.tr/oibs/std/", yer = mkdtempSync(join(tmpdir(), "oasis-depo-"));
+const t = await ac({ okul }), J = (e) => t.js(e), ana = t.oturum(), sakin = () => t.olsun("!yenileniyor && !okunuyor.size && !kuruluyor", 15000), bildirim = () => J("document.getElementById('bildirim').innerText");
+const yenidenAc = async () => { await t.git(okul.adres); await sakin(); }, depoda = (ad) => J(`(await chrome.storage.local.get(${JSON.stringify(ad)}))[${JSON.stringify(ad)}]`);
+const doldur = (ad) => J(`await (async () => { await chrome.storage.local.remove(["afis", "dolgu"]); const bos = chrome.storage.local.QUOTA_BYTES - await chrome.storage.local.getBytesInUse(), x = "A".repeat(bos - 3000); await chrome.storage.local.set({ ${ad}: ${ad === "afis" ? '{ "/demo1/uydurma.png": x }' : "x"} }); return 1; })()`);
+const tarihYaz = (id, boy) => J(`bildir(""); degistir((d) => { (d.tarihler ??= {})[${JSON.stringify(id)}] = { ad: "Randevu", gun: isoGun(SIMDI), saat: "", ders: "", not: "n".repeat(${boy}) }; }); await new Promise((r) => setTimeout(r, 300)); 1`);
+try {
+  await t.git(okul.adres); await sakin(); const obsSekmesi = await t.sekmeAc(), obsAc = async () => { await t.sekmeSec(obsSekmesi); await t.cdp("Page.navigate", { url: "about:blank" }); await t.cdp("Page.navigate", { url: `${OBS}index.aspx?curOp=0`, referrer: `${OBS}login.aspx` }); await bekle(300); await t.sekmeSec(ana); await sakin(); }; await obsAc();
+  await J("document.getElementById('ilk-okuma').click(); 1"); await t.olsun("kurulu", 15000); await sakin(); await J("await yenile(true); 1"); esit("kuruldu", await J("Object.keys(okul).length >= 6 && okuma.sistem.obs"), "guncel");
+
+  // Depo dolu: afişler yer açar
+  await doldur("afis"); await J("afisler = (await chrome.storage.local.get('afis')).afis; 1"); await tarihYaz("a", 4000);
+  esit("afişler depoyu doldurunca yazılan yine saklanır", [!!(await depoda("kendi"))?.tarihler?.a, await depoda("afis") ?? null, await J("Object.keys(afisler).length"), await bildirim()], [true, null, 0, ""]);
+  await yenidenAc(); esit("sayfa yenilenince duruyor", await J("!!durum.tarihler?.a"), true);
+  // Afişlerden başka bir şey doldurduysa yer açılamaz: söylenir, eski kayıt bozulmaz
+  await doldur("dolgu"); await J(`bildir(""); afisler = { x: "A".repeat(9000) }; await sakla({ afis: afisler }); 1`); esit("sığmayan afiş sessizce atlanır, bellekte kalır", [await bildirim(), await depoda("afis") ?? null, await J("Object.keys(afisler).length")], ["", null, 1]);
+  await tarihYaz("b", 4000); de("sığmayınca nedeni ve ne yapılacağı söylenir", /yer dolmuş/.test(await bildirim()) && /yedek al/.test(await bildirim()), await bildirim()); esit("önceki kayıt duruyor", Object.keys((await depoda("kendi"))?.tarihler ?? {}), ["a"]);
+  const once = (await depoda("sistem")).veri.webmail.son; o.mailler.push({ ...o.mailler[0], id: "599", an: gun(0, "00:01"), konu: "Uydurma uzun ".repeat(400) }); await bekle(20); await J("await yenile(true); 1"); esit("saklanamayan okuma güncel sayılmaz", [(await depoda("sistem")).veri.webmail.son === once, (await depoda("okul:webmail")).veri.liste.some((m) => m.id === "599")], [true, false]);
+  await J("await chrome.storage.local.remove('dolgu'); degistir((d) => { delete d.tarihler; }); await yenile(true); 1"); esit("yer açılınca okuma da saklanır", (await depoda("okul:webmail")).veri.liste.some((m) => m.id === "599"), true); await bekle(200);
+  const hatalar = t.hatalar().filter((x) => !/Failed to load resource/.test(x)); esit("konsolda hata yok", hatalar, []);
+
+  // Bozuk kayıt: girişler kapalıyken açılır, ekrandaki yalnızca depodan gelir. Bozuk sistem bırakılır, ötekiler ve öğrencinin yazdığı durur, girilince düzelir
+  await J("degistir((d) => { d.sinir.x = 7; }); 1"); await bekle(200); const saglam = await J("JSON.stringify(await chrome.storage.local.get(null))"), kapat = (acik) => Object.assign(giris, { learn: acik, webmail: acik, panopto: acik, obs: acik });
+  const ac_ = async (boz) => { await J(`await (async () => { const d = ${saglam}; (${boz})(d); for (const x of Object.values(d.sistem.veri)) x.deneme = ""; await chrome.storage.local.clear(); await chrome.storage.local.set(d); return 1; })()`); await yenidenAc(); await bekle(1100); };
+  const gorunen = () => J("[!!document.querySelector('.eklentisiz'), document.querySelector('#baslik')?.innerText ?? '', document.querySelectorAll('nav.yan a').length > 5]");
+  for (const [ad, id, boz] of [["ders listesi yok", "ieulearn", "(d) => { for (const x of Object.values(d['okul:ieulearn'].veri.okunan)) delete x.dersler; }"], ["eğitmenler yok", "ieulearn", "(d) => { for (const x of Object.values(d['okul:ieulearn'].veri.okunan)) delete x.egitmenler; }"], ["mail metinleri yok", "webmail", "(d) => { delete d['okul:webmail'].veri.govde; }"],
+    ["OBS notları listesiz", "obs", "(d) => { for (const x of Object.values(d['okul:obs'].veri.okunan)) x.notlar = {}; }"], ["takvim satırsız", "takvim", "(d) => { delete d['okul:takvim'].veri.veri.satirlar; }"]]) {
+    kapat(false); await ac_(boz); const [okulSayfasi, baslik, menu] = await gorunen(); esit(`${ad}: Orb açılır`, [okulSayfasi, baslik, menu, await J("durum.sinir.x")], [false, "Bugün", true, 7]);
+    esit(`${ad}: yalnızca o sistem bırakılır, depodaki kaydı durur`, [await J(`[!okul[${JSON.stringify(id)}], Object.keys(okul).length]`), !!(await depoda(`okul:${id}`))], [[id !== "takvim", Object.keys(JSON.parse(saglam)).filter((k) => k.startsWith("okul:")).length - (id !== "takvim")], true]);
+    kapat(true); await obsAc(); await J("await yenile(true); 1"); await sakin(); esit(`${ad}: yeniden okununca düzelir`, await J(`[okuma.sistem[${JSON.stringify(id)}] ?? sistem[${JSON.stringify(id)}].hal, !!okuma.son[${JSON.stringify(id)}] || !!sistem[${JSON.stringify(id)}].son]`), ["guncel", true]);
+  }
+  // Çizimi düşüren kayıt: boş sayfa değil, yedek alınabilen bir sayfa. Kayıt silinmez
+  await ac_("(d) => { d.kendi.yoklama = { [Object.values(d['okul:ieulearn'].veri.okunan)[0].dersler[0].kod.toLowerCase().replace(' ', '') + '-2026-1']: { elle: 2 } }; }"); const [okulSayfasi, baslik] = await gorunen(); esit("çizilemeyen sayfa bunu söyler", [okulSayfasi, baslik, await J("document.title")], [false, "Bu sayfa açılamadı", "Bu sayfa açılamadı | Orb"]);
+  await t.boyut(390, 844); esit("telefonda öteki sayfaların hepsi görünür", await J(`[...kok.querySelectorAll("nav a")].map((e) => [e.textContent, e.getBoundingClientRect().right <= innerWidth])`), ["Bugün", "Mesajlar", "Takvim", "Devamsızlık", "Notlar", "Ayarlar"].map((x) => [x, true])); await t.boyut(1440, 900);
+  await t.yolla("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: yer }); await t.tik("#yedek-al"); await bekle(400); const dosya = readdirSync(yer).find((x) => x.endsWith(".json")); esit("oradan yedek alınır, kayıt depoda durur", [JSON.parse(readFileSync(join(yer, dosya), "utf8")).kayit.sinir.x, (await depoda("kendi")).sinir.x], [7, 7]);
+} catch (h) { de("test yarıda kaldı", false, String(h.stack ?? h)); } finally { await t.kapat(); okul.kapat(); rmSync(yer, { recursive: true }); }

@@ -64,7 +64,7 @@ const GUN = 864e5, eskidi = (son, sure) => !son || Date.now() - Date.parse(son) 
 async function numarayiOku(p, eski, t) {
   // Sekme bu arada kapanırsa hangi duyuruların okunmamış olduğu kaybolmasın: sayılar önce saklanır, duyurularla birlikte silinir.
   for (const d of p.dersler) if (d.okunmamis) t.bekleyen[d.ie] = Math.max(d.okunmamis, t.bekleyen[d.ie] ?? 0);
-  await chrome.storage.local.set({ bekleyen: t.bekleyen });
+  if (!(await sakla({ bekleyen: t.bekleyen }))) throw new Sorun("okunamadi");
   const sira = kuyruk(4), simdi = new Date().toISOString(), y = { son: simdi, dersler: p.dersler, eski: p.eski, icerik: {}, duyurular: {}, notlar: {}, egitmenler: {}, ayrinti: {}, olaylar: {} };
   // Bir parçası okunamayan kart yine görünür, bölümün adı eksiklere girer.
   const oku = async (ad, yer, ...is) => { const l = await learnOku(...is); if ([l].flat().some((x) => x?.okunamadi)) await t.bolum(ad, yer, null, () => null); return l; };
@@ -155,7 +155,7 @@ async function ieulearnOku(eski, zorla) {
     if (once && !zorla && !eskidi(once.son, once.dersler.length ? SAAT : GUN)) { y.okunan[no] = once; continue; }
     if (takildi || (!zorla && !eskidi(eski?.olmadi?.[no], SAAT))) { await t.bolum(`${no} numarası`, null, null, () => null); y.olmadi[no] = eski?.olmadi?.[no]; if (once) y.okunan[no] = once; continue; } // az önce geçilemedi, hemen yeniden denenmez
     const x = await t.bolum(`${no} numarası`, null, null, async () => {
-      await chrome.storage.local.set({ donus: asil });
+      if (!(await sakla({ donus: asil }))) throw new Sorun("okunamadi"); // dönüş adresi yazılamadan geçilmez
       try { return await numarayiOku(await numaraGec(no, (await panelOku()).anahtar), once, t); }
       finally { const q = await panelOku(), kim = acikNumara(q); if (kim !== asil) await numaraGec(asil, q.anahtar); await chrome.storage.local.remove("donus"); if (kim !== no) throw new Sorun("okunamadi"); } // okurken kullanıcı kendisi geçmişse okunanın kimin olduğu belli değil
     });
