@@ -7,7 +7,7 @@
 
 Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. IEULearn, OBS, öğrenci webmail'i, Panopto ve sınav sitesindeki bilgilerini tek sayfada gösterir: ders programı, ödevler, sınavlar, mesajlar, notlar, devamsızlık ve transkript.
 
-Android uygulaması da var, yeni çıktı ve şimdiye kadar tek bir telefonda denendi. İstersen bilgisayarın ile telefonun kendi Google Drive'ın üzerinden eşitlenir. Safari ve App Store planlanıyor.
+Android uygulaması da var, yeni çıktı ve şimdiye kadar tek bir telefonda denendi. Bu depoda olup yayımlanan sürümde (0.5.0) henüz olmayan: kendi Google Drive'ınla cihazlar arası senkron, yeni Transkript ve Müfredat. Safari ve App Store planlanıyor.
 
 **Orb resmî değildir.** Bir öğrenci projesidir, üniversiteyle bağlantısı yoktur. Notlarda, tarihlerde ve devamsızlıkta geçerli olan her zaman okulun kendi sistemidir.
 
@@ -87,7 +87,7 @@ node test/oku.mjs
 sh test/tasarim/hepsi.sh
 ```
 
-`test/` içindeki öbür testler de `oku.mjs` gibi tek tek çalışır: `okul`, `obs`, `sinav`, `final`, `gecis`, `gez`, `rastgele`, `dilim`, `yenitasarim`, `ornek`, `waterfox`. `node test/waterfox.mjs firefox` aynısını Firefox'ta dener. Gerçek sitelere giden tek test `test/canli.mjs`: yayımlanan sayfayı açar, giriş yapmadan okulun herkese açık sayfaları hâlâ okunabiliyor mu diye bakar.
+`test/` içindeki öbür testler de `oku.mjs` gibi tek tek çalışır: `okul`, `obs`, `sinav`, `final`, `gecis`, `gez`, `depo`, `rastgele`, `dilim`, `yenitasarim`, `ornek`, `waterfox`. `node test/waterfox.mjs firefox` aynısını Firefox'ta dener. Gerçek sitelere giden tek test `test/canli.mjs`: yayımlanan sayfayı açar, giriş yapmadan okulun herkese açık sayfaları hâlâ okunabiliyor mu diye bakar.
 
 **Hata bildirirken ve katkı yaparken gerçek veri paylaşma.** Ekran görüntüsünde ya da kopyaladığın sayfada adın, numaran, notların ve maillerin olabilir. Testlere yalnızca uydurma veri girer.
 
