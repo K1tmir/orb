@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. IEULearn, OBS, öğrenci webmail'i, Panopto ve sınav sitesindeki bilgilerini tek sayfada gösterir: ders programı, ödevler, sınavlar, mesajlar, notlar, devamsızlık ve transkript.
+Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi. IEULearn, OBS, öğrenci webmail'i, Panopto ve sınav sitesindeki bilgilerini tek sayfada gösterir: ders programı, ödevler, sınavlar, mesajlar, notlar, devamsızlık ve transkript. Gelecek dönemin için çakışmayan ders programları çıkarır, ne zaman mezun olabileceğini hesaplar ve arkadaşlarınla ortak boş saatlerini bulur.
 
 Android uygulaması da var, yeni çıktı ve şimdiye kadar tek bir telefonda denendi. İstersen bilgisayarın ile telefonun kendi Google Drive'ın üzerinden eşitlenir. Safari ve App Store planlanıyor.
 
@@ -21,7 +21,7 @@ Android uygulaması da var, yeni çıktı ve şimdiye kadar tek bir telefonda de
 - **IEULearn'deki bütün duyurular okunmuş görünür.** Bir duyurunun tam metnini almak onu orada okundu yapıyor. Neyi okumadığını Orb kendisi tutar.
 - **İki öğrenci numaran varsa** (çift ana dal), Orb öteki programını okumak için OBS'de ve IEULearn'de açık numarayı kısa süreliğine değiştirir, sonra geri alır.
 - IEULearn'deki mesajlar da okunmuş görünebilir: okunmamış bir mesajla denenemedi. Webmail'deki mailler okunmamış kalır.
-- Orb ödev teslim etmez, mesaj ya da mail göndermez, ayar değiştirmez.
+- Orb ödev teslim etmez, derse kaydolmaz, mesaj ya da mail göndermez, ayar değiştirmez.
 - Sayfa açıkken 15 dakikada bir yeniler. OBS yalnızca kendi sekmesi de açıkken okunabilir.
 - Sayfayı bir yapay zekaya okutursan notların ve maillerin dahil gördüğü her şey onun şirketine gider.
 
@@ -34,6 +34,8 @@ Adımlar [Orb'un sayfasında](https://k1tmir.github.io/orb/) da var.
 **Chrome, Edge ve öteki Chromium tarayıcıları (123 ve üstü)**
 
 [Chrome Web Mağazası'ndan ekle](https://chromewebstore.google.com/detail/orb/boinfjdmdmemfpoiajolehebpkffidfi). Edge önce başka mağazalardan gelen eklentilere izin vermeni isteyebilir.
+
+0.9.0 deneme sürümü mağazada henüz yok: [orb-chrome.zip](https://github.com/K1tmir/orb/releases/latest/download/orb-chrome.zip) dosyasını bir klasöre çıkar, `chrome://extensions` sayfasında geliştirici modunu açıp "Paketlenmemiş öğe yükle" ile o klasörü seç. Mağazadaki Orb kuruluysa onu kapat. Bu kurulumda Google ile senkron çalışmaz.
 
 **Android (11 ve üstü)**
 
@@ -89,7 +91,7 @@ node test/oku.mjs
 sh test/tasarim/hepsi.sh
 ```
 
-`test/` içindeki öbür testler de `oku.mjs` gibi tek tek çalışır: `okul`, `obs`, `sinav`, `final`, `gecis`, `gez`, `depo`, `rastgele`, `dilim`, `yenitasarim`, `ornek`, `waterfox`. `node test/waterfox.mjs firefox` aynısını Firefox'ta dener. Gerçek sitelere giden tek test `test/canli.mjs`: yayımlanan sayfayı açar, giriş yapmadan okulun herkese açık sayfaları hâlâ okunabiliyor mu diye bakar.
+`test/` içindeki öbür testler de `oku.mjs` gibi tek tek çalışır: `okul`, `obs`, `program`, `plan`, `donem-plani`, `mezuniyet`, `ortak`, `sinav`, `final`, `gecis`, `gez`, `depo`, `birlestir`, `senkron`, `rastgele`, `dilim`, `yenitasarim`, `ornek`, `waterfox`, `senkron-waterfox`. `uygulama` için önce `android/` içinde `gradle assembleDebug` gerekir. `node test/waterfox.mjs firefox` aynısını Firefox'ta dener. Gerçek sitelere giden tek test `test/canli.mjs`: yayımlanan sayfayı açar, giriş yapmadan okulun herkese açık sayfaları hâlâ okunabiliyor mu diye bakar.
 
 **Hata bildirirken ve katkı yaparken gerçek veri paylaşma.** Ekran görüntüsünde ya da kopyaladığın sayfada adın, numaran, notların ve maillerin olabilir. Testlere yalnızca uydurma veri girer.
 
@@ -97,6 +99,7 @@ sh test/tasarim/hepsi.sh
 
 - Hazırlık öğrencisinin OBS sayfaları okunmaz. Tıp Fakültesi'nin ve hazırlığın dönem tarihleri lisans takviminden farklı olduğu için haftalar tutmayabilir.
 - Hesaplanan puan ve ortalama tahmindir. Hocanın sisteme yazmadığı ağırlıkları senin yazman gerekir.
+- Dönem planındaki saatler, okul yeni dönemin listesini yayımlayana kadar geçen yılınkilerdir. Mezuniyet hesabı da tahmindir, okulun kararı değil.
 - Okul bir sayfasının yapısını değiştirirse o bölüm okunamaz. Orb bunu yazar, eski veriyi göstermeyi sürdürür.
 - Firefox'ta okula kapsayıcı sekmede ya da gizli pencerede girdiysen Orb o oturumu göremez.
 - Sayfa `https://k1tmir.github.io/orb/` adresinden geldiği için internet yokken Orb açılmaz.

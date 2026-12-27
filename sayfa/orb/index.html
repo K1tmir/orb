@@ -29,7 +29,7 @@
   .eklentisiz .indir { display: inline-block; margin: .75rem 0 1rem; background: #fe6b01; color: #1d1d1b; font-weight: 600; text-decoration: none; padding: .75rem 1.25rem; border-radius: 2rem; } .eklentisiz .indir:hover { filter: brightness(.95); }
   .eklentisiz .yakinda { background: var(--dolgu); margin-bottom: 1.5rem; } .eklentisiz .yakinda h2 { margin: 0 0 .4rem; font-size: 1.125rem; }
   .eklentisiz .veri { margin-top: 2.25rem; padding: 1.5rem; border: 2px solid light-dark(#014a81, #8ec8f2); } .eklentisiz .veri h2 { margin: 0 0 .5rem; font-size: 1.75rem; line-height: 1.2; } .eklentisiz .veri .soz { font-size: 1.125rem; font-weight: 600; max-width: 44rem; }
-  .eklentisiz .veri ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: .75rem 2rem; margin: 1rem 0; padding: 0; list-style: none; } .eklentisiz .veri li + li { margin: 0; } .eklentisiz .veri a { color: var(--link); text-underline-offset: .2em; }
+  .eklentisiz .veri ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: .75rem 2rem; margin: 1rem 0; padding: 0; list-style: none; } .eklentisiz .veri li + li { margin: 0; } .eklentisiz :is(.veri a, .kartlar li a) { color: var(--link); text-underline-offset: .2em; }
   .eklentisiz .alt { max-width: 44rem; } .eklentisiz .alt a { display: inline-block; padding: .75rem 0; margin-right: 1.5rem; color: var(--link); text-underline-offset: .2em; }
   .eklentisiz a:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: .5rem; } .eklentisiz .indir:focus-visible { border-radius: 2rem; }
   @media (max-width: 52rem) { .eklentisiz { padding-top: 1.25rem; } .eklentisiz .giris { grid-template-columns: minmax(0, 1fr); } .eklentisiz h1 { margin-top: 1.25rem; } }
@@ -47,7 +47,7 @@
 <svg class="logo" viewBox="26 4 660.56 250" aria-hidden="true"><circle cx="128" cy="106" r="89.7" class="beyaz"/><path class="top" fill-rule="evenodd" d="M43.67 137.44Q73.37 130.48 97 118.2Q97 94 104.5 78 Q84 80 64 94 Q76 68 100 67.5 Q88 54 71 50.5 Q94 42 110 63.5 Q126 43 149 53.5 Q132 56 120.5 67.5 Q146 69 155 94.5 Q136 82 115.5 78 Q113.5 96 119 119.01Q152.21 136.63 213.88 132.92A90 90 0 1 0 43.67 137.44ZM63.61 191.45A107 107 0 0 0 192.39 191.45L202.88 230.41Q206 242 194 242H62Q50 242 53.12 230.41Z"/><path class="kum" fill-rule="evenodd" d="M49.19 149.46Q83.7 141.29 108 127Q141.33 150.33 207.98 147.28A90 90 0 0 1 200.05 159.93C183.17 160.94 171.19 163.47 156 166C132 170 116 158 84 164C112 172 128 184 156 184C162.75 184 168.96 183.46 175.09 182.7A90 90 0 0 1 49.19 149.46Z"/><path class="kum" fill-rule="evenodd" d="M156 72A20 20 0 1 1 196 72A20 20 0 1 1 156 72Z"/><path class="ad" fill-rule="evenodd" d="M248 125A85 85 0 1 1 418 125A85 85 0 1 1 248 125ZM278 125A55 55 0 1 1 388 125A55 55 0 1 1 278 125ZM438 208V90H468V96.46A61 61 0 0 1 536.56 100.93L518.09 124.57A31 31 0 0 0 468 149V208ZM552.56 208V42H582.56V96.46A61 61 0 1 1 582.56 201.54V208ZM582.56 149A31 31 0 1 1 644.56 149A31 31 0 1 1 582.56 149Z"/></svg>
 <h1>Derslerin, ödevlerin ve notların tek sayfada</h1>
 <p class="telefon"><strong>Android telefonun varsa</strong> uygulamayı <a href="#android">aşağıdan indir</a>. iPhone için henüz yok, Orb’u bilgisayarında kullanabilirsin: k1tmir.github.io/<wbr>orb</p>
-<p>Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi ve Android uygulaması. Ders programını, sınavlarını, devamsızlığını ve mesajlarını da gösterir.</p>
+<p>Orb, İzmir Ekonomi Üniversitesi öğrencileri için bir tarayıcı eklentisi ve Android uygulaması. Ders programını, sınavlarını, devamsızlığını ve mesajlarını da gösterir, gelecek dönemini planlamana yardım eder.</p>
 <p><strong>Verilerini almıyoruz.</strong> Orb’un okudukları senin cihazında kalır. Senkronu açarsan kendi Google Drive’ına da yazılır. Bize hiçbir şey gelmez.</p>
 <p><strong>Resmî değildir.</strong> Bir öğrenci projesidir.</p>
 </div>
@@ -73,6 +73,13 @@
 <h3>Chrome ve Edge</h3>
 <a class="indir" href="https://chromewebstore.google.com/detail/orb/boinfjdmdmemfpoiajolehebpkffidfi">Chrome Web Mağazası’nda aç</a>
 <p>Açılan sayfada <strong>Chrome’a ekle</strong>’ye bas. Edge önce başka mağazalardan gelen eklentilere izin vermeni isteyebilir.</p>
+<p><strong>0.9.0 deneme sürümü</strong> mağazada henüz yok, dosyadan kurulur:</p>
+<ol>
+<li><a href="https://github.com/K1tmir/orb/releases/latest/download/orb-chrome.zip">orb-chrome.zip</a> dosyasını indir ve bir klasöre çıkar. Klasörü sonra silme.</li>
+<li>Adres çubuğuna <code>chrome://extensions</code> yaz, <strong>Geliştirici modu</strong>nu aç.</li>
+<li><strong>Paketlenmemiş öğe yükle</strong> de ve klasörü seç. Mağazadaki Orb kuruluysa onu kapat.</li>
+</ol>
+<p>Bu kurulumda Google ile senkron çalışmaz.</p>
 </section>
 <section>
 <h3>Firefox ve Waterfox</h3>
