@@ -35,7 +35,7 @@ Adımlar [Orb'un sayfasında](https://k1tmir.github.io/orb/) da var.
 
 [Chrome Web Mağazası'ndan ekle](https://chromewebstore.google.com/detail/orb/boinfjdmdmemfpoiajolehebpkffidfi). Edge önce başka mağazalardan gelen eklentilere izin vermeni isteyebilir.
 
-0.9.0 deneme sürümü mağazada henüz yok: [orb-chrome.zip](https://github.com/K1tmir/orb/releases/latest/download/orb-chrome.zip) dosyasını bir klasöre çıkar, `chrome://extensions` sayfasında geliştirici modunu açıp "Paketlenmemiş öğe yükle" ile o klasörü seç. Mağazadaki Orb kuruluysa onu kapat. Bu kurulumda Google ile senkron çalışmaz.
+0.9.1 deneme sürümü mağazada henüz yok: [orb-chrome.zip](https://github.com/K1tmir/orb/releases/latest/download/orb-chrome.zip) dosyasını bir klasöre çıkar, `chrome://extensions` sayfasında geliştirici modunu açıp "Paketlenmemiş öğe yükle" ile o klasörü seç. Mağazadaki Orb kuruluysa onu kapat. Bu kurulumda Google ile senkron çalışmaz.
 
 **Android (11 ve üstü)**
 

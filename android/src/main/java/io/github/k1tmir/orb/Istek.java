@@ -33,14 +33,14 @@ final class Istek {
     return m.find() ? "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) " + m.group() + " Safari/537.36" : asil;
   }
 
-  /** enCok: cevabın en büyük boyu, bayt. Aşanı belleğe sığmaz, boşuna inmez. */
-  static Istek gonder(String adres, String yontem, Map<String, String> basliklar, byte[] govde, boolean cerez, String tarayici, int enCok) throws IOException {
+  /** enCok: cevabın en büyük boyu, bayt. Aşanı belleğe sığmaz, boşuna inmez. sure: cevabın en çok ne kadar bekleneceği, milisaniye. */
+  static Istek gonder(String adres, String yontem, Map<String, String> basliklar, byte[] govde, boolean cerez, String tarayici, int enCok, int sure) throws IOException {
     CookieManager kutu = CookieManager.getInstance();
     for (int i = 0; i < 12; i++) {
       if (!okulMu(Uri.parse(adres))) throw new IOException("izinsiz adres");
       HttpURLConnection b = (HttpURLConnection) new URL(adres).openConnection();
       try {
-        b.setInstanceFollowRedirects(false); b.setUseCaches(false); b.setConnectTimeout(20000); b.setReadTimeout(20000); b.setRequestMethod(yontem);
+        b.setInstanceFollowRedirects(false); b.setUseCaches(false); b.setConnectTimeout(20000); b.setReadTimeout(sure); b.setRequestMethod(yontem);
         for (Map.Entry<String, String> x : basliklar.entrySet()) b.setRequestProperty(x.getKey(), x.getValue());
         b.setRequestProperty("User-Agent", tarayici); b.setRequestProperty("Accept-Language", "tr-TR,tr;q=0.9,en;q=0.5");
         if (!basliklar.containsKey("accept")) b.setRequestProperty("Accept", "*/*");

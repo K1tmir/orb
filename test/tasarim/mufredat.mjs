@@ -43,8 +43,8 @@ for (const [ad, v, bek] of [
   ["biri yeter, biri tanınmıyor", planda("CE 216", 3, secenekli([[["EEE 242", "DD"], ["XYZ 999", "DD"]]])), []], ["hocanın onayı", planda("CE 216", 3, metinli("Consent of the instructor")), []], ["henüz okunmadı", planda("CE 216", 3, metinli("Henüz okunmadı")), []],
   ["müfredatta olmayan, eksik notu bekleyen ders", planda("CE 216", 3, `ONKOSUL["CE 216"] = [["XYZ 999", "DD"]]; TRANSKRIPT.push({ kod: "XYZ 999", donem: 1, harf: null, gecici: "I" })`), []]]) { const x = await v; esit(`senaryoda ${ad}`, bek === 1 ? [x.length, /^En az 3,90 ortalama gerekiyor, o dönemin başında en çok 3,\d\d olabilir$/.test(x[0])] : x, bek === 1 ? [1, true] : bek); }
 // Süzgeç ve bağlı dersler
-const kodlar = () => J(`[...kok.querySelectorAll("[data-kod]")].length`), acikSayi = await J(`MUFREDAT.filter((d) => !d.program && dersHali(d).tur === "acik").length`);
-await t.tik("#suz-acik"); esit("önkoşulu tamam süzgeci", [await kodlar(), await J(`document.getElementById("suz-acik").textContent`), await J("document.activeElement.id"), await J(`[...kok.querySelectorAll("[data-kod] .harf")].every((e) => e.textContent === "+")`)], [acikSayi, `+ Önkoşulu tamam ${acikSayi}`, "suz-acik", true]);
+const kodlar = () => J(`[...kok.querySelectorAll("[data-kod]")].length`);
+esit("yalnızca iki süzgeç", await J(`[...kok.querySelectorAll("[data-eylem=mufredat-suz]")].map((e) => e.textContent).join()`), "Hepsi,Kalanlar");
 await t.tik("#suz-kalan"); esit("kalanlar: geçilen ve süren yok", [await kodlar(), await J(`kok.querySelectorAll("main .harf:is(.gecti, .simdi)").length`)], [28, 0]); await t.tik("#suz-hepsi");
 const bag = () => J(`[...kok.querySelectorAll(".bagli")].map((e) => e.dataset.kod + e.querySelector(".bag").textContent)`); await t.tik("#ac-ders-0-CE-215"); await t.bekle(60);
 esit("derse basınca onu bekleyenler işaretlenir ve yazar", [await bag(), await J(`kok.querySelector('[data-kod="CE 215"] dl').innerText.replace(/\\s+/g, " ")`)], [["CE 223 · Önce CE 215 ister", "CE 315 · Önce CE 215 ister"], "Önce önkoşulu yok Bunu bekleyenler CE 223, CE 315"]);

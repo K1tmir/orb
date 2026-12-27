@@ -64,12 +64,12 @@ const yenile = (zorla = false) => kilitle(async () => {
   // OBS'de Geçiş Yap'a basıp dönen beklemesin: açık numara değiştiyse o da şimdi okunur. Asıl numaraya dönülemediyse birkaç dakika boyunca yeniden denenir; OBS cevap vermiyorsa deneme sayılmadığı için olağan sırasını bekler.
   if (Math.max(okul.ieulearn?.numaralar.length ?? 0, Object.keys(okul.obs?.okunan ?? {}).length) > 1 && okul.obs && !l.includes("obs") && ((okul.obs.kaldi && okul.obs.kaldi < 5 && sistem.obs?.hal !== "ulasilamadi") || (await obsNumarasi().catch(() => okul.obs.no)) !== okul.obs.no)) l.push("obs");
   if (!l.length) return;
-  sessizCiz();
   const oku = (id) => (l.includes(id) ? sistemiOku(id, zorla) : null);
-  await Promise.all([oku("webmail"), oku("sinav"), oku("acilan"), oku("takvim"), oku("kulup"), Promise.resolve(oku("ieulearn")).then(() => Promise.all([oku("panopto"), Promise.resolve(oku("obs")).then(() => (kuruluyor ? null : oku("ects")))]))]); // hangi derslerin arandığı IEULearn'den, müfredat OBS'den öğrenilir. Kurulum kataloğu beklemez
+  const hepsi = Promise.all([oku("webmail"), oku("sinav"), oku("acilan"), oku("takvim"), oku("kulup"), Promise.resolve(oku("ieulearn")).then(() => Promise.all([oku("panopto"), Promise.resolve(oku("obs")).then(() => (kuruluyor ? null : oku("ects")))]))]); // hangi derslerin arandığı IEULearn'den, müfredat OBS'den öğrenilir. Kurulum kataloğu beklemez
+  sessizCiz(); await hepsi; // neyin okunduğu ekranda yazsın diye başladıktan sonra
 }, zorla).then(sessizCiz);
 const bosalinca = async () => { while (yenileniyor) await new Promise((r) => setTimeout(r, 100)); }; // süren okuma ya da giriş yoklaması bitsin
-addEventListener("hashchange", () => { if (kurulu && planAcik() && gerekli("acilan")) bosalinca().then(() => yenile()); }); // dönem planı açılınca
+addEventListener("hashchange", () => { if (!kurulu || ornek || !planAcik() || !gerekli("acilan") || okunuyor.has("acilan")) return; if (kilitBende) { sistemiOku("acilan"); sessizCiz(); } else bosalinca().then(() => yenile()); }); // dönem planı açılınca. Kilit bu sekmedeyse süren OBS okumasını beklemez, liste ondan bağımsız
 // Geçmiş bir dönemin bölüm programı, yalnızca öğrenci düğmeye basınca. donem: "2025-2026 Bahar", siniflar: ["1", "2"], hazırlık "0". Her sınıf okununca saklanır: yarıda kalırsa okunanlar durur.
 // Dönen: { hal, eksik }. hal "mesgul": başka bir Orb sekmesi okuyor, hiç başlamadı.
 async function gecmisiGetir(donem, siniflar) {

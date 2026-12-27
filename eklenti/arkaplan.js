@@ -58,7 +58,7 @@ async function getir(istek) {
   try { [adres, secenek = {}] = KAYNAKLAR[istek.kaynak](istek); } catch { return { hata: "istek" }; } // listede olmayan kaynak ya da bozuk kimlik
   const { ham, b64, resim, sure = 20000, ...ek } = secenek;
   try {
-    const r = await fetch(adres, { credentials: "include", cache: "no-store", signal: AbortSignal.timeout(sure), ...ek });
+    const r = await fetch(adres, { credentials: "include", cache: "no-store", signal: AbortSignal.timeout(sure), sure, ...ek }); // sure: uygulama için (kopru.js), tarayıcı bakmaz
     if (resim) return { durum: r.status, adres: r.url, resim: r.ok ? await kucult(await r.blob(), resim) : null };
     if (b64) { if (+r.headers.get("Content-Length") > EN_BUYUK) return { hata: "buyuk" }; const b = await r.arrayBuffer(); return b.byteLength > EN_BUYUK ? { hata: "buyuk" } : { durum: r.status, adres: r.url, html: /^text\/html/i.test(r.headers.get("Content-Type") ?? ""), b64: btoa(baytlar(b)) }; }
     return { durum: r.status, adres: r.url, metin: ham ? baytlar(await r.arrayBuffer()) : await r.text() };

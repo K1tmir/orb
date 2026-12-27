@@ -21,10 +21,10 @@
 
   // Okula giden istekler uygulamadan, okul sayfalarının oturum çerezleriyle gider (Istek.java). Google'ınki olağan yoldan.
   const asil = window.fetch.bind(window);
-  window.fetch = async (adres, { credentials, signal, method = "GET", headers, body } = {}) => {
+  window.fetch = async (adres, { credentials, signal, method = "GET", headers, body, sure } = {}) => {
     if (adres.startsWith("https://www.googleapis.com/")) return asil(adres, { credentials: "omit", signal, method, headers, body });
     const r = new Request(adres, { method, headers, body }); // tarayıcı FormData'yı ve sınırını kendisi yazar
-    const x = await Promise.race([de("istek", { adres, yontem: method, basliklar: Object.fromEntries(r.headers), govde: body == null ? null : b64(new Uint8Array(await r.arrayBuffer())), cerez: credentials === "include" }),
+    const x = await Promise.race([de("istek", { adres, yontem: method, basliklar: Object.fromEntries(r.headers), govde: body == null ? null : b64(new Uint8Array(await r.arrayBuffer())), cerez: credentials === "include", sure }),
       new Promise((_, j) => signal?.addEventListener("abort", () => j(signal.reason)))]);
     const govde = bayt(x.govde); return { status: x.durum, url: x.adres, headers: new Headers(x.tur ? { "Content-Type": x.tur } : {}), ok: x.durum >= 200 && x.durum < 300, text: async () => new TextDecoder().decode(govde), arrayBuffer: async () => govde.buffer, blob: async () => new Blob([govde], { type: x.tur ?? "" }) };
   };

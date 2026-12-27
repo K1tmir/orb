@@ -260,7 +260,7 @@ public final class Orb extends Activity {
     for (Iterator<String> k = b.keys(); k.hasNext(); ) { String ad = k.next(); basliklar.put(ad, b.getString(ad)); }
     // OBS'ye buradan istek atılırsa kullanıcı OBS'den çıkıyor: o yalnızca kendi görünümünden okunur.
     if (OBS.equals(Uri.parse(i.getString("adres")).getHost())) throw new IOException("izinsiz adres");
-    Istek r = Istek.gonder(i.getString("adres"), i.getString("yontem"), basliklar, i.isNull("govde") ? null : Base64.decode(i.getString("govde"), Base64.DEFAULT), i.getBoolean("cerez"), tarayici, 45 << 20); // sayfa da bundan büyüğünü almıyor (arkaplan.js, EN_BUYUK)
+    Istek r = Istek.gonder(i.getString("adres"), i.getString("yontem"), basliklar, i.isNull("govde") ? null : Base64.decode(i.getString("govde"), Base64.DEFAULT), i.getBoolean("cerez"), tarayici, 45 << 20, i.optInt("sure", 20000)); // sayfa da bundan büyüğünü almıyor (arkaplan.js, EN_BUYUK)
     return new JSONObject().put("durum", r.durum).put("adres", r.adres).put("tur", r.tur).put("govde", Base64.encodeToString(r.govde, Base64.NO_WRAP));
   }
 
@@ -322,7 +322,7 @@ public final class Orb extends Activity {
       Toast.makeText(this, "İndiriliyor…", Toast.LENGTH_SHORT).show();
       ag.execute(() -> {
         String soz;
-        try { Istek r = Istek.gonder(url, "GET", new HashMap<>(), null, true, tarayici, Integer.MAX_VALUE); if (r.durum != 200) throw new IOException(); soz = indir(URLUtil.guessFileName(url, r.ek != null ? r.ek : ek, tur), tur, r.govde) + " İndirilenler klasörüne kaydedildi."; }
+        try { Istek r = Istek.gonder(url, "GET", new HashMap<>(), null, true, tarayici, Integer.MAX_VALUE, 20000); if (r.durum != 200) throw new IOException(); soz = indir(URLUtil.guessFileName(url, r.ek != null ? r.ek : ek, tur), tur, r.govde) + " İndirilenler klasörüne kaydedildi."; }
         catch (IOException | RuntimeException | OutOfMemoryError h) { soz = "Dosya indirilemedi."; }
         String s = soz; runOnUiThread(() -> Toast.makeText(this, s, Toast.LENGTH_LONG).show());
       });

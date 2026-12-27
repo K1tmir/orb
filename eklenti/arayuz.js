@@ -1046,7 +1046,7 @@ function dersHali(d) {
   const k = kosulHali(d);
   return !k ? hal("acik", "+", "") : k.sonuc === "tamam" ? hal("acik", "+", "Önkoşulu karşılandı") : hal(k.sonuc === "eksik" ? "eksik" : "bekle", "–", k.soz);
 }
-const SUZGECLER = { hepsi: () => true, acik: (x) => x.hal.tur === "acik", kalan: (x) => !["gecti", "simdi"].includes(x.hal.tur) };
+const SUZGECLER = { hepsi: () => true, kalan: (x) => !["gecti", "simdi"].includes(x.hal.tur) };
 function mufredatSatiri({ d, hal }) {
   const asil = d.es ?? d.kod, gerek = (x) => [...(ONKOSUL[x.kod] ?? []), ...(ONKOSUL_SECENEK[x.kod] ?? []).flat()].map(([k]) => asilKod(k)), once = gerek(d), bekleyen = MUFREDAT.filter((x) => x.program === d.program && gerek(x).includes(asil)).map((x) => x.kod);
   const isaret = "+–…".includes(hal.isaret) ? h`<span aria-hidden="true">${hal.isaret}</span>` : hal.isaret, gizli = { gecti: ", geçildi", acik: hal.soz ? "" : ", önkoşulu yok" }[hal.tur];
@@ -1074,7 +1074,7 @@ function sayfaMufredat(pr) {
   };
   return h`<section class="kart mufredat-bar" aria-label="Müfredattaki ilerlemen"><span class="cubuk parcali" aria-hidden="true"><i class="gecilen" style="width:${(100 * gecti) / (n || 1)}%"></i><i class="suren" style="width:${(100 * simdi) / (n || 1)}%"></i></span>
       <ul class="gosterge"><li><i class="gecilen"></i>Geçtiğin <strong>${gecti}</strong></li><li><i class="suren"></i>Bu dönem <strong>${simdi}</strong></li><li><i class="kalan"></i>Kalan <strong>${n - gecti - simdi}</strong> AKTS</li></ul></section>
-    <div class="mufredat-ust"><div class="secenek" role="group" aria-label="Dersleri süz">${[["hepsi", "Hepsi"], ["acik", `+ Önkoşulu tamam ${hepsi.filter(SUZGECLER.acik).length}`], ["kalan", "Kalanlar"]].map(([id, ad]) => h`<button type="button" id="suz-${id}" data-eylem="mufredat-suz" data-id="${id}" aria-pressed="${String(id === mufredatSuz)}">${ad}</button>`)}</div><button type="button" class="dugme ikincil" id="senaryo-ac" data-eylem="senaryo-ac" aria-expanded="false">Senaryo aç</button></div>
+    <div class="mufredat-ust"><div class="secenek" role="group" aria-label="Dersleri süz">${[["hepsi", "Hepsi"], ["kalan", "Kalanlar"]].map(([id, ad]) => h`<button type="button" id="suz-${id}" data-eylem="mufredat-suz" data-id="${id}" aria-pressed="${String(id === mufredatSuz)}">${ad}</button>`)}</div><button type="button" class="dugme ikincil" id="senaryo-ac" data-eylem="senaryo-ac" aria-expanded="false">Senaryo aç</button></div>
     ${gorunen.length ? DONEMLER.map((_, t) => t % 2 === 0 && yil(t / 2)) : h`<p class="bos">Bu süzgece uyan ders yok.</p>`}
     ${yersiz.length > 0 && h`<div class="yil"><div class="yil-bas"><h2>Müfredatta yeri yazmayanlar</h2></div><section class="kart not-donemi">${liste(yersiz)}</section></div>`}`;
 }
