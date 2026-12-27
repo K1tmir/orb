@@ -24,6 +24,7 @@ const okuObs = (() => {
   const GUNLER = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
   const ISARET = ["#cmbDonemler", "#grd_not_listesi", "#grdGenel", "#grdOrtalamasi", "#grd_ders", "#grd_genel", "#grdDuyurular", ".course-info"], SUTUN = ["Şb", "Ders Kodu", "Ders Adı", "Sınav Notları", "Ort", "Not", "Durumu", "Sınav Adı", "Tarihi", "E.Oran", "Derslik", "Toplam Devamsızlık Saati", "Dönem Adı", "Genel Not Ortalaması", "Kredi", "AKTS", "Harf", "Saat", "Pazartesi"];
   return {
+    tablo,
     // Teknik rapor için: beklenenlerden hangileri sayfada var. Sayfanın kendi yazısı dönmez.
     isaretler: (b) => { const h = new Set([...b.querySelectorAll("td, th")].map((c) => duz(c))); return [...ISARET.filter((s) => b.querySelector(s)), ...SUTUN.filter((s) => h.has(s))]; },
     // Sayfanın gösterdiği dönem, "2026–2027 Güz". Yazmıyorsa null.

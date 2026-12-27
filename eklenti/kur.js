@@ -23,6 +23,7 @@ function gorulmeKur(sis, veri, eski, simdi) {
 }
 
 // ---------- Dönem ----------
+const tarihDonemi = (t) => { const y = t.getFullYear(), g = isoGun(t).slice(5); return g < "02-15" ? `${y - 1}-1` : g < "09-20" ? `${y - 1}-2` : `${y}-1`; }; // takvim okunmadıysa. shortcut: dersler her yıl birkaç gün kayıyor, tam günü takvim okununca bilinir
 // IEULearn güz dönemine "2026-1" yazıyor. Bahar ile yazın numarası görülmedi: derslerin adlarında güzden sonraki bir dönem varsa odur, yoksa 2 ve 3 sayılır.
 function donemKodu(ad, kodlar) {
   const [, yil, mevsim] = ad.match(/^(\d{4})–\d{4} (.+)$/) ?? [], i = MEVSIMLER.indexOf(mevsim); if (i < 0) return null;
@@ -33,6 +34,11 @@ function donemBul(takvim, simdi, kodlar) {
   const l = (takvim?.lisans ?? []).map((d) => ({ kod: donemKodu(d.donem, kodlar), ...donemTarihleri(d) })).filter((d) => d.kod && d.bas).sort((a, b) => a.bas.localeCompare(b.bas)), d = l.findLast((x) => x.bas <= isoGun(simdi)) ?? l[0];
   return d ? { AKTIF_DONEM: d.kod, DERSLERIN_BASI: new Date(`${d.bas}T00:00`), DERSLERIN_SONU: new Date(`${d.son}T00:00`), TATILLER: d.tatiller } : {};
 }
+
+// Tarihin dönemi hep 1, 2, 3 ile: IEULearn'ün numarası (AKTIF_DONEM) başka olabilir, mevsim ondan çıkarılmaz.
+const mevsimKodu = (takvim, simdi) => donemBul(takvim, simdi, []).AKTIF_DONEM ?? tarihDonemi(simdi);
+// Dönem planının dönemleri. Planlanan dönem dersler başlayınca değil iki hafta sonra değişir, ders ekleme-bırakma haftasında plana hâlâ bakılır: iki hafta önceki güne göre sorulur.
+const planinDonemleri = (takvim, simdi) => { const t = gunEkle(simdi, -14), d = donemBul(takvim, t, []); return planDonemleri(d.AKTIF_DONEM ?? tarihDonemi(t), d.DERSLERIN_BASI, t); };
 
 // ---------- IEULearn notlarının grubu ----------
 // IEULearn yalnızca "ödev" ve "elle girilen" diye ayırıyor, gerisini adındaki sözcük söyler. Sıra önemli: "Final sunumu" sunum, "Lab quiz" lab, "Final report" ödev.
@@ -62,10 +68,10 @@ function numaraHalleri({ ieulearn: learn, obs }) {
 }
 function veriyiKur(okul, gorulme, simdi) {
   const kodlar = Object.values(okul.ieulearn?.okunan ?? {}).flatMap((x) => x.dersler.map((d) => d.donem).filter(Boolean));
-  const v = { ...donemBul(okul.takvim?.veri, simdi, kodlar), AKADEMIK_OKUL: okul.takvim?.veri ?? null, AKADEMIK_OKUMA: okul.takvim ? isoAn(okulSaati(okul.takvim.son)) : null, KULUPLER: okul.kulup?.kulupler, ETKINLIKLER: okul.kulup?.etkinlikler, KULUP_OKUMA: okul.kulup ? isoAn(okulSaati(okul.kulup.son)) : null, DERSLER: [], ODEVLER: [], TESTLER: [], DUYURULAR: [], ILETILER: [], MAILLER: [], MATERYALLER: [], KAYITLAR: [], NOTLAR_LEARN: [], AGIRLIK_LEARN: {} };
+  const v = { ...donemBul(okul.takvim?.veri, simdi, kodlar), AKADEMIK_OKUL: okul.takvim?.veri ?? null, AKADEMIK_OKUMA: okul.takvim ? isoAn(okulSaati(okul.takvim.son)) : null, ACILAN: okul.acilan, GECMIS: okul.gecmis?.liste, LISTELER: okul.listeler?.liste, KULUPLER: okul.kulup?.kulupler, ETKINLIKLER: okul.kulup?.etkinlikler, KULUP_OKUMA: okul.kulup ? isoAn(okulSaati(okul.kulup.son)) : null, DERSLER: [], ODEVLER: [], TESTLER: [], DUYURULAR: [], ILETILER: [], MAILLER: [], MATERYALLER: [], KAYITLAR: [], NOTLAR_LEARN: [], AGIRLIK_LEARN: {} };
   const ilkler = (sis, bolum) => gorulme[sis]?.[bolum] ?? {}, learn = okul.ieulearn;
   const haller = numaraHalleri(okul), { suren } = haller, nolar = Object.keys(learn?.okunan ?? {}).sort((a, b) => suren.includes(b) - suren.includes(a) || a.localeCompare(b)); // önce ana dal, eski kayıt en sonda
-  const programi = (no) => learn?.numaralar.find((n) => n.no === no)?.program ?? ""; v.cap = suren.length > 1; v.PROGRAMLAR = suren.map(programi); v.eskiKayit = haller.eski.map((no) => programi(no) || no).join(", ");
+  const programi = (no) => learn?.numaralar.find((n) => n.no === no)?.program ?? ""; v.cap = suren.length > 1; v.PROGRAMLAR = suren.map(programi); v.NUMARALAR = suren; v.eskiKayit = haller.eski.map((no) => programi(no) || no).join(", ");
   nolar.forEach((no) => {
     const program = Math.max(0, suren.indexOf(no)), { dersler, eski, odevler, ayrinti, iletiler, iletiMetni, icerik, duyurular, notlar, egitmenler, bildirimler } = learn.okunan[no], basliklar = new Map(), an = (t) => ({ tarih: t.length === 10 ? `${t}T00:00` : t, saatsiz: t.length === 10 });
     // İki numarada da görünen ders, ödev ve mesaj bir kez yazılır.
@@ -103,6 +109,9 @@ function veriyiKur(okul, gorulme, simdi) {
     v.KAYITLAR.push({ ...k, ders: ders.id, ad: k.ad || `${uzunGun(k.tarih)} ${saatYaz(k.tarih)}`, ilk: ilkler("panopto", `kayit:${k.ders}`)[k.id] });
   }
   kataloguKur(v, okul.ects ?? {});
+  // OBS yaz okuluna ya da yeni döneme geçmiş, programı boşaltmış olabilir: o zaman saklanan hafta (yenile.js, haftayiSakla). Numara numara, çünkü OBS iki numarayı ayrı ayrı geçiriyor.
+  const { simdiki } = planinDonemleri(okul.takvim?.veri, simdi);
+  v.SON_HAFTA = Object.fromEntries(Object.entries(okul.obs?.okunan ?? {}).map(([no, o]) => [no, [haftasi(o), okul.hafta?.[no]].find((x) => x?.donem === simdiki && x.liste.length)]).filter(([, x]) => x));
   return v;
 }
 // ---------- OBS ----------
@@ -134,6 +143,8 @@ function siteyiIsle(sinavlar, satirlar, derslerinSonu) {
   }
 }
 
+// Sayfası dönemini yazmayan haftanın dönemi Not Listesi'nden, ama yalnızca bütün dersleri orada da varsa: biri okunamayıp eski kalmış ya da OBS onu daha geçirmemiş olabilir.
+const haftasi = ({ haftalik: h, notlar: n }) => (h && !h.donem && h.liste.every((x) => n?.liste.some((y) => y.kod === x.kod)) ? { ...h, donem: n?.donem } : h);
 function obsKur(v, okul, { suren, eski: eskiler }, kodlar, simdi) {
   const { okunan = {}, olmadi = {}, kaldi } = okul.obs ?? {}, learn = okul.ieulearn, aktif = v.AKTIF_DONEM; if (!Object.keys(okunan).length && !okul.sinav) return;
   const l = Object.entries(okunan).filter(([no]) => no === "tek" || suren.includes(no)).map(([no, o]) => ({ ...o, no, program: Math.max(0, suren.indexOf(no)) })).sort((a, b) => a.program - b.program);
@@ -155,6 +166,9 @@ function obsKur(v, okul, { suren, eski: eskiler }, kodlar, simdi) {
     for (const { kod, yer, ...x } of buDonem(o.haftalik)) { const d = dersi(kod); if (d && !birakti(notu(kod)) && !v.HAFTALIK.some((y) => y.ders === d.id && y.gun === x.gun && y.bas === x.bas)) v.HAFTALIK.push({ ders: d.id, ...x, yer: yer || "derslik yazmıyor" }); }
     for (const { kod, saat, serbest } of buDonem(o.devamsizlik)) { const d = dersi(kod); if (d) v.OBS_DEVAMSIZLIK[d.id] ??= serbest ? "serbest" : saat; }
   }
+  // Haftası bu dönem için tam okunmamış numaraların programı: HAFTALIK onlarsız eksiktir (donem-plani.js, Ortak saatler). Eski dönemde kalan numaranın bu dönem IEULearn'de de dersi yoksa eksiği yok, mezun olunmuştur.
+  const haftaTam = (no) => { const x = okunan[no] && haftasi(okunan[no]); return !!x && !x.yarim && (!x.donem || donemKodu(x.donem, []) === mevsimKodu(okul.takvim?.veri, simdi) ? x.liste.every(({ kod }) => dersi(kod) || birakilan(kod)) : learn?.okunan?.[no]?.dersler.length === 0); };
+  v.HAFTA_EKSIK = [...new Set([...l.map((o) => o.no), ...(learn?.numaralar.length > 1 ? learn.numaralar.map((n) => n.no).filter((no) => !eskiler.includes(no)) : [])])].filter((no) => !haftaTam(no)).map((no) => learn?.numaralar.find((n) => n.no === no)?.program ?? "");
   // Final programı hangi numaranın açık olduğuna bakmaz, yalnızca IEULearn'de görünen dersin finali de oradan gelir.
   const programda = (okul.obs?.finaller?.listeler ?? []).flatMap((x) => buDonem(x).map((y) => ({ ...y, yayin: x.tarih })));
   for (const d of v.DERSLER) {
@@ -190,8 +204,8 @@ function obsKur(v, okul, { suren, eski: eskiler }, kodlar, simdi) {
 
 // Müfredat Durum hangi dersin hangi yuvaya sayıldığını, Transkript Senaryosu bütün alınışları verir. Tekrar alınan dersin eski notu yenisi gelene kadar ortalamada sayılıyor ve yalnızca transkriptte yazıyor. Dönemler ilk alınan dersin yılından sayılır: 0 = 1. yıl güz. Yaz okulu ve tek ders sınavı önceki baharın içinde durur ve söylenir (disi).
 function mufredatKur(v, l, donemi, ects, simdi) {
-  Object.assign(v, { MUFREDAT: [], TRANSKRIPT: [] }); if (!l.some((o) => o.mufredat)) return;
-  const bugun = [v.AKTIF_DONEM, ...l.map((o) => donemi(o.notlar))].filter(Boolean).sort().at(-1) ?? `${simdi.getFullYear() - (simdi.getMonth() < 8)}-${simdi.getMonth() < 8 && simdi.getMonth() > 0 ? 2 : 1}`;
+  Object.assign(v, { MUFREDAT: [], TRANSKRIPT: [], TRANSKRIPTSIZ: l.some((o) => o.mufredat && !o.transkript) }); if (!l.some((o) => o.mufredat)) return;
+  const bugun = [v.AKTIF_DONEM, ...l.map((o) => donemi(o.notlar))].filter(Boolean).sort().at(-1) ?? tarihDonemi(simdi);
   const ilk = Math.min(+bugun.slice(0, 4), ...l.flatMap((o) => [...(o.mufredat?.dersler ?? []).flatMap((d) => d.alinan ?? []), ...(o.transkript?.liste ?? [])]).filter((a) => a.harf !== "EX").map((a) => a.yil)); // muafiyet önceki yıllardan gelebilir
   const kodSirasi = (k) => (k.slice(0, 4) - ilk) * 2 + (k.slice(5) !== "1"), sirasi = (a) => Math.max(0, (a.yil - ilk) * 2 + (a.mevsim !== "Güz")), disi = { Yaz: "yaz okulu", "Tek ders sınavı": "tek ders sınavı" }, simdiki = kodSirasi(bugun);
   const satir = (kod) => v.MUFREDAT.find((d) => !d.es && d.kod === kod), notsuz = (kredi, harfler) => (kredi === 0 || harfler.some((x) => ["S", "U", "P", "NP", "PASS"].includes(x))) && { notsuz: true }; // shortcut: kredisiz ders notsuz sayılıyor, harf notuyla biten kredisiz ders çıkarsa OBS'den ayrıca okunmalı
@@ -235,7 +249,7 @@ function mufredatKur(v, l, donemi, ects, simdi) {
 const SECMELI_KOD = /^(R?ELEC|TMD|FIELD|POOL) /; // müfredattaki seçmeli yuvası, ders değil
 const katalogHali = (x) => (!x ? "henüz okunmadı" : x.okunamadi ? "okunamadı" : ""); // ders sayfaları bir seferde değil, birkaç dakikada okunur
 function kataloguKur(v, ects) {
-  Object.assign(v, { KONULAR: {}, ON_HAZIRLIK: {}, KAYNAKLAR: {}, ASISTANLAR: {}, ONKOSUL: {}, ONKOSUL_METNI: {}, ONKOSUL_SECENEK: {} });
+  Object.assign(v, { KONULAR: {}, ON_HAZIRLIK: {}, KAYNAKLAR: {}, ASISTANLAR: {}, ONKOSUL: {}, ONKOSUL_METNI: {}, ONKOSUL_SECENEK: {}, KATALOG_AKTS: Object.fromEntries(Object.entries(ects).map(([kod, x]) => [kod, x?.akts])) });
   for (const d of v.DERSLER) {
     const x = ects[d.kod]; d.konusuz = !d.kod ? "" : katalogHali(x); if (!x || x.okunamadi || x.yok) continue;
     d.izlence = `https://ects.ieu.edu.tr/new/syllabus${x.yeni ? "_v2" : ""}.php?course_code=${encodeURIComponent(d.kod)}&lang=tr`;

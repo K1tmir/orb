@@ -658,13 +658,41 @@ const ornekKulupler = () => ({
   ],
 });
 const ORNEK_OKUMA = "2026-12-22T14:18";
+// Dönem planı: okulun açılan dersler listesi (gelecek bahar, gerçeği gibi 1.150 kadar ders), OBS'den getirilmiş geçen bahar 2. sınıf ve geçen yaz okulu, bu güzün saklanan listesi beş derslik plan ve Ortak saatler için iki arkadaş. Kodlar ve adlar dersler.js'ten; hangisinin açıldığı, şubeler, saatler, hocalar ve derslikler uydurma.
+function ornekProgrami(u) {
+  const karma = (s) => { let n = 7; for (const c of s) n = (n * 31 + c.charCodeAt(0)) >>> 0; return n; }, dk = (s) => s.slice(0, 2) * 60 + +s.slice(3), saat = (n) => `${iki(Math.floor(n / 60))}:${iki(n % 60)}`;
+  const hoca = (n) => `${["Nehir", "Kaan", "Bora", "İdil", "Gülce", "Çağla", "Deniz", "Umut", "Sevgi", "Ozan"][n % 10]} ${["Uydurmagil", "Örneksoy", "Taslakçı", "Denemeci", "Varsayan", "Kurmaca"][(n >>> 4) % 6]}`;
+  // [hoca, [gün, başlangıç, kaç saat], …], saati yoksa Asenkron
+  const subeler = (l) => Object.fromEntries(l.map(([ad, ...x], i) => [i + 1, { hoca: ad, bloklar: x.map(([gun, bas, kac]) => ({ gun, bas, bit: saat(dk(bas) + kac * SAAT_ARASI - 10) })) }]));
+  const BAHAR = {
+    "CE 216": [["Nehir Uydurmagil", [4, "08:30", 3], [4, "14:55", 2]], ["Kaan Örneksoy", [3, "08:30", 2], [5, "13:05", 2]]], "MATH 207": [["Bora Taslakçı", [1, "08:30", 2], [3, "08:30", 2]], ["", [1, "10:20", 2], [3, "13:05", 2]]],
+    "GER 202": [["Gülce Varsayan", [1, "13:05", 3]], ["İdil Kurmaca", [4, "14:55", 3]], ["Umut Denemeci", [5, "08:30", 3]], ["Çağla Örneksoy", [6, "10:20", 3]]], "CE 316": [["Abdurrahman Fahrettin Uydurmagil Örneksoylu", [3, "13:05", 2], [5, "11:15", 1]]],
+    "CE 326": [["Ozan Örneksoy", [4, "08:30", 2], [4, "15:50", 2]], ["Deniz Kurmaca", [2, "10:20", 2], [3, "15:50", 2]]], "MATH 236": [["Sevgi Denemeci", [2, "08:30", 2], [5, "13:05", 2]], ["Çağla Uydurmagil", [3, "10:20", 2], [5, "10:20", 1]]], "FENG 345": [["Umut Varsayan", [1, "10:20", 3], [5, "08:30", 2]]],
+    "HIST 100": [["Sevgi Taslakçı"], ["Sevgi Taslakçı"], ["Ozan Denemeci", [2, "16:45", 2]]], "GER 201": [["İdil Kurmaca", [2, "15:50", 3]]], "FR 202": [["Deniz Varsayan", [2, "13:05", 3]]], "ITL 202": [["Ozan Kurmaca", [3, "14:55", 3]]], "SPN 202": [["Nehir Taslakçı", [5, "10:20", 3]]], "ECON 102": [["Çağla Varsayan", [2, "10:20", 3]], ["Deniz Taslakçı", [5, "13:05", 3]]], "ECON 202": [["Kaan Kurmaca", [2, "13:05", 3]], ["Umut Kurmaca", [6, "13:05", 3]]], "ECON 212": [["Bora Varsayan", [3, "10:20", 3]]],
+    "PSY 102": [["Nehir Denemeci", [5, "14:55", 2]], ["Gülce Örneksoy", [3, "16:45", 2]]],
+  };
+  // Geçen bahar iki ders başkaydı: MATH 207'nin saatleri değişmiş, GER 202'nin 5. şubesi bu yıl yok.
+  const GECEN_BAHAR = { "MATH 207": [["Bora Taslakçı", [2, "08:30", 2], [4, "11:15", 2]], BAHAR["MATH 207"][1]], "GER 202": [...BAHAR["GER 202"], ["Kaan Varsayan", [2, "13:05", 3]]] };
+  const DILLER = { "GER 201": "Almanca III", "GER 202": "Almanca IV", "FR 201": "Fransızca III", "FR 202": "Fransızca IV", "ITL 202": "İtalyanca IV", "SPN 202": "İspanyolca IV" }; // katalogda yalnızca birinci düzeyleri var
+  const KALABALIK = { "TURK 100": [75, 2], "ENG 101": [75, 3], "ENG 102": [61, 3] }, ACILMADI = "CE 346", YERLER = ["M 101", "M 203", "E 105", "C 304", "A 210", "D 002"]; // her dönem açılan kalabalık dersler: [şube, saat]
+  const uydur = (kod) => { const n = karma(kod), [kac, uzun] = KALABALIK[kod] ?? [1 + ((n >>> 3) % 3)]; return Array.from({ length: kac }, (_, i) => { const a = uzun ? karma(kod + i) : n + i * 7919, p = (i * 7) % 25, g = a % 5, s = (a >>> 4) % 8; return [hoca(a), ...(uzun ? [[(p % 5) + 1, ["08:30", "10:20", "13:05", "14:55", "16:45"][Math.floor(p / 5)], uzun]] : [[g + 1, saat(510 + s * SAAT_ARASI), 2], [((g + 2) % 5) + 1, saat(510 + ((s + 3) % 9) * SAAT_ARASI), 1 + ((a >>> 7) % 2)]])]; }); };
+  const dersi = (kod) => u.MUFREDAT.find((d) => d.kod === kod && !d.es), acildi = (kod, mevsim = 1) => { const d = dersi(kod); return !SECMELI_KOD.test(kod) && !/^SFL |ST \d/.test(kod) && kod !== ACILMADI && (BAHAR[kod] || KALABALIK[kod] || (d ? d.sira % 2 === mevsim : karma(kod) % 7 < 2)); }; // yabancı dil yuvası (SFL) ile staj okulun listesinde yok
+  const dersler = Object.fromEntries([...new Set([...Object.keys(OKUL_DERSLERI), ...Object.keys(DILLER), ...u.MUFREDAT.map((d) => d.kod)])].filter((x) => acildi(x) || DILLER[x]).map((kod) => [kod, { ad: dersi(kod)?.ad ?? DILLER[kod] ?? OKUL_DERSLERI[kod][0], subeler: subeler(BAHAR[kod] ?? uydur(kod)) }]));
+  const guz = Object.fromEntries([...u.MUFREDAT.filter((d) => acildi(d.kod, 0)).map((d) => d.kod), "GER 201", "FR 201"].map((kod) => [kod, { ad: dersi(kod)?.ad ?? DILLER[kod] ?? OKUL_DERSLERI[kod][0], subeler: subeler(uydur(`${kod} güz`)) }]));
+  // OBS kalabalık derslerin yalnızca o bölüme ayrılan şubelerini yazıyor.
+  const gecen = Object.fromEntries(u.MUFREDAT.filter((d) => !d.program && d.sira === 3 && d.kredi && !SECMELI_KOD.test(d.kod)).map((d) => (d.kod === "SFL 202" ? { kod: "GER 202", ad: DILLER["GER 202"] } : d)).map(({ kod, ad }) => [kod, { ad, siniflar: ["2"], subeler: Object.fromEntries(Object.entries(subeler(GECEN_BAHAR[kod] ?? BAHAR[kod] ?? uydur(kod))).filter(([no]) => !KALABALIK[kod] || (no > 9 && no < 13)).map(([no, s]) => [no, { ...s, bloklar: s.bloklar.map((b, i) => ({ ...b, yer: YERLER[(karma(kod + no) + (i && no % 2 ? 0 : i)) % YERLER.length] })) }])) }]));
+  const yazin = Object.fromEntries(["MATH 207", "MATH 236", "EEE 242", "ECON 101"].map((kod) => [kod, { ad: OKUL_DERSLERI[kod]?.[0] ?? dersi(kod).ad, siniflar: ["2"], subeler: subeler(uydur(`${kod} yaz`)) }]));
+  const an = Date.parse(`${ORNEK_OKUMA}+03:00`), arkadas = ([ad, l], i) => [`00000000-0000-4000-8000-00000000000${i + 1}`, { ad, an: i + 1, kod: programKodu("2026-1", l.map((x) => { const [kod, yer, ...n] = x.split(","), [gun, bas, boy] = n.map(Number); return { kod, yer, gun, bas, boy }; })) }], plan = ["CE 216", "MATH 207", "GER 202", "TURK 100", "ECON 102"].map((kod, i) => [`2026–2027 Bahar|${kod}`, { sube: null, donem: null, saatler: [], hoca: "", renk: i, an: i + 1, ...(kod === "GER 202" && { yuva: "SFL 202" }) }]);
+  return { veri: { ACILAN: { an, dersler }, GECMIS: [{ donem: "2025-2026 Bahar", bolum: u.PROGRAMLAR[0], no: "ornek1", okunan: { 2: an }, dersler: gecen }, { donem: "2025-2026 Yaz", bolum: u.PROGRAMLAR[0], no: "ornek1", okunan: { 1: an, 2: an, 3: an, 4: an }, dersler: yazin }], LISTELER: [{ donem: "2026–2027 Güz", an, okunamayan: 0, dersler: guz }] }, donemPlani: Object.fromEntries(plan), arkadaslar: Object.fromEntries([
+    ["Deniz", ["PSY 101,B 204,1,0,3", "PSY 215,B 110,1,5,2", "SOC 120,A 312,2,1,3", "MATH 101,C 201,3,5,3", "PSY 215,B 110,4,2,2", "ENG 201,A 210,4,6,2"]], ["Umut", ["ECON 101,E 105,1,2,3", "LAW 110,D 003,2,3,2", "MATH 101,C 201,2,8,2", "ECON 205,E 210,3,0,3", "LAW 110,D 003,4,0,2", "ENG 201,A 212,5,1,3"]]].map(arkadas)) };
+}
 // Okuyucuların verdiği biçime çevirir ve saati örneğin anına sabitler.
 function ornekKur(u) {
   saatKaynagi = () => new Date(u.SIMDI); SIMDI = saatKaynagi(); sonBakis = new Date(u.SON_BAKIS).toISOString();
   const baglanti = (sis) => (l) => (l ?? []).map((ad) => ({ ad, adres: SISTEMLER[sis].adres }));
   const ilk = (t) => { const s = t ? new Date(t).toISOString() : ""; return s > sonBakis ? s : ""; };
   const ek = (l, sis, tarih) => l.map((x) => ({ ...x, ekler: baglanti(sis)(x.ekler), ilk: ilk(x[tarih]) }));
-  const { SIMDI: _s, SON_BAKIS: _b, ILK_YOKLAMA: yoklama, ILK_SINIR: sinir, ILK_AGIRLIK: agirlik, ILK_PLANLAR: planlar, ORTALAMALAR: _o, ...v } = u;
+  const { SIMDI: _s, SON_BAKIS: _b, ILK_YOKLAMA: yoklama, ILK_SINIR: sinir, ILK_AGIRLIK: agirlik, ILK_PLANLAR: planlar, ORTALAMALAR: _o, ...v } = u, program = ornekProgrami(u);
   Object.assign(v, {
     DERSLER: u.DERSLER.map((d) => ({ ...d, egitmenler: [{ ad: d.hoca, mail: d.id === "math240" ? "abdurrahman.uydurmagil@izmirekonomi.example" : null }], izlence: `https://${d.program ? "eco" : "ce"}.ieu.edu.tr/tr/syllabus/type/read/id/${d.kod.replace(" ", "+")}` })),
     ODEVLER: ek(u.ODEVLER, "ieulearn", "verildi"), TESTLER: u.TESTLER.map((t) => ({ ...t, ilk: ilk(t.verildi) })),
@@ -675,9 +703,9 @@ function ornekKur(u) {
     KAYITLAR: u.KAYITLAR.map((k) => ({ ...k, ilk: ilk(k.eklendi) })),
     NOTLAR_LEARN: u.NOTLAR_LEARN.map((n) => ({ ...n, id: n.oge, grup: `t:${n.tur}`, ilk: n.puan == null ? "" : ilk(n.tarih) })),
     NOTLAR_OBS: u.NOTLAR_OBS.map((n) => ({ ...n, sinavlar: (n.sinavlar ?? "").split(", ").filter(Boolean).map((s) => { const [, ad, puan] = s.match(/^(.+) (\d+)$/); return { ad, puan: +puan }; }) })),
-    AKTIF_DONEM: "2026-1", ...ornekKulupler(),
+    AKTIF_DONEM: "2026-1", NUMARALAR: ["ornek1", "ornek2"], SON_HAFTA: { ornek: { donem: "2026–2027 Güz", liste: u.HAFTALIK.map((x) => ({ ...x, kod: u.DERSLER.find((d) => d.id === x.ders).kod })) } }, ...ornekKulupler(), ...program.veri,
   });
-  afisler = ornekAfisler(); return { veri: v, kayit: { ...yeniDurum(), yoklama, sinir, agirlik, planlar } };
+  afisler = ornekAfisler(); return { veri: v, kayit: { ...yeniDurum(), yoklama, sinir, agirlik, planlar, donemPlani: program.donemPlani, arkadaslar: program.arkadaslar } };
 }
 EYLEMLER.ornek = () => {
   const u = ornekVeri(), { tema } = durum;

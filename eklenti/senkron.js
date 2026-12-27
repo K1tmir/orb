@@ -36,16 +36,23 @@ const degerGecer = (a, b) => a !== b && a !== undefined && (b === undefined || a
 function birlestir(yerel, uzak) {
   const l = yaprak(yerel), y = yaprak(uzak), damga = { ...yerel.damga }, ud = uzak.damga ?? {};
   for (const k of new Set([...y.keys(), ...Object.keys(ud)])) {
+    if (k.startsWith(ADLI)) continue;
     const a = damga[k] ?? 0, b = ud[k] ?? 0, v = y.get(k);
     if (b > a) { damga[k] = b; if (v === undefined) l.delete(k); else l.set(k, v); } else if (a === b && degerGecer(v, l.get(k))) l.set(k, v);
   }
   return { ...yapraktan(l), damga };
 }
+// Yayımlanmamış ilk taslakta arkadaşın adı anahtardaydı ("ad:deniz"), silinse de damgada kalıyordu. Buradaki kayıt taşınır, öteki cihazdan gelen alınmaz: o da güncellenince kendininkini taşır.
+const ADLI = '["arkadaslar","ad:';
+function adlariTasi(d) {
+  for (const yol of Object.keys(d.arkadaslar ?? {})) if (yol.startsWith("ad:")) { d.arkadaslar[crypto.randomUUID()] = d.arkadaslar[yol]; delete d.arkadaslar[yol]; }
+  for (const k of Object.keys(d.damga ?? {})) if (k.startsWith(ADLI)) delete d.damga[k]; return d;
+}
 // Bir şeyin ilk görüldüğü an: iki cihazdan öncekininki.
 const ilkGorulme = (yeni = {}, eski = {}) => Object.fromEntries(Object.entries(yeni).map(([b, l]) => [b, Object.fromEntries(Object.entries(l).map(([k, an]) => [k, eski[b]?.[k] < an ? eski[b][k] : an]))]));
 
 // ---------- Drive ----------
-// senkron: bu cihazın kaydı. gorulen: öteki cihazların dosyası → okunan sürümü, giden: gönderilenlerin imi.
+// senkron: bu cihazın kaydı. gorulen: öteki cihazların dosyası → okunan sürümü, giden: gönderilenlerin imi. surum: gorulen'i dolduran Orb'un sürümü.
 const CIHAZ_ADI = UYGULAMA ? "telefon" : "bilgisayar", SENKRON_YOK = { cihaz: "", acik: false, hesap: "", gorulen: {}, giden: {}, son: "", hal: "" };
 let senkron = { ...SENKRON_YOK }, jeton = null, esitleniyor = false, senkronSaati = null;
 async function jetonAl(sor = false) {
@@ -99,6 +106,7 @@ async function esitle() {
   if (senkron.hal === "giris" && !jeton && !eskidi(senkron.deneme, ARALIK)) return; // Google oturumu kapalıyken her dakika giriş denenmesin
   esitleniyor = true; const s = senkron; s.deneme = new Date().toISOString();
   try {
+    const { version: surum } = chrome.runtime.getManifest(); if (s.surum !== surum) Object.assign(s, { surum, gorulen: {} }); // eski sürüm tanımadığı ve açamadığı dosyayı da okunmuş saymıştı (gelen), yenisi hepsine bir kez daha bakar
     const l = await driveListe(), benim = Object.groupBy(l.filter((d) => d.cihaz === s.cihaz), (d) => d.ad); let geldi = false;
     for (const d of l) {
       if (d.cihaz === s.cihaz || s.gorulen[d.id] === d.modifiedTime) continue;
@@ -117,7 +125,7 @@ const esitleSonra = () => { if (senkron.acik) senkronSaati ??= setTimeout(esitle
 document.addEventListener("visibilitychange", () => { if (document.hidden && senkronSaati) esitle(); }); // kapatmadan önce yazdığı kalmasın
 
 // ---------- Ayarlar ----------
-const SENKRON_SOZU = "Bağlanınca derslerin, notların, maillerin, mesajların ve kendi kayıtların, kendi Google Drive’ındaki gizli bir klasöre yazılır. Aynı Google hesabını bağladığın öteki cihazında da görünür. Orb’u geliştirenler göremez, Orb da Drive’ındaki öteki dosyaları göremez.";
+const SENKRON_SOZU = "Bağlanınca derslerin, notların, maillerin, mesajların, okulun açılan dersler listesi, kendi kayıtların ve eklediğin arkadaşların programları, kendi Google Drive’ındaki gizli bir klasöre yazılır. Aynı Google hesabını bağladığın öteki cihazında da görünür. Orb’u geliştirenler göremez, Orb da Drive’ındaki öteki dosyaları göremez.";
 const baglaDugmesi = (metin) => h`<button type="button" class="dugme ikincil" id="google-bagla" data-eylem="google-bagla">${metin}</button>`;
 let ayirSoruluyor = false;
 function senkronKarti() {

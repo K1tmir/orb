@@ -36,6 +36,7 @@
     "https://panopto.ieu.edu.tr/*",
     "https://ects.ieu.edu.tr/*",
     "https://analytics.ieu.edu.tr/sinav_programi/*",
+    "https://analytics.ieu.edu.tr/students_course_program/*",
     "https://club.ieu.edu.tr/*",
     "https://k1tmir.github.io/orb/*"
   ],
@@ -56,8 +57,11 @@
         "oku-pdf.js",
         "oku-sinav.js",
         "oku-kulup.js",
+        "oku-program.js",
         "veri.js",
         "dersler.js",
+        "mufredat.js",
+        "plan.js",
         "dusun.js",
         "ortak.js",
         "baglanti.js",
@@ -65,6 +69,7 @@
         "yenile.js",
         "senkron.js",
         "ornek.js",
+        "donem-plani.js",
         "arayuz.js"
       ],
       "css": [

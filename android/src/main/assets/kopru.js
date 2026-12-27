@@ -41,7 +41,7 @@
 
   window.chrome = {
     runtime: {
-      id: "orb", onMessage: mesaj, onInstalled: olay(), getManifest: () => ({ host_permissions: [] }),
+      id: "orb", onMessage: mesaj, onInstalled: olay(), getManifest: () => ({ version: document.documentElement.dataset.surum, host_permissions: [] }),
       sendMessage: (istek) => istek.kaynak === "google" ? de("google", { sor: istek.sor, eski: istek.eski }) : new Promise((r) => { for (const f of mesaj.l) f(istek, { id: "orb", tab: { id: 0 } }, r); }),
     },
     storage: {

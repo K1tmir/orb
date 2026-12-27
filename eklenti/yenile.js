@@ -1,6 +1,6 @@
 // Ne zaman okunacağı, okunanların saklanması, kurulum sayfası ve başlangıç.
-// Depo (chrome.storage.local): kendi (öğrencinin kayıtları), senkron (senkron.js), okul:<sistem>, gorulme:<sistem>, sistem (haller), bakis, kurulu, afis, bekleyen, donus, donusObs, kilit.
-const OKUNANLAR = ["ieulearn", "panopto", "obs", "webmail", "sinav", "takvim", "kulup", "ects"];
+// Depo (chrome.storage.local): kendi (öğrencinin kayıtları), senkron (senkron.js), okul:<sistem> (ayrıca okul:gecmis, okul:listeler ve okul:hafta), gorulme:<sistem>, sistem (haller), bakis, kurulu, afis, bekleyen, donus, donusObs, kilit.
+const OKUNANLAR = ["ieulearn", "panopto", "obs", "webmail", "sinav", "acilan", "takvim", "kulup", "ects"]; // okul:gecmis burada yok: yalnızca düğmeyle okunur (gecmisiGetir), senkrona girmez
 let okul = {}, gorulme = {}, sistem = {}, yenileniyor = false, kurulu = false, eklentiEski = false;
 const okunuyor = new Set();
 const isaretle = (veri) => ({ yazan: SEKME, veri });
@@ -10,15 +10,16 @@ const ARALIK = 15 * 6e4, KISA = 5e3; // okunabilen sistem 15 dakikada bir, giri�
 let agGeldi = 0; // uykudan uyanan bilgisayarda sayfa ağdan önce okur: o sırada ulaşılamayan, ağ gelince sırasını beklemez
 const gerekli = (id) => {
   const { hal, deneme } = sistem[id] ?? {}, agsiz = hal === "ulasilamadi" && Date.parse(deneme) < agGeldi + 3e4;
+  if (id === "acilan" && ["guncel", "okunamadi"].includes(hal) && !eskidi(sistem.acilan.son, GUN)) return false; // günde bir
   if (id === "ects") return ectsGereken(okul.ects, dersKodlari()).length > 0 && (agsiz || eskidi(deneme, ["guncel", "okunamadi", undefined].includes(hal) ? KISA : ARALIK));
   return agsiz || eskidi(deneme, id === "takvim" || (id === "kulup" && hal !== "izin") ? (okul[id] ? GUN : ARALIK) : ["guncel", "okunamadi", "ulasilamadi"].includes(hal) ? ARALIK : KISA);
 };
 const butunDersler = () => Object.values(okul.ieulearn?.okunan ?? {}).flatMap((v) => v.dersler);
-const dersKodlari = () => [...DERSLER, ...MUFREDAT].map((d) => d.kod).filter((k) => /^\p{Lu}{2,8} \d{3,4}\p{Lu}?$/u.test(k) && !SECMELI_KOD.test(k)); // önce bu dönemin dersleri
+const dersKodlari = () => [...DERSLER.map((d) => d.kod), ...Object.keys(durum.donemPlani ?? {}).map((x) => x.split("|")[1]), ...MUFREDAT.map((d) => d.kod)].filter((k) => /^\p{Lu}{2,8} \d{3,4}\p{Lu}?$/u.test(k) && !SECMELI_KOD.test(k)); // önce bu dönemin dersleri, sonra dönem planındakiler (müfredat dışındakinin AKTS'si buradan)
 const OKUYUCU = {
   ieulearn: (zorla) => ieulearnOku(okul.ieulearn, zorla), webmail: (zorla) => webmailOku(okul.webmail, zorla), panopto: () => panoptoOku(butunDersler()),
   obs: (zorla) => { const { eski } = numaraHalleri(okul); return obsOku(okul.obs, okul.ieulearn?.numaralar.map((n) => ({ ...n, eski: eski.includes(n.no) })), zorla); },
-  sinav: () => sinavOku(okul.sinav),
+  sinav: () => sinavOku(okul.sinav), acilan: () => acilanOku(okul.acilan),
   ects: () => ectsOku(okul.ects, dersKodlari()),
   kulup: () => kulupOku(okul.kulup),
   takvim: async () => { const x = await takvimOku(); return { ...x, veri: { son: new Date().toISOString(), veri: x.veri } }; },
@@ -59,14 +60,27 @@ async function kilitle(is, istendi) {
 addEventListener("pagehide", () => { if (kilitBende) chrome.storage.local.remove("kilit"); }); // okurken yenilenen sayfa kendi kilidini beklemesin
 const MESGUL = "Başka bir Orb sekmesi şu anda okuyor.";
 const yenile = (zorla = false) => kilitle(async () => {
-  const l = OKUNANLAR.filter((id) => (zorla || gerekli(id)) && (id !== "kulup" || kulupKullaniliyor())); // kulüp sekmesini hiç açmayana istek gitmez
+  const l = OKUNANLAR.filter((id) => (zorla || gerekli(id)) && (id !== "kulup" || kulupKullaniliyor()) && (id !== "acilan" || planAcik() || (zorla && okul.acilan))); // kulüpleri ya da dönem planını hiç açmayana istek gitmez
   // OBS'de Geçiş Yap'a basıp dönen beklemesin: açık numara değiştiyse o da şimdi okunur. Asıl numaraya dönülemediyse birkaç dakika boyunca yeniden denenir; OBS cevap vermiyorsa deneme sayılmadığı için olağan sırasını bekler.
   if (Math.max(okul.ieulearn?.numaralar.length ?? 0, Object.keys(okul.obs?.okunan ?? {}).length) > 1 && okul.obs && !l.includes("obs") && ((okul.obs.kaldi && okul.obs.kaldi < 5 && sistem.obs?.hal !== "ulasilamadi") || (await obsNumarasi().catch(() => okul.obs.no)) !== okul.obs.no)) l.push("obs");
   if (!l.length) return;
   sessizCiz();
   const oku = (id) => (l.includes(id) ? sistemiOku(id, zorla) : null);
-  await Promise.all([oku("webmail"), oku("sinav"), oku("takvim"), oku("kulup"), Promise.resolve(oku("ieulearn")).then(() => Promise.all([oku("panopto"), Promise.resolve(oku("obs")).then(() => (kuruluyor ? null : oku("ects")))]))]); // hangi derslerin arandığı IEULearn'den, müfredat OBS'den öğrenilir. Kurulum kataloğu beklemez
+  await Promise.all([oku("webmail"), oku("sinav"), oku("acilan"), oku("takvim"), oku("kulup"), Promise.resolve(oku("ieulearn")).then(() => Promise.all([oku("panopto"), Promise.resolve(oku("obs")).then(() => (kuruluyor ? null : oku("ects")))]))]); // hangi derslerin arandığı IEULearn'den, müfredat OBS'den öğrenilir. Kurulum kataloğu beklemez
 }, zorla).then(sessizCiz);
+const bosalinca = async () => { while (yenileniyor) await new Promise((r) => setTimeout(r, 100)); }; // süren okuma ya da giriş yoklaması bitsin
+addEventListener("hashchange", () => { if (kurulu && planAcik() && gerekli("acilan")) bosalinca().then(() => yenile()); }); // dönem planı açılınca
+// Geçmiş bir dönemin bölüm programı, yalnızca öğrenci düğmeye basınca. donem: "2025-2026 Bahar", siniflar: ["1", "2"], hazırlık "0". Her sınıf okununca saklanır: yarıda kalırsa okunanlar durur.
+// Dönen: { hal, eksik }. hal "mesgul": başka bir Orb sekmesi okuyor, hiç başlamadı.
+async function gecmisiGetir(donem, siniflar) {
+  let sonuc = { hal: "mesgul", eksik: "" }; await bosalinca();
+  await kilitle(async () => {
+    sonuc.hal = "okunamadi"; okunuyor.add("gecmis"); sessizCiz(); // başladı: beklenmeyen bir hata "başka sekme okuyor" sayılmasın
+    try { sonuc = await gecmisOku(donem, siniflar, async (x) => { okul.gecmis = { liste: okuProgram.kat(okul.gecmis?.liste ?? [], x, Date.now()) }; await saklaOkul("gecmis"); veriyiYenile(); }, okul.ieulearn?.numaralar.length > 1); } finally { okunuyor.delete("gecmis"); }
+    if (sonuc.hal === "eklenti") eklentiEskidi();
+  }, true);
+  sessizCiz(); return sonuc;
+}
 function eklentiEskidi() { if (eklentiEski) return; eklentiEski = true; bildir("Eklenti güncellendi. Devam etmek için sayfayı yenile."); }
 
 // ---------- Ekranı güncel tutma ----------
@@ -80,11 +94,23 @@ function bozuguBirak() {
   for (const [id, x] of Object.entries(okul)) try { veriyiKur({ ...saglam, [id]: x }, gorulme, saatKaynagi()); saglam[id] = x; } catch (h) { console.error(id, h); sistem[id] = { ...sistem[id], hal: "okunamadi", son: undefined }; }
   okul = saglam; return veriyiKur(okul, gorulme, saatKaynagi());
 }
-function listeleriKur() { if (ornek) return; let x; try { x = veriyiKur(okul, gorulme, saatKaynagi()); } catch { x = bozuguBirak(); } sistemleriYaz(); const { cap, obsNotu, eskiKayit, ...v } = x; Object.assign(okuma, { cap, obsNotu, obsKaldi: !!okul.obs?.kaldi, eskiKayit }); veriKur(v); }
+function listeleriKur() { if (ornek) return; let x; try { x = veriyiKur(okul, gorulme, saatKaynagi()); } catch { x = bozuguBirak(); } sistemleriYaz(); const { cap, obsNotu, eskiKayit, ...v } = x; Object.assign(okuma, { cap, obsNotu, obsKaldi: !!okul.obs?.kaldi, eskiKayit }); veriKur(v); haftayiSakla(); listeyiSakla(); }
+// Dönem arasında OBS'nin programı boşalıyor: okulun yeni listesi saklanan son haftayla karşılaştırılır (kur.js, SON_HAFTA). Yalnızca bu cihazda durur.
+function haftayiSakla() {
+  const yazi = (h = {}) => JSON.stringify(Object.keys(h).sort().map((no) => [no, h[no].donem, h[no].liste?.map((x) => [x.kod, x.gun, x.bas])])); // depo anahtarların sırasını değiştiriyor
+  if (!Object.keys(SON_HAFTA).length || yazi(okul.hafta) === yazi(SON_HAFTA)) return; okul.hafta = SON_HAFTA; saklaOkul("hafta");
+}
+// Okulun listesi yeni dönemde eskisinin üstüne yazılıyor: bu dönemin olduğu anlaşılan liste (plan.js, listeDonemi) dönemiyle ayrıca durur. Yalnızca bu cihazda.
+// shortcut: son üç dönem, her biri yarım MB kadar; daha eskisi istenirse şubeler sıkıştırılmalı.
+function listeyiSakla() {
+  const l = okul.listeler?.liste ?? [], a = okul.acilan; if (!a?.dersler || l.some((x) => x.an === a.an)) return;
+  const donem = donemPlani.surenListe(), eski = l.find((x) => x.donem === donem); if (!donem || (a.okunamayan && eski && !eski.okunamayan)) return; // yarım okunan, tamamın yerini almaz
+  okul.listeler = { liste: [{ donem, an: a.an, okunamayan: a.okunamayan ?? 0, dersler: a.dersler }, ...l.filter((x) => x.donem !== donem)].sort((x, y) => y.donem.slice(0, 4) - x.donem.slice(0, 4) || (x.donem.endsWith("Güz") ? 1 : -1)).slice(0, 3) }; LISTELER = okul.listeler.liste; saklaOkul("listeler");
+}
 function veriyiYenile() { listeleriKur(); sessizCiz(); }
 // Kendiliğinden gelen çizim okuyanı bölmez: yazarken, seçerken ve basılıyken bekler.
 let bekleyenCizim = false, basili = false;
-const mesgul = () => basili || document.activeElement?.matches("input:not([type=checkbox]), textarea, select") || getSelection()?.type === "Range";
+const mesgul = () => basili || document.activeElement?.matches("input:not([type=checkbox], [type=radio]), textarea, select") || getSelection()?.type === "Range";
 function sessizCiz() { bekleyenCizim = mesgul(); if (!bekleyenCizim) tazele(); defteriEsitle(); }
 addEventListener("pointerdown", () => { basili = true; }, true); for (const o of ["pointerup", "pointercancel", "blur"]) addEventListener(o, () => { basili = false; }, true);
 
@@ -174,8 +200,7 @@ Object.assign(EYLEMLER, {
   yenile: () => (ornek ? bildir("Örnekte okul sistemleri okunmaz.") : yenileniyor ? bildir("Zaten yenileniyor.") : yenile(true)),
   "ilk-okuma"() {
     kuruluyor = true; ciz();
-    const bekle = () => (yenileniyor ? new Promise((r) => setTimeout(r, 100)).then(bekle) : yenile(true)); // giriş yoklaması sürüyorsa bitsin
-    bekle().then(() => {
+    bosalinca().then(() => yenile(true)).then(() => {
       kuruluyor = false; const l = Object.keys(SISTEMLER).filter((id) => sistem[id]?.son); kurulu = l.length > 0;
       if (!kurulu) { sistemleriYaz(); ciz(); return bildir("Hiçbir sisteme girilemedi. Birine giriş yapıp yeniden dene."); }
       sakla({ kurulu }); bakisGuncelle(); veriyiYenile(); location.hash = `#${BASLANGIC}`; ciz(); bildir(`Okunan: ${l.map((id) => SISTEMLER[id].ad).join(", ")}.`); yenile();
@@ -186,7 +211,7 @@ Object.assign(EYLEMLER, {
 // ---------- Başlangıç ----------
 async function basla() {
   const d = await chrome.storage.local.get(null), oku = (on) => Object.fromEntries(Object.entries(d).filter(([k]) => k.startsWith(on)).map(([k, x]) => [k.slice(on.length), x.veri]));
-  if (d.kendi) durum = { ...yeniDurum(), ...d.kendi };
+  if (d.kendi) { const once = JSON.stringify(d.kendi); durum = { ...yeniDurum(), ...adlariTasi(d.kendi) }; if (JSON.stringify(d.kendi) !== once) sakla({ kendi: kendiKaydi() }); }
   afisler = d.afis ?? {}; okul = oku("okul:"); gorulme = oku("gorulme:"); sistem = d.sistem?.veri ?? {}; kurulu = !!d.kurulu; senkron = d.senkron ?? senkron; bakis = d.bakis ?? bakis; bakisGuncelle();
   chrome.storage.onChanged.addListener((y) => { if (ornek) return; // başka sekmenin yazdıkları
     const k = y.kendi?.newValue; if (k && k.yazan !== SEKME) { durum = { ...yeniDurum(), ...k }; temaUygula(); sessizCiz(); }

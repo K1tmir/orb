@@ -3,7 +3,7 @@ import groovy.json.JsonSlurper
 plugins { id "com.android.application" version "9.5.3" }
 
 // -Peklenti=../yayin/eklenti: herkese açık sürüm (paketle.sh)
-def eklenti = file(providers.gradleProperty("eklenti").getOrElse("../eklenti")), bildirge = new JsonSlurper().parse(new File(eklenti, "manifest.json"))
+def eklenti = file(providers.gradleProperty("eklenti").getOrElse("../eklenti")), bildirge = new JsonSlurper().parseText(providers.fileContents(layout.projectDirectory.file(new File(eklenti, "manifest.json").path)).asText.get()) // sağlayıcıyla okunur: yoksa Gradle'ın yapılandırma önbelleği manifest'e eklenen betiği görmüyor
 // İmza anahtarı ve şifresi projede durmaz: ~/.orb/imza.properties
 def imza = new Properties(), imzaDosyasi = new File(System.getProperty("user.home"), ".orb/imza.properties")
 if (imzaDosyasi.exists()) imzaDosyasi.withInputStream { imza.load(it) }
@@ -13,6 +13,7 @@ abstract class ArayuzTopla extends DefaultTask {
   @InputDirectory abstract DirectoryProperty getEklenti()
   @Input abstract ListProperty<String> getBetikler()
   @Input abstract Property<Boolean> getRapor()
+  @Input abstract Property<String> getSurum()
   @OutputDirectory abstract DirectoryProperty getCikti()
   @TaskAction void topla() {
     def yer = new File(cikti.get().asFile, "orb"); yer.deleteDir(); yer.mkdirs()
@@ -20,7 +21,7 @@ abstract class ArayuzTopla extends DefaultTask {
     (betikler.get() + ["arkaplan.js", "arayuz.css", "icon-32.png", "manifest.json"]).each(al)
     // arkaplan.js modül olarak girer: üst düzey adları ötekilerle çakışmaz. Hepsi yazıldığı sırayla, sayfa bitince çalışır.
     new File(yer, "index.html").text = """<!doctype html>
-<html lang="tr"${rapor.get() ? " data-rapor" : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="tr"${rapor.get() ? " data-rapor" : ""} data-surum="${surum.get()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://www.googleapis.com; base-uri 'none'; form-action 'none'">
 <title>Orb</title><link rel="icon" href="icon-32.png"><link rel="stylesheet" href="arayuz.css">
 <script defer src="kopru.js"></script>
@@ -31,7 +32,7 @@ ${betikler.get().collect { "<script defer src=\"${it}\"></script>" }.join("\n")}
 """
   }
 }
-def topla = tasks.register("arayuzTopla", ArayuzTopla) { it.eklenti = eklenti; betikler = bildirge.content_scripts[0].js; rapor = providers.gradleProperty("rapor").map { true }.orElse(false) } // -Prapor: denemede teknik rapor düğmesi, yayımlananda yok
+def topla = tasks.register("arayuzTopla", ArayuzTopla) { it.eklenti = eklenti; betikler = bildirge.content_scripts[0].js; surum = bildirge.version; rapor = providers.gradleProperty("rapor").map { true }.orElse(false) } // -Prapor: denemede teknik rapor düğmesi, yayımlananda yok
 
 android {
   namespace = "io.github.k1tmir.orb"

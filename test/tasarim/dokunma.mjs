@@ -16,7 +16,7 @@ for (const [y, s] of [["#bugun", ".uyarilar a"], ["#bugun", ".kart > header a"],
 
 // Büyük yazı: rem büyür, telefonun genişliği aynı kalır.
 for (const z of [130, 200]) { await t.git(adres("#bugun")); await ekran(390, 844); await J(`document.documentElement.style.fontSize="${z}%";1`);
-  for (const y of ["#bugun", "#mesajlar", "#takvim", "#takvim/kulupler", "#devamsizlik", "#notlar", "#notlar/transkript", "#notlar/mufredat", "#dersler", "#ders/ce221", "#ayarlar"]) { await t.yol(y); const s = JSON.parse(await J(DENETIM))[0]; d(`%${z} ${y}: taşmaz, sözcük bölünmez`, !s.length, s.slice(0, 4).join(" | ")); }
+  for (const y of ["#bugun", "#mesajlar", "#takvim", "#takvim/kulupler", "#takvim/plan", "#takvim/plan/mezuniyet", "#takvim/plan/ortak", "#devamsizlik", "#notlar", "#notlar/transkript", "#notlar/mufredat", "#dersler", "#ders/ce221", "#ayarlar"]) { await t.yol(y); const s = JSON.parse(await J(DENETIM))[0]; d(`%${z} ${y}: taşmaz, sözcük bölünmez`, !s.length, s.slice(0, 4).join(" | ")); }
   d(`%${z}: altı sekme de ekranda, adları tam`, await J(`(l=>l.length===6&&l.every(a=>{const r=a.getBoundingClientRect(),s=a.querySelector("span");return r.left>=0&&r.right<=390.5&&s.getBoundingClientRect().width<=r.width&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("a")===a}))([...kok.querySelectorAll(".alt-cubuk a")])`));
   d(`%${z}: tema seçenekleri kutusunda`, await J(`[...kok.querySelectorAll(".secenek button")].every(b=>b.getBoundingClientRect().right<=b.closest("li").getBoundingClientRect().right)`)); }
 

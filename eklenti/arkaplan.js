@@ -35,6 +35,7 @@ const KAYNAKLAR = {
   kayitlar: ({ sayfa }) => [`${PANOPTO}/Services/Data.svc/GetSessions`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ queryParameters: { query: null, sortColumn: 1, sortAscending: false, maxResults: 250, page: +no(sayfa), startDate: null, endDate: null, folderID: null, bookmarked: false, getFolderData: false, isSharedWithMe: false, isSubscriptionsPage: false, includePlaylists: true } }) }],
   // Sınav sitesi. X-Requested-With ile giriş yokken 401 veriyor, yoksa giriş sayfasına yönlendiriyor
   sinav: () => ["https://analytics.ieu.edu.tr/sinav_programi/Ogrenci/GetSinav", PARCA],
+  acilan: () => ["https://analytics.ieu.edu.tr/students_course_program/Home/GetData", { ...PARCA, sure: 60000 }], // okulun açılan dersler listesi, girişi aynı biçimde. 2 MB
   // Herkese açık sayfalar, oturumsuz
   takvim: () => ["https://www.ieu.edu.tr/tr/akademik-takvim", { credentials: "omit" }],
   kulupEtkinlikleri: () => ["https://club.ieu.edu.tr/etkinlikler", { credentials: "omit", sure: 60000 }], // geçmişiyle birlikte 2,5 MB
@@ -69,30 +70,30 @@ const izinVar = async (adres) => { const origins = chrome.runtime.getManifest().
 // ---------- OBS ----------
 // OBS'ye buradan istek atılırsa (Referer gitmediği için) kullanıcı OBS'den çıkıyor. İstek, kullanıcının açık OBS sekmesinin içinden, o sayfadaki menünün imzalı linkiyle gider. Ana sayfa da yalnızca sekmenin içinden istenebilir.
 // Hazırlık menüsünde de aynı adlar var, ilk eşleşen lisansınki. "yokla" hiç istek atmaz, yalnızca sekmeye bakar.
-const OBS = "https://obs.izmirekonomi.edu.tr/", OBS_SAYFALARI = { __proto__: null, yokla: "", notlar: "Not Listesi", sinavlar: "Sınav Takvimi", haftalik: "Ders Programı", devamsizlik: "Devamsızlık Durumu", mufredat: "Müfredat Durum", transkript: "Transkript Senaryosu", ortalama: "Dönem Ortalamaları", duyurular: "Genel Duyurular" };
+const OBS = "https://obs.izmirekonomi.edu.tr/", OBS_SAYFALARI = { __proto__: null, yokla: "", notlar: "Not Listesi", sinavlar: "Sınav Takvimi", haftalik: "Ders Programı", devamsizlik: "Devamsızlık Durumu", mufredat: "Müfredat Durum", transkript: "Transkript Senaryosu", ortalama: "Dönem Ortalamaları", duyurular: "Genel Duyurular", bolum: "Bölüm Ders Programı" };
 const sekmede = async (tabId, func, ...args) => (await chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func, args }))[0]?.result;
 const giriste = (s) => /\/login\.aspx$/i.test(new URL(s.url).pathname);
 // OBS aynı anda tek sayfayla çalışacak biçimde yapılmış. Ders kaydı gibi bir sayfa açıkken arkadan başka sayfa istenince ne olacağı bilinmiyor: yalnızca duyurular ve salt okunan listeler açıkken istek gider.
-const SALT_OKUNAN = "^(blank|/oibs/std/(duyuru_new|not_listesi_op|sinav_takvimi|std_time_table|ders_yoklama_durum|ogrenci_mufredat_ders|ogrenci_donem_ortalamalari|announcement)\\.aspx)$";
+const SALT_OKUNAN = "^(blank|/oibs/std/(duyuru_new|not_listesi_op|sinav_takvimi|std_time_table(_dep)?|ders_yoklama_durum|ogrenci_mufredat_ders|ogrenci_donem_ortalamalari|announcement)\\.aspx)$";
 // En son yüklenen sekme en taze oturumunki. Oturumu bittiği görülmüş sekme işaretli, sayfa yenilenene kadar ondan bir daha istek gitmez. dolu: sekmelerden birinde başka bir sayfa açık.
 async function obsSekmesi(l) {
   const bak = () => { let yol; try { yol = document.getElementById("IFRAME1").contentWindow.location.pathname; } catch { /* çerçeve yok ya da başka sitede */ } return { an: window.oasisBitti ? 0 : performance.timeOrigin, yol }; };
   const taze = await Promise.all(l.filter((s) => !s.discarded && /\/std\/index\.aspx$/i.test(new URL(s.url).pathname)).map(async ({ id }) => ({ id, ...(await sekmede(id, bak).catch(() => null)) })));
   const [ilk] = taze.filter((s) => s.an).sort((a, b) => b.an - a.an); return ilk && { ...ilk, dolu: taze.some((s) => s.an && s.yol && !new RegExp(SALT_OKUNAN, "i").test(s.yol)) };
 }
-async function obsGetir({ sayfa, asil, hedef, sayfalar = [], dugme, baslik }) {
-  const tur = sayfa === "tur", ek = sayfa === "ek", is = tur ? { asil, hedef, adlar: sayfalar.map((x) => [x, OBS_SAYFALARI[x]]) } : ek ? { ad: OBS_SAYFALARI.duyurular, dugme, baslik } : { ad: OBS_SAYFALARI[sayfa], beklenen: Object.values(OBS_SAYFALARI).filter(Boolean) };
-  if (ek ? !baslik || !/^grdDuyurular\$ctl\d+\$lnkDuyuruDosya$/.test(dugme) : tur ? ![asil, hedef ?? asil].every((x) => /^\d{11}$/.test(x)) || is.adlar.some(([, x]) => !x) : is.ad == null) return { hata: "istek" };
+async function obsGetir({ sayfa, asil, hedef, sayfalar = [], yalnizBak, dugme, baslik, donem, sinif }) {
+  const tur = sayfa === "tur", ek = sayfa === "ek", is = tur ? { asil, hedef, yalnizBak, adlar: sayfalar.map((x) => [x, OBS_SAYFALARI[x]]) } : ek ? { ad: OBS_SAYFALARI.duyurular, dugme, baslik } : { ad: OBS_SAYFALARI[sayfa], beklenen: Object.values(OBS_SAYFALARI).filter(Boolean), ...(sayfa === "bolum" && { secim: { cmbDonemler: donem, cmbSinif: sinif } }) };
+  if (ek ? !baslik || !/^grdDuyurular\$ctl\d+\$lnkDuyuruDosya$/.test(dugme) : tur ? ![asil, hedef ?? asil].every((x) => /^\d{11}$/.test(x)) || is.adlar.some(([, x]) => !x) : is.ad == null || (is.secim && !(/^20\d\d[1-3]$/.test(donem) && /^[0-6]$/.test(sinif)))) return { hata: "istek" };
   const sekmeler = (await chrome.tabs.query({ url: `${OBS}*` })).filter((s) => !s.discarded);
   const olmaz = (hata) => ({ hata, ...(hedef && { dondu: true }) }); // hiç başlamadı, numara değişmedi
   if (!sekmeler.length) return olmaz((await izinVar(OBS)) ? "kapali" : "izin");
   // Giriş sayfası açıkken hiçbir sekmeden istek gitmez: oturumu bitmiş bir sekmenin isteği çerezi siler ve yarıdaki girişi bozar.
   const sekme = !sekmeler.some(giriste) && (await obsSekmesi(sekmeler)); if (!sekme) return { ...olmaz("giris"), adres: sekmeler[0].url }; if (sekme.dolu && sayfa !== "yokla") return olmaz("dolu");
   if (hedef) await chrome.storage.local.set({ donusObs: asil }); // geçmeden önce yazılır, asıl numaranın yeniden açık olduğu görülünce silinir: yarıda kalırsa sonraki okuma ilk iş oraya döner
-  const r = (await sekmede(sekme.id, obsSekmesinde, { ...is, tekSekme: sekmeler.length === 1, saltOkunan: SALT_OKUNAN })) ?? { hata: "ag" }; if (r.dondu && !r.yarida) await chrome.storage.local.remove("donusObs"); return r; // yarida: oturum geçiş sürerken bitti, yeniden girilince hangi numaranın açılacağı belli değil
+  const r = (await sekmede(sekme.id, obsSekmesinde, { ...is, tekSekme: sekmeler.length === 1, saltOkunan: SALT_OKUNAN })) ?? { hata: "ag" }; if (r.dondu && !r.yarida && !yalnizBak) await chrome.storage.local.remove("donusObs"); return r; // yarida: oturum geçiş sürerken bitti, yeniden girilince hangi numaranın açılacağı belli değil
 }
-// OBS sekmesinin kendi içinde çalışır, bu dosyadan hiçbir şey göremez. ad: menüdeki sayfayı okur, dugme varsa o sayfadaki duyurunun ekini. asil: aşağıdaki tur. İkisi de yoksa istek atmaz, yalnızca sekmede yazan numarayı söyler.
-async function obsSekmesinde({ ad, beklenen = [], dugme, baslik, asil, hedef, adlar, tekSekme, saltOkunan }) {
+// OBS sekmesinin kendi içinde çalışır, bu dosyadan hiçbir şey göremez. ad: menüdeki sayfayı okur, dugme varsa o sayfadaki duyurunun ekini, secim varsa o dönem ve sınıf seçilmiş halini. asil: aşağıdaki tur. İkisi de yoksa istek atmaz, yalnızca sekmede yazan numarayı söyler.
+async function obsSekmesinde({ ad, beklenen = [], dugme, baslik, secim, asil, hedef, yalnizBak, adlar, tekSekme, saltOkunan }) {
   const yazi = (e) => e.textContent.replace(/\s+/g, " ").trim(), numarasi = (b) => [...b.querySelectorAll("a, span, p, h1, h2, h3, h4, h5, h6")].map((e) => yazi(e).match(/^(\d{11}) ?- ?\p{L}/u)?.[1]).find(Boolean) ?? null, no = numarasi(document);
   // Uygulamadaki teknik rapor için (baglanti.js, "izBirak"): yalnızca sayılar ve menüde aranan adlar.
   const iz = () => { const l = [...document.querySelectorAll('a[onclick*="menu_close"]')], adlari = l.map(yazi); let cerceve = "yok"; try { cerceve = document.getElementById("IFRAME1").contentWindow.location.pathname; } catch { /* yok ya da başka sitede */ } return { sayfa: document.readyState, menu: l.length, imzali: document.querySelectorAll('a[onclick*="start.aspx?gkm="], a[href*="start.aspx?gkm="]').length, gecis: document.querySelectorAll("a[href*=btnGecisYap]").length, cerceve, yok: beklenen.filter((x) => !adlari.includes(x)) }; };
@@ -108,17 +109,23 @@ async function obsSekmesinde({ ad, beklenen = [], dugme, baslik, asil, hedef, ad
     const a = [...b.querySelectorAll('a[onclick*="menu_close"]')].find((x) => yazi(x) === ad), yol = a && `${a.getAttribute("href")} ${a.getAttribute("onclick")}`.match(/[^\s'"(]*start\.aspx\?gkm=[^\s'")]+/)?.[0], adres = yol && new URL(yol, location.href);
     if (adres?.origin !== location.origin) throw "istek"; return iste(adres.href);
   };
-  const sorun = (h) => (["giris", "istek"].includes(h) ? h : "ag");
+  const sorun = (h) => (["giris", "istek", "donem"].includes(h) ? h : "ag"), ayniSite = (yol, taban) => { const u = new URL(yol, taban); if (u.origin !== location.origin) throw "istek"; return u.href; };
   // Duyurunun eki: düğmesi sayfanın formunu gönderir, cevapta dosyanın imzalı bağlantısı yazar. OBS bunu duyuruyu açmak saymıyor. Düğmenin satırında başka bir başlık varsa liste az önce değişmiştir, istenmez. Dosyanın her baytı bir karakter olarak döner.
   const dosya = async (r) => {
     const b = belge(r), f = b.forms[0], a = [...b.querySelectorAll("#grdDuyurular a[href]")].find((x) => x.getAttribute("href").includes(`'${dugme}'`)); if (!f || !a || !yazi(a.closest("tr")).includes(baslik)) throw "istek";
-    const ayniSite = (yol, taban) => { const u = new URL(yol, taban); if (u.origin !== location.origin) throw "istek"; return u.href; }, body = new URLSearchParams(new FormData(f)); body.set("__EVENTTARGET", dugme);
+    const body = new URLSearchParams(new FormData(f)); body.set("__EVENTTARGET", dugme);
     const yol = (await iste(ayniSite(f.getAttribute("action"), r.adres), { method: "POST", body })).metin.match(/prolizPopup\('([^']*start\.aspx\?gkm=[^']+)'/)?.[1]; if (!yol) throw "istek";
     const d = await iste(ayniSite(yol, location.href), {}, "arrayBuffer"), u = new Uint8Array(d.metin); d.metin = ""; for (let i = 0; i < u.length; i += 32768) d.metin += String.fromCharCode(...u.subarray(i, i + 32768)); return d;
   };
-  if (ad) try { const r = await sayfa(document, ad); return { ...(dugme ? await dosya(r) : r), no }; } catch (h) { return { hata: sorun(h) }; }
+  // Bölüm Ders Programı'nın formu dönemi ve sınıfı tek gönderimde alıyor. Sekmede görünen sayfa değişmez. OBS'nin sunmadığı bir dönem seçilemez, istenmez.
+  const sec = async (r) => {
+    const f = belge(r).forms[0]; let secili = true;
+    for (const [k, deger] of Object.entries(secim)) { const s = f?.elements[k]; if (!s) throw "istek"; if (s.value === deger) continue; secili = false; s.value = deger; if (s.value !== deger) throw k === "cmbDonemler" ? "donem" : "istek"; }
+    if (secili) return r; const body = new URLSearchParams(new FormData(f)); body.set("__EVENTTARGET", "cmbSinif"); return iste(ayniSite(f.getAttribute("action"), r.adres), { method: "POST", body });
+  };
+  if (ad) try { const r = await sayfa(document, ad); return { ...(dugme ? await dosya(r) : secim ? await sec(r) : r), no }; } catch (h) { return { hata: sorun(h) }; }
 
-  // Tur: numara değişir (OBS'nin "Geçiş Yap"ı), ötekinin sayfaları okunur, asıl numaraya dönülür. Hepsi burada tek seferde olur: Orb kapansa da dönüş tamamlanır. hedef yoksa yalnızca asıl numaranın açık olduğuna bakılır, değilse dönülür.
+  // Tur: numara değişir (OBS'nin "Geçiş Yap"ı), ötekinin sayfaları okunur, asıl numaraya dönülür. Hepsi burada tek seferde olur: Orb kapansa da dönüş tamamlanır. hedef yoksa yalnızca asıl numaranın açık olduğuna bakılır, değilse dönülür; yalnizBak varsa dönülmez de.
   // dondu: OBS'de asıl numaranın açık olduğu görüldü. Okunan numara da, dönüş de ana sayfaya sorularak anlaşılır.
   // eskimis: sekmede yazan numara oturumunki değil, okunanın kimin olduğuna güvenilmez. dolu: kullanıcı OBS'de bir iş yapıyor.
   const ANA = `${location.pathname}?curOp=0`, ana = async () => belge(await iste(ANA));
@@ -139,7 +146,7 @@ async function obsSekmesinde({ ad, beklenen = [], dugme, baslik, asil, hedef, ad
   try {
     let b = await ana(), sayfalar = {}, dondu = false; const acik = numarasi(b), donuk = !!hedef || acik === asil;
     if (acik !== no) { basladi = !!acik && bosta(); return { eskimis: true, dondu: donuk }; }
-    if (!hedef && donuk) return { dondu: true };
+    if (!hedef && (donuk || yalnizBak)) return { dondu: donuk };
     if (!bosta()) return { dolu: true, dondu: donuk };
     basladi = true; document.body.append(ortu); ortu.showModal();
     if (hedef) try {
@@ -190,7 +197,7 @@ chrome.runtime.onMessage.addListener((istek, gonderen, cevapla) => {
   if (istek?.kaynak === "obsAc") { obsAc(gonderen.tab).then(() => cevapla(true), () => cevapla(false)); return true; }
   if (istek?.kaynak === "drive") { driveIstegi(istek).then(cevapla, () => cevapla(null)); return true; }
   if (istek?.kaynak === "google") { googleJetonu(istek).then(cevapla, () => cevapla(null)); return true; }
-  (istek?.kaynak === "obs" ? enCok({ tur: 240000, ek: 120000 }[istek.sayfa] ?? 45000, obsGetir(istek)).catch(() => ({ hata: "ag" })) : getir(istek)).then(cevapla); return true;
+  (istek?.kaynak === "obs" ? enCok({ tur: 240000, ek: 120000, bolum: 120000 }[istek.sayfa] ?? 45000, obsGetir(istek)).catch(() => ({ hata: "ag" })) : getir(istek)).then(cevapla); return true;
 });
 
 // Düğme: kapatılmış izinleri yeniden ister (tıklamadan hemen sonra istenmezse tarayıcı reddeder), sonra açık Orb sekmesine gider ya da yenisini açar. İzin yeni verildiyse açık sekme boştur (Firefox güncellemede yeni adresin iznini kendiliğinden vermiyor), yenilenir.

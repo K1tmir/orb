@@ -3,7 +3,7 @@ import { ac, adres } from "./surucu.mjs"; import { DENETIM } from "../surucu.mjs
 const d = (ad, ok, ek = "") => { if (!ok) kotu++; console.log(ok ? "ok " : "HATA", ad, ok ? "" : ek); };
 const secili = () => J(`[...kok.querySelectorAll('.ay-gun[aria-pressed="true"]')].map(e=>e.dataset.gun).join()`), liste = () => J(`kok.querySelector(".gun-isleri")?.innerText.replace(/\\s+/g," ")??""`), hash = () => J("location.hash"), odak = () => J("document.activeElement.id");
 const gorunur = (s) => J(`(()=>{const r=kok.querySelector(${JSON.stringify(s)}).getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight-56})()`);
-for (const w of [320, 360, 390, 768, 1024, 1088]) for (const y of ["#takvim", "#takvim/ay/2026-11", "#takvim/ay/2027-01", "#takvim/akademik", "#takvim/kulupler", "#takvim/kulupler/tumu"]) {
+for (const w of [320, 360, 390, 768, 1024, 1088]) for (const y of ["#takvim", "#takvim/ay/2026-11", "#takvim/ay/2027-01", "#takvim/akademik", "#takvim/kulupler", "#takvim/kulupler/tumu", "#takvim/plan", "#takvim/plan/mezuniyet", "#takvim/plan/ortak"]) {
   await t.boyut(w, 844); await t.git(adres(y)); const s = await J(`(()=>{const x=document.documentElement,k=kok.querySelector(".tablo.ay"),b=[...kok.querySelectorAll(".ay-gun")].map(e=>e.getBoundingClientRect());return [x.scrollWidth-x.clientWidth,k?k.scrollWidth-k.clientWidth:0,k?new Set(b.map(r=>Math.round(r.left))).size:7,b.every(r=>r.height>=44&&r.width>=39)]})()`);
   d(`${w} ${y}: yana kaymaz, yedi sütun, günler dokunulur boyda`, s.join() === "0,0,7,true", s.join());
 }

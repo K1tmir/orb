@@ -69,6 +69,7 @@ const durumlar = () => h`<section class="durumlar"><h2><a href="#ayarlar" id="du
 const SISTEM_IKON = {
   ieulearn: svg('<path class="d" d="M12 5.500 2.800 9.700 12 14l9.200-4.300z"/><path d="M6 14v3.200c1.700 1.500 3.700 2.100 6 2.100s4.300-.6 6-2.100V14"/>'), obs: svg('<path class="d" d="M12 3.800 3.500 8.500h17z"/><path d="M6 12v5.500M12 12v5.500M18 12v5.500M3.500 21h17"/>'),
   panopto: svg('<rect x="2.800" y="5" width="18.400" height="14" rx="3"/><path class="d" d="M10.500 9.700v4.600l3.800-2.300z"/>'), webmail: IKON.mesajlar, sinav: svg('<rect x="4.500" y="3.500" width="15" height="17.500" rx="3"/><path d="M8 9.500l1.500 1.500L12.500 8M8 16h8M15.500 9.500h.500"/>'),
+  acilan: svg('<circle class="d" cx="5" cy="6.500" r="1.300"/><circle class="d" cx="5" cy="12" r="1.300"/><circle class="d" cx="5" cy="17.500" r="1.300"/><path d="M9.500 6.500h11M9.500 12h11M9.500 17.500h11"/>'),
 };
 const sistemSimgeleri = () => { const l = Object.keys(SISTEMLER).map(durumBilgisi).filter((d) => okuma.sistem[d.id] === "guncel" || d.sorunlu); return h`<a href="#ayarlar" id="sistem-simgeleri" title="Bağlı sistemler">${l.map((d) => { const acik = okuma.sistem[d.id] === "guncel"; return h`<span class="sistem" data-acik="${String(acik)}">${SISTEM_IKON[d.id]}<span class="gizli">${d.ad}: ${acik ? "çevrimiçi" : kucuk(d.etiket)}. </span></span>`; })}</a>`; };
 
@@ -85,7 +86,7 @@ function iskelet(yer, ders, icerik) {
 const baslik = (ad, alt) => h`<header class="bas"><h1 id="baslik" tabindex="-1">${ad}</h1>${alt && h`<p>${alt}</p>`}</header>`;
 const secici = (etiket, liste, secili) => h`<nav class="secici" aria-label="${etiket}">${liste.map(([id, ad, adres, n]) => h`<a href="${adres}" ${id === secili && h`aria-current="page"`}>${ad}${n > 0 && h` <span>${n}</span>`}</a>`)}</nav>`;
 // Kısa uyarı: ne oldu, veri ne zamandan, ne yapılacak. Uzun açıklaması Ayarlar'da.
-const not = (sistemler) => { const l = sorunlular(sistemler); return l.length > 0 && h`<ul class="uyarilar">${l.map((d) => h`<li data-durum="${okuma.sistem[d.id]}"><strong>${d.ad}: ${kucuk(d.etiket)}.</strong> ${d.eksik && `${d.eksik}. `}${{ dolu: "Orada Not Listesi’ne geçince okunur. ", dil: "Orada Türkçe’ye geçince okunur. " }[okuma.sistem[d.id]]}${d.son ? h`Son okuma ${zaman(d.son)}.` : "Hiç okunmadı."} ${d.eylem}</li>`)}</ul>`; };
+const not = (sistemler) => { const l = sorunlular(sistemler); return l.length > 0 && h`<ul class="uyarilar">${l.map((d) => h`<li data-durum="${okuma.sistem[d.id]}"><strong>${d.ad}: ${kucuk(d.etiket)}.</strong> ${d.eksik && `${d.eksik}. `}${{ dolu: "Orada Not Listesi’ne geçince okunur. ", dil: "Orada Türkçe’ye geçince okunur. ", izin: "Araç çubuğundaki Orb düğmesine basınca yeniden sorulur. " }[okuma.sistem[d.id]]}${d.son ? h`Son okuma ${zaman(d.son)}.` : "Hiç okunmadı."} ${d.eylem}</li>`)}</ul>`; };
 const derssiz = () => dersler().length === 0 && h`<div class="kart toplamlar">${bos(["ieulearn", "obs"], "Bu dönem dersin yok.")}</div>`; // dönem arasında herkes böyle
 const kart = (ad, icerik, link, sinif = "") => h`<section class="kart ${sinif}"><header><h2>${ad}</h2>${link}</header>${icerik}</section>`;
 const cubuk = (oran) => h`<span class="cubuk" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, oran))}%"></i></span>`;
@@ -210,7 +211,8 @@ const mesajOku = (m, yol) => h`<article class="kart okuma" aria-labelledby="okum
 let butunGunler = false;
 function programKarti() {
   const prog = okunmus("obs") ? HAFTALIK.filter(dersin()) : [];
-  if (!prog.length) return kart("Ders programı", bos(["obs"], "Ders programı yok."), null, "program");
+  const davet = !!DERSLERIN_SONU && (SIMDI >= DERSLERIN_SONU || SIMDI < DERSLERIN_BASI || (mevsimKodu(AKADEMIK_OKUL, SIMDI)[5] > 2 && !prog.length)) && donemPlani.davet(); // dersler bitti, yenisi başlamadı. Yaz okulunda (3) dersi olmayan için bütün yaz öyle
+  if (!prog.length) return kart("Ders programı", h`${(!davet || !okunmus("obs")) && bos(["obs"], "Ders programı yok.")}${davet}`, null, "program");
   const pzt = gunEkle(SIMDI, 1 - (SIMDI.getDay() || 7)), dk = (x) => +x.slice(0, 2) * 60 + +x.slice(3), simdi = SIMDI.getHours() * 60 + SIMDI.getMinutes();
   const hafta = [...prog, ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => ekDersler(isoGun(gunEkle(pzt, i))))], ilk = Math.min(...hafta.map((d) => dk(d.bas))), sira = (d) => Math.round((dk(d.bas) - ilk) / SAAT_ARASI), son = Math.max(...hafta.map((d) => sira(d) + d.saat));
   const gelinmeyen = (d) => kacan(d.ders, dersSaatleri(`${isoGun(SIMDI)}T${d.bas}`, d.saat)).length;
@@ -221,7 +223,7 @@ function programKarti() {
   });
   return kart("Ders programı", h`<div class="gunler${butunGunler ? " hepsi" : ""}" style="--son:${son};--sutun:${gunler.map(({ l }) => (l.length ? "minmax(0,1fr)" : "minmax(0,.75fr)")).join(" ")}">
     <div class="saat-izi" aria-hidden="true">${Array.from({ length: son }, (_, r) => h`<span style="grid-row:${r + 2}">${iki(Math.floor((ilk + r * SAAT_ARASI) / 60))}:${iki((ilk + r * SAAT_ARASI) % 60)}</span>`)}</div>
-    ${gunler.map(({ t, l, olan, bugun, yok }) => h`<section class="gun${bugun ? " bugun" : ""}${l.length ? "" : " bos-gun"}"><h3>${buyuk(gunAdi(t))} <small>${gunEtiketi(t, gunAy(t))}${bugun && ", bugün"}${yok && `, ${yok}`}</small></h3>${l.length ? h`<ul>${l.map((b) => h`<li style="grid-row:${b.bas + 1}/${b.bit + 1}">${b.dersler.map((d) => h`<a class="ders-kutu" data-ders="${d.ders}" href="#ders/${d.ders}" title="${dersBul(d.ders).ad}"><strong>${dersBul(d.ders).kisa}</strong><span>${d.bas}–${d.bit}</span><span>${d.yer}</span>${olan.some((x) => x.iptal && x.ders === d.ders && x.bas === d.bas && !d.ek) && h`<b>Yapılmıyor</b>`}${bugun && olan.some((x) => !x.iptal && x.ders === d.ders && x.bas === d.bas) && h`${dk(d.bas) <= simdi && simdi < dk(d.bit) && h`<b>Şu an</b>`}${gelinmeyen(d) > 0 && h`<b class="kirmizi">${gelinmeyen(d)} saat gelmedin</b>`}`}</a>`)}</li>`)}</ul>` : h`<p class="soluk">Ders yok</p>`}</section>`)}</div>`, h`<button type="button" class="yazi butun-gunler" id="butun-gunler" data-eylem="butun-gunler" aria-expanded="${String(butunGunler)}">Bütün günler</button><a href="#devamsizlik/${isoGun(SIMDI)}">Gelmedim yaz</a>`, "program");
+    ${gunler.map(({ t, l, olan, bugun, yok }) => h`<section class="gun${bugun ? " bugun" : ""}${l.length ? "" : " bos-gun"}"><h3>${buyuk(gunAdi(t))} <small>${gunEtiketi(t, gunAy(t))}${bugun && ", bugün"}${yok && `, ${yok}`}</small></h3>${l.length ? h`<ul>${l.map((b) => h`<li style="grid-row:${b.bas + 1}/${b.bit + 1}">${b.dersler.map((d) => h`<a class="ders-kutu" data-ders="${d.ders}" href="#ders/${d.ders}" title="${dersBul(d.ders).ad}"><strong>${dersBul(d.ders).kisa}</strong><span>${d.bas}–${d.bit}</span><span>${d.yer}</span>${olan.some((x) => x.iptal && x.ders === d.ders && x.bas === d.bas && !d.ek) && h`<b>Yapılmıyor</b>`}${bugun && olan.some((x) => !x.iptal && x.ders === d.ders && x.bas === d.bas) && h`${dk(d.bas) <= simdi && simdi < dk(d.bit) && h`<b>Şu an</b>`}${gelinmeyen(d) > 0 && h`<b class="kirmizi">${gelinmeyen(d)} saat gelmedin</b>`}`}</a>`)}</li>`)}</ul>` : h`<p class="soluk">Ders yok</p>`}</section>`)}</div>${davet}`, h`<button type="button" class="yazi butun-gunler" id="butun-gunler" data-eylem="butun-gunler" aria-expanded="${String(butunGunler)}">Bütün günler</button><a href="#devamsizlik/${isoGun(SIMDI)}">Gelmedim yaz</a>`, "program");
 }
 // Okulun sayfasındaki akademik takvim. OBS'ye bağlı değil, giriş istemez.
 const AKADEMIK_ADRES = "https://www.ieu.edu.tr/tr/akademik-takvim";
@@ -444,7 +446,7 @@ function sayfaAy(p, id) {
   return h`${not(["ieulearn", "obs"])}<div class="ay-duzen">${uyari.length > 0 && h`<div class="ay-uyari">${uyari}</div>`}<div><nav class="aylar" aria-label="Ay"><h2 aria-live="polite">${buyuk(ayYil(ilk))}</h2>${ay !== buAy && h`<a class="yazi" href="#takvim/ay/${buAy}">Bu ay</a>`}${ok(-1, "Önceki", "ay-onceki")}${ok(1, "Sonraki", "ay-sonraki")}</nav>${ayTablosu(ilk, acik, secili)}${!acik && ayGunKarti(secili)}</div>${acik ? isOku(acik, `#takvim/ay/${ay}`) : siradakilerKarti()}</div>`;
 }
 const TAKVIM = { ay: ["Ay", sayfaAy],
-  akademik: ["Akademik", sayfaAkademik], kulupler: ["Kulüpler", sayfaKulupler] };
+  akademik: ["Akademik", sayfaAkademik], kulupler: ["Kulüpler", sayfaKulupler], plan: ["Dönem planı", donemPlani.sayfa] };
 const sayfaTakvim = (k, ay, id) => { if (!Object.hasOwn(TAKVIM, k)) k = "ay"; return h`${baslik("Takvim")}${secici("Takvim görünümü", Object.entries(TAKVIM).map(([id, [ad]]) => [id, ad, `#takvim/${id}`]), k)}${kayipYildizSatiri()}${TAKVIM[k][1](ay, id)}`; };
 
 // ---------- Devamsızlık ----------
@@ -1326,7 +1328,7 @@ const sayfaAyarlar = () => h`${baslik("Ayarlar")}
   ${ayarGrubu("Görünüm", h`<li>${ayarIci(IKON.tema, "Tema")}<span class="secenek" role="group" aria-label="Tema">${TEMALAR.map(([id, ad]) => h`<button type="button" id="tema-${id}" data-eylem="tema" data-id="${id}" aria-pressed="${String(durum.tema === id)}">${ad}</button>`)}</span></li>`)}
   ${UYGULAMA && girisKarti()}
   ${senkronKarti()}
-  ${ayarGrubu("Verilerin", h`${ayarDugmesi("yedek-al", INDIR, "Yedek al", "Yalnızca senin yazdıkların. Okuldan gelen notlar ve mailler içinde yok.")}${ayarDugmesi("yedek-yukle", IKON.yukle, "Yedekten geri yükle")}<li><a href="#ai">${ayarIci(IKON.metin, "Düz metin", "Kopyala ya da yapay zekaya okut", OK)}</a></li>`, h`<input type="file" id="yedek-dosya" accept=".json,application/json" hidden>`)}
+  ${ayarGrubu("Verilerin", h`${ayarDugmesi("yedek-al", INDIR, "Yedek al", "Yalnızca senin yazdıkların ve eklediğin arkadaş kodları. Okuldan gelen notlar ve mailler içinde yok.")}${ayarDugmesi("yedek-yukle", IKON.yukle, "Yedekten geri yükle")}<li><a href="#ai">${ayarIci(IKON.metin, "Düz metin", "Kopyala ya da yapay zekaya okut", OK)}</a></li>`, h`<input type="file" id="yedek-dosya" accept=".json,application/json" hidden>`)}
   <a class="surpriz" href="#dusun">${IKON.surpriz}<span class="gizli">Sürpriz</span></a>`;
 
 // Sürpriz (#dusun): metin dusun.js'te. Aynı sayfa yeniden çizilince baştan belirmez.
@@ -1337,15 +1339,15 @@ const sayfaDusun = () => h`<article class="dusun${suAnki !== "dusun" ? " belir" 
   <p class="kunye">Çeviren: Siyaveş Azeri. İdealin Diyalektiği, Yordam Kitap, 2020.</p></div></article>`;
 
 // Yedek: yalnızca öğrencinin kendi kayıtları. Geri yüklerken tanınmayan alan alınmaz, türü tutmayan dosya hiç yüklenmez.
-const YEDEK_TURU = "oasis-yedek", YEDEK_ALANLARI = { tema: "string", okunan: "array", biten: "array", sessiz: "object", yoklama: "object", sinir: "object", agirlik: "object", yokSecim: "object", ekDers: "array", dersYok: "array", sinavSecim: "object", yildiz: "array", yildizBilgi: "object", akademikTur: "string", kulup: "object", etkinlik: "object", tarihler: "object", planlar: "array", plan: "string", etkiTuru: "string", aktsSinir: "string", defter: "object" };
+const YEDEK_TURU = "oasis-yedek", YEDEK_ALANLARI = { tema: "string", okunan: "array", biten: "array", sessiz: "object", yoklama: "object", sinir: "object", agirlik: "object", yokSecim: "object", ekDers: "array", dersYok: "array", sinavSecim: "object", yildiz: "array", yildizBilgi: "object", akademikTur: "string", kulup: "object", etkinlik: "object", tarihler: "object", planlar: "array", plan: "string", etkiTuru: "string", aktsSinir: "string", defter: "object", donemPlani: "object", planAyari: "object", arkadaslar: "object", doluSaat: "object" };
 const turu = (x) => (Array.isArray(x) ? "array" : x === null ? "null" : typeof x);
 function yedekOku(yazi) {
   let y; try { y = JSON.parse(yazi); } catch { return null; }
   if (y?.tur !== YEDEK_TURU || y.surum !== 1 || turu(y.kayit) !== "object") return null;
-  const l = Object.entries(YEDEK_ALANLARI).filter(([ad]) => ad in y.kayit), k = Object.fromEntries(l.map(([ad]) => [ad, y.kayit[ad]]));
+  const l = Object.entries(YEDEK_ALANLARI).filter(([ad]) => ad in y.kayit), k = adlariTasi(Object.fromEntries(l.map(([ad]) => [ad, y.kayit[ad]])));
   const dizi = (x) => (x ?? []).every((v) => typeof v === "string"), sayiMi = (v) => Number.isFinite(v);
   if (l.some(([ad, tur]) => turu(k[ad]) !== tur) || ![k.okunan, k.biten, k.yildiz, k.dersYok].every(dizi) || !(k.ekDers ?? []).every((e) => typeof e?.ders === "string" && /^\d{4}-\d\d-\d\d$/.test(e.gun) && !isNaN(new Date(`${e.gun}T00:00`)) && TELAFI_SAATLERI.includes(e.bas) && Number.isInteger(e.saat) && e.saat > 0 && e.saat < 7) || !Object.entries(k.tarihler ?? {}).every(([id, x]) => /^[\da-f-]{36}$/.test(id) && typeof x?.ad === "string" && !!x.ad.trim() && gecerliGun(x.gun) && /^(([01]\d|2[0-3]):[0-5]\d)?$/.test(x.saat) && typeof x.ders === "string" && ["string", "undefined"].includes(typeof x.not)) || !Object.values(k.sinir ?? {}).every(sayiMi) || ![k.sessiz, k.defter].every((x) => Object.values(x ?? {}).every((v) => typeof v === "string")) || !Object.values(k.yoklama ?? {}).every((v) => turu(v?.gun) === "object" && sayiMi(v.elle))
-    || !Object.values(k.agirlik ?? {}).every((v) => turu(v) === "object") || !(k.planlar ?? [{ id: "p1", ders: {}, tekrar: {} }]).every((p) => typeof p?.id === "string" && turu(p.ders) === "object" && turu(p.tekrar) === "object") || k.planlar?.length === 0) return null;
+    || !Object.values(k.agirlik ?? {}).every((v) => turu(v) === "object") || !(k.planlar ?? [{ id: "p1", ders: {}, tekrar: {} }]).every((p) => typeof p?.id === "string" && turu(p.ders) === "object" && turu(p.tekrar) === "object") || k.planlar?.length === 0 || !donemPlani.gecerliMi(k.donemPlani ?? {}) || !donemPlani.ayarGecerliMi(k.planAyari ?? {}) || !donemPlani.arkadasGecerliMi(k.arkadaslar ?? {}) || !donemPlani.doluGecerliMi(k.doluSaat ?? {})) return null;
   return k;
 }
 EYLEMLER["yedek-al"] = () => dosyaIndir(`orb-yedek-${isoGun(SIMDI)}.json`, JSON.stringify({ tur: YEDEK_TURU, surum: 1, tarih: isoAn(SIMDI), kayit: Object.fromEntries(Object.keys(YEDEK_ALANLARI).filter((ad) => durum[ad] !== undefined).map((ad) => [ad, durum[ad]])) }, null, 1), "application/json");
@@ -1365,7 +1367,7 @@ EYLEMLER["butun-gunler"] = (_, e) => { butunGunler = !butunGunler; odakIste = e.
 // Dar ekranda tablo yana kayıyor: bugün ya da açık öğe görünür başlasın, hafta sonuna doğru pazartesi günü açılmasın.
 function cizildi() { kartlariIzle(); bagliDersler(); for (const e of kok.querySelectorAll(".tablo")) { const g = e.querySelector("[aria-current]") ?? e.querySelector(".bugun"); if (g) { const a = e.getBoundingClientRect(), b = g.getBoundingClientRect(); if (b.right > a.right) e.scrollLeft += b.right - a.right + 12; } } }
 // Aynı listede başka öğe açılınca liste yerinde kalır.
-const sayfaKimligi = (yol) => { const [yer, ...son] = yol.split("/"); return yer === "mesajlar" ? mesajAdresi(son).yol : yer === "devamsizlik" ? yer : yer === "takvim" && son[0] !== "akademik" ? `takvim/${son[0] === "kulupler" ? son[0] : "ay"}` : yol; };
+const sayfaKimligi = (yol) => { const [yer, ...son] = yol.split("/"); return yer === "mesajlar" ? mesajAdresi(son).yol : yer === "devamsizlik" ? yer : yer === "takvim" && !["akademik", "plan"].includes(son[0]) ? `takvim/${son[0] === "kulupler" ? son[0] : "ay"}` : yol; };
 function sayfayiCiz(yol) {
   if (yol[0] !== "notlar" || !["mufredat", "plan"].includes(yol[1])) { senaryoAcik = false; mufredatSuz = "hepsi"; } if (yol[0] !== "ayarlar") ayirSoruluyor = false;
   const yer = Object.hasOwn(SAYFALAR, yol[0]) ? yol[0] : "bugun", [ad, sayfa] = SAYFALAR[yer], ders = yer === "ders" && dersBul(yol[1]);
@@ -1380,7 +1382,7 @@ function bittiSonrasi(id, sonraki, listeden) {
 }
 function sinirYazildi(id, y) { for (const k of kok.querySelectorAll(`[data-sayac="${CSS.escape(id)}"]`)) { k.classList.toggle("sinirda", sinirda(y)); k.querySelector(".kalan").textContent = kalanSaat(y); k.querySelector(".cubuk").outerHTML = yokCubugu(y); } }
 // Toplam zaten tıklanan yerde değişiyor: bildirim yerine yalnızca ekran okuyucuya söylenir.
-function yoklamaBildir(metin, geri) { yoklamaGeri = geri ?? null; document.getElementById("bildirim").innerHTML = ""; soyle.textContent = metin; }
+function yoklamaBildir(metin, geri) { if (!chrome.runtime?.id) return bildir(metin); /* saklanamadı, bunu herkes görmeli */ yoklamaGeri = geri ?? null; document.getElementById("bildirim").innerHTML = ""; soyle.textContent = metin; }
 const soyle = document.createElement("p"); soyle.className = "gizli"; soyle.setAttribute("role", "status"); document.body.append(soyle);
 // Dar ekranda seçilen günün dersleri takvimin altında kalıyor, görünür yap.
 addEventListener("hashchange", () => { if (yoklamaGeri) { yoklamaGeri = null; ciz(); } if (/^devamsizlik\/.{10}$/.test(adres()) && matchMedia("(max-width: 72rem)").matches) document.getElementById("gun-baslik")?.scrollIntoView({ block: "nearest" }); });

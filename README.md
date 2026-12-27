@@ -71,6 +71,7 @@ Orb Chromium, Firefox ve Waterfox'ta uydurma bir okulla denendi. Chrome ve Edge 
 | `eklenti/ortak.js`, `arayuz.js`, `arayuz.css` | Arayüz. |
 | `eklenti/ornek.js` | "Örnekle gez"in uydurma verisi. Tasarım testleri de bunu kullanır. |
 | `eklenti/dersler.js` | Okulun herkese açık AKTS kataloğundan ders adları ve derslerin simgeleri. |
+| `eklenti/mufredat.js` | Okulun herkese açık müfredat sayfalarından derslerin sınıfı ve dönemi. Dönem planı kullanır. |
 | `eklenti/dusun.js` | Ayarlar'daki sürprizin metni: E. V. İlyenkov, çeviren Siyaveş Azeri, Yordam Kitap. |
 | `logo/` | Logo dosyaları ve kullanım kılavuzu. |
 
@@ -102,4 +103,4 @@ sh test/tasarim/hepsi.sh
 
 ## Lisans
 
-Kod [MIT lisanslı](LICENSE). Lisans üniversitenin adını, markalarını ve `eklenti/dersler.js` ile testlerdeki takvimde duran okul verilerini ve `eklenti/dusun.js` içindeki yazıyı kapsamaz; yazı çevirmenin ve yayınevinin izniyle duruyor.
+Kod [MIT lisanslı](LICENSE). Lisans üniversitenin adını, markalarını ve `eklenti/dersler.js`, `eklenti/mufredat.js` ile testlerdeki takvimde duran okul verilerini ve `eklenti/dusun.js` içindeki yazıyı kapsamaz; yazı çevirmenin ve yayınevinin izniyle duruyor.

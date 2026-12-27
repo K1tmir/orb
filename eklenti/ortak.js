@@ -13,7 +13,7 @@ const kendiKaydi = () => ({ ...durum, yazan: SEKME });
 async function sakla(alanlar) {
   if (ornek) return true;
   try { await chrome.storage.local.set(alanlar); return true; } catch { /* dolu ya da eklenti güncellendi */ }
-  if (!chrome.runtime?.id) { eklentiEski = true; bildir("Saklanamadı. Eklenti güncellendi, sayfayı yenile."); return false; }
+  if (!chrome.runtime?.id) { eklentiEski = true; bildir(ESKI_SEKME); return false; }
   if (alanlar.afis) return false;
   afisler = {};
   try { await chrome.storage.local.remove("afis"); await chrome.storage.local.set(alanlar.kendi ? { ...alanlar, kendi: kendiKaydi() } : alanlar); return true; } // bu arada yeni bir şey yazıldıysa eskisi üstüne gelmesin
@@ -23,7 +23,7 @@ const temaUygula = () => { document.documentElement.dataset.tema = durum.tema; }
 function degistir(f) { const once = yaprak(durum); f(durum); damgala(once); temaUygula(); sakla({ kendi: kendiKaydi() }); esitleSonra(); }
 
 // Sistemlerin hali, yenile.js yazar. icerik "ilk" iken yalnızca kurulum sayfası görünür. eksik: okunamayan bölümlerin adları.
-let okuma = { icerik: "ilk", cap: false, sistem: { ieulearn: "hic", obs: "hic", panopto: "hic", webmail: "hic", sinav: "hic" }, son: {}, eksik: {}, obsNotu: "", eskiKayit: "" }; // obsNotu: OBS okundu ama bir şey eksik (öteki numara, eski dönem). eskiKayit: dersi bitmiş görünen öteki programın adı
+let okuma = { icerik: "ilk", cap: false, sistem: { ieulearn: "hic", obs: "hic", panopto: "hic", webmail: "hic", sinav: "hic", acilan: "hic" }, son: {}, eksik: {}, obsNotu: "", eskiKayit: "" }; // obsNotu: OBS okundu ama bir şey eksik (öteki numara, eski dönem). eskiKayit: dersi bitmiş görünen öteki programın adı
 let sonBakis = ""; // önceki bakışın bittiği an. Bir şeyin yeni olduğunu eklentinin önceki okuması söyler: ilk, onu ilk gördüğü an; ilk okumada gelenlerde yok.
 const yeniMi = (x) => !!x.ilk && x.ilk > sonBakis;
 
@@ -92,6 +92,7 @@ function sonrakiDers(ders) {
 // Kulüp etkinlikleri. durum.kulup: { kulübün adı: 1 }, durum.etkinlik: { kimlik: etkinliğin işaretlendiği andaki hali }. Sitede duruyorsa sitedeki hali geçer. yok: bitmeden siteden kalkmış ya da günü değişmiş.
 const kulupSecili = (ad) => Object.hasOwn(durum.kulup ?? {}, ad), etkinlikIsaretli = (id) => Object.hasOwn(durum.etkinlik ?? {}, id);
 const kulupKullaniliyor = () => adres().startsWith("takvim/kulupler") || Object.keys({ ...durum.kulup, ...durum.etkinlik }).length > 0;
+const planAcik = () => adres().startsWith("takvim/plan");
 const isaretliEtkinlikler = () => Object.entries(durum.etkinlik ?? {}).map(([id, e]) => ETKINLIKLER?.find((x) => x.id === id) ?? { ...e, id, yok: !!ETKINLIKLER && !gecti(e.bit) });
 let afisler = {}; // sitedeki yol → küçültülmüş afiş (yenile.js). Yalnızca bu cihazda durur, senkrona ve yedeğe girmez
 const gorunenEtkinlikler = () => [...(ETKINLIKLER ?? []).filter((e) => kulupSecili(e.kulup) || etkinlikIsaretli(e.id)), ...isaretliEtkinlikler().filter((e) => !ETKINLIKLER?.includes(e))].filter((e) => !gecti(e.bit)).sort(sirala("bas"));
@@ -196,15 +197,14 @@ document.addEventListener("click", (o) => { // açık OBS sekmesi varsa o öne g
 });
 // Sınav sitesi yılın çoğunda kapalı: girilmemiş ya da ulaşılamıyor olması ancak dersliği yazmayan bir sınava üç haftadan az kaldıysa uyarıdır.
 const sinavSitesiGerekmiyor = () => ["hic", "giris", "ulasilamadi"].includes(okuma.sistem.sinav) && !sinavlar().some((s) => !s.yer && !gecti(s.tarih) && new Date(s.tarih) < gunEkle(SIMDI, 21));
-function durumBilgisi(id) {
-  const s = SISTEMLER[id], son = sonOkuma(id);
-  const okumaSozu = son ? h`Gördüklerin son okumadan: ${zaman(son)}.` : h`Henüz hiç okunmadı.`;
-  const giris = id === "panopto"
+// Açılan dersler listesi yalnızca dönem planında gerekir, orada da okunması denenene kadar uyarı değildir.
+const listeGerekmiyor = () => okuma.sistem.acilan === "hic" || (okuma.sistem.acilan !== "guncel" && !planAcik());
+// Bir okumanın halinin sözleri. OBS'deki eski dönemin hali okuma.sistem'de durmuyor, kendi sonucundan yazılır (donem-plani.js).
+function halSozu(id, hal, eksik) {
+  const s = SISTEMLER[id], giris = id === "panopto"
     ? h`Panopto oturumu IEULearn’den açılıyor. IEULearn’e girdikten sonra bu bağlantıyı bir kez aç.`
     : h`Oturumun kapalı.`;
-  const obsNotu = id === "obs" && okuma.sistem.obs === "guncel" && okuma.obsNotu;
-  const kaldi = id === "obs" && okuma.obsKaldi && ["okunamadi", "ulasilamadi", "dolu", "kapali"].includes(okuma.sistem.obs) && okuma.obsNotu; // OBS öteki numarada kaldıysa başka sorun bunu gizlemesin
-  const b = obsNotu ? { etiket: "Eksik", neden: `${obsNotu}. `, is: `${s.i} aç` } : {
+  return {
     guncel: { etiket: "Güncel", neden: "" },
     kapali: { etiket: UYGULAMA ? "Giriş gerekli" : "Sekme kapalı", neden: UYGULAMA ? h`Orb kapanınca OBS oturumu da kapanıyor. ` : h`OBS yalnızca sekmesi açıkken yenileniyor. `, is: `${s.i} aç` },
     dolu: { etiket: "Başka sayfa açık", neden: h`OBS’de açık olan sayfadaki işin bozulmasın diye okunmadı. Not Listesi’ne geçince okunur. `, is: `${s.i} aç` },
@@ -213,8 +213,18 @@ function durumBilgisi(id) {
     izin: { etiket: "İzin gerekli", neden: h`Tarayıcı Orb’un bu siteyi okumasına izin vermiyor. Araç çubuğundaki Orb düğmesine basınca yeniden sorulur. ` },
     hic: { etiket: "Giriş gerekli", neden: h`${giris} `, is: id === "panopto" ? "Panopto’yu IEULearn’den aç" : `${s.e} giriş yap` },
     ulasilamadi: { etiket: "Ulaşılamadı", neden: h`Cevap vermedi, başka bir ağda açılabilir. `, is: "Tekrar dene" },
-    okunamadi: { etiket: "Okunamadı", neden: h`${okuma.eksik[id] ? `Sayfası beklenenden farklı: ${okuma.eksik[id]}.` : "Site açıldı ama sayfası beklenenden farklı, bir şeyler eksik olabilir."} `, is: `${s.i} aç` },
-  }[okuma.sistem[id]], bosta = id === "sinav" && sinavSitesiGerekmiyor(), eksik = obsNotu || (["okunamadi", "ulasilamadi"].includes(okuma.sistem[id]) && okuma.eksik[id]);
+    numara: { etiket: "Öteki numaran okunmadı", neden: `${eksik || "Öteki programın"} için OBS’de Geçiş Yap’a bas, sonra yeniden oku. `, is: `${s.i} aç` },
+    donem: { etiket: "Bu dönem yok", neden: "OBS bu dönemi sunmuyor. " },
+    okunamadi: { etiket: "Okunamadı", neden: h`${eksik ? `Sayfası beklenenden farklı: ${eksik}.` : "Site açıldı ama sayfası beklenenden farklı, bir şeyler eksik olabilir."} `, is: `${s.i} aç` },
+  }[hal];
+}
+function durumBilgisi(id) {
+  const s = SISTEMLER[id], son = sonOkuma(id);
+  const okumaSozu = son ? h`Gördüklerin son okumadan: ${zaman(son)}.` : h`Henüz hiç okunmadı.`;
+  const obsNotu = id === "obs" && okuma.sistem.obs === "guncel" && okuma.obsNotu;
+  const kaldi = id === "obs" && okuma.obsKaldi && ["okunamadi", "ulasilamadi", "dolu", "kapali"].includes(okuma.sistem.obs) && okuma.obsNotu; // OBS öteki numarada kaldıysa başka sorun bunu gizlemesin
+  const b = obsNotu ? { etiket: "Eksik", neden: `${obsNotu}. `, is: `${s.i} aç` } : halSozu(id, okuma.sistem[id], okuma.eksik[id]);
+  const bosta = id === "sinav" ? sinavSitesiGerekmiyor() : id === "acilan" && listeGerekmiyor(), eksik = obsNotu || (["okunamadi", "ulasilamadi"].includes(okuma.sistem[id]) && okuma.eksik[id]);
   return { id, ad: s.ad, ne: bosta ? h`${s.ne}. ${dis(s.adres, `${s.i} aç`)}` : s.ne, son, sorunlu: !bosta && (!!obsNotu || okuma.sistem[id] !== "guncel"), etiket: bosta ? "Şimdi gerekmiyor" : b.etiket, neden: h`${kaldi && `${kaldi}. `}${b.neden}`, eksik: [kaldi, eksik].filter(Boolean).join(". "), okuma: okumaSozu,
     eylem: b.is && (okuma.sistem[id] === "ulasilamadi" ? h`<button type="button" class="yazi" data-eylem="yenile">${b.is}</button>` : dis(s.adres, b.is)) };
 }
@@ -272,8 +282,9 @@ const sayfaDuzMetin = () => h`<h1 id="baslik" tabindex="-1">Düz metin</h1>
   <pre id="metin" class="duz" tabindex="0" aria-label="Düz metin">${duzMetin()}</pre>`;
 
 // ---------- Bildirim ve geri alma ----------
-let geriAl = null, bildirimSaati;
+let geriAl = null, bildirimSaati; const ESKI_SEKME = "Saklanamadı. Eklenti güncellendi, sayfayı yenile.";
 function bildir(metin, geri) {
+  if (!chrome.runtime?.id && !metin.includes("sayfayı yenile")) { metin = ESKI_SEKME; geri = null; } // bu sekme artık hiçbir şey saklayamıyor: "plana eklendi" gibi bir yazı sakla'nın uyarısını örtmesin
   geriAl = geri ?? null;
   const kutu = document.getElementById("bildirim");
   kutu.innerHTML = h`<p>${metin}</p>${geri && h`<button type="button" data-eylem="geri-al">Geri al</button>`}`;
