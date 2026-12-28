@@ -74,7 +74,7 @@ Orb Chromium, Firefox ve Waterfox'ta uydurma bir okulla denendi. Chrome ve Edge 
 | `eklenti/ornek.js` | "Örnekle gez"in uydurma verisi. Tasarım testleri de bunu kullanır. |
 | `eklenti/dersler.js` | Okulun herkese açık AKTS kataloğundan ders adları ve derslerin simgeleri. |
 | `eklenti/mufredat.js` | Okulun herkese açık müfredat sayfalarından derslerin sınıfı ve dönemi. Dönem planı kullanır. |
-| `eklenti/programlar.js` | Güz 2023'ten beri açılan derslerin şubeleri, hocaları ve saatleri. Dönem planı kullanır. |
+| `eklenti/programlar.js` | Güz 2023'ten beri açılan derslerin şubeleri, hocaları ve saatleri. [ieu.timetabler.app](https://ieu.timetabler.app)'ten alındı. Dönem planı kullanır. |
 | `eklenti/dusun.js` | Ayarlar'daki sürprizin metni: E. V. İlyenkov, çeviren Siyaveş Azeri, Yordam Kitap. |
 | `logo/` | Logo dosyaları ve kullanım kılavuzu. |
 
@@ -104,6 +104,12 @@ sh test/tasarim/hepsi.sh
 - Okul bir sayfasının yapısını değiştirirse o bölüm okunamaz. Orb bunu yazar, eski veriyi göstermeyi sürdürür.
 - Firefox'ta okula kapsayıcı sekmede ya da gizli pencerede girdiysen Orb o oturumu göremez.
 - Sayfa `https://k1tmir.github.io/orb/` adresinden geldiği için internet yokken Orb açılmaz.
+
+## Ders programlarının kaynağı
+
+Orb'un içinde gelen ders programları (`eklenti/programlar.js`), İEÜ öğrencilerinin yaptığı [ieu.timetabler.app](https://ieu.timetabler.app) sitesinden 28 Aralık 2026'da alındı. Orb'un o siteyle bağlantısı yoktur.
+
+*The course timetables bundled with Orb were taken from [ieu.timetabler.app](https://ieu.timetabler.app), a site made by IUE students, on 28 December 2026. Orb is not affiliated with it.*
 
 ## Lisans
 
