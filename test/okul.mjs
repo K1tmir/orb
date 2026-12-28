@@ -14,7 +14,7 @@ try {
   esit("düğmeye basılmadan duyuru okunmaz", say(/announcements/), 0); await t.foto("o-kurulum");
   await t.tik("#ilk-okuma"); await t.olsun("kurulu", 20000); await sakin(); await bekle(200);
   esit("kurulunca Bugün açılır", await J("[location.hash, document.title]"), ["#bugun", "Bugün | Orb"]); de("neyin okunduğunu söyler", /Okunan: IEULearn, Panopto, Webmail\./.test(await J("document.getElementById('bildirim').innerText")), await J("document.getElementById('bildirim').innerText"));
-  esit("sistemlerin hali", await J("okuma.sistem"), { ieulearn: "guncel", obs: "kapali", panopto: "guncel", webmail: "guncel", sinav: "giris", acilan: "hic" });
+  esit("sistemlerin hali", await J("okuma.sistem"), { ieulearn: "guncel", obs: "kapali", panopto: "guncel", webmail: "guncel", sinav: "giris" });
   await t.foto("o-bugun", true);
   const oku = () => J("await yenile(true); 1"), listele = (ifade) => J(ifade), hal = (id) => J(`[okuma.sistem.${id}, okuma.eksik.${id} ?? ""]`), git = async (y) => { await t.yol(y); return yazi(); };
   esit("dersler", await listele("DERSLER.map(d=>[d.id,d.ad,d.sube,d.hoca])"), [["ce221-2026-1", "Veri Yapıları ve Algoritmalar", "2", "Nehir Uçarsu"], ["math240-2026-1", "Mühendisler için Olasılık ve İstatistik", "1-1", "Bora Işıldak"], ["eng310-2026-1", "Akademik Yazım", "5", "Gülce Dağdelen"]]);

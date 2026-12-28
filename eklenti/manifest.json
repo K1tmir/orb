@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Orb",
-  "version": "0.9.1",
+  "version": "1.0.0",
   "description": "İzmir Ekonomi Üniversitesi'nin öğrenci sistemlerini tek sayfada gösterir.",
   "icons": {
     "16": "icon-16.png",
@@ -36,7 +36,6 @@
     "https://panopto.ieu.edu.tr/*",
     "https://ects.ieu.edu.tr/*",
     "https://analytics.ieu.edu.tr/sinav_programi/*",
-    "https://analytics.ieu.edu.tr/students_course_program/*",
     "https://club.ieu.edu.tr/*",
     "https://k1tmir.github.io/orb/*"
   ],
@@ -60,6 +59,7 @@
         "oku-program.js",
         "veri.js",
         "dersler.js",
+        "programlar.js",
         "mufredat.js",
         "plan.js",
         "dusun.js",

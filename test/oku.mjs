@@ -1,6 +1,6 @@
 // Okuyucular uydurma sayfalarda: doğru alanlar, sitenin boş işareti ve en önemlisi yapı değişince "boş" değil null. node test/oku.mjs
 import { readFileSync } from "node:fs"; import { join } from "node:path"; import { ac, de, EKLENTI, esit } from "./surucu.mjs"; import { aralik, FINAL_BASLIKLARI, finalDuyurusu, finalSatiri, gun, iso, isoAnUydurma, obsSayfasi, sayfa, uydurmaOkul, uydurmaPdf } from "./uydurma.mjs";
-const t = await ac(), o = uydurmaOkul(); await t.betik("temel.js", "oku-ortak.js", "oku-akademik.js", "oku-ieulearn.js", "oku-webmail.js", "oku-panopto.js", "oku-ects.js", "oku-obs.js", "oku-sinav.js", "oku-kulup.js", "oku-pdf.js", "kur.js");
+const t = await ac(), o = uydurmaOkul(); await t.betik("temel.js", "oku-ortak.js", "oku-akademik.js", "oku-ieulearn.js", "oku-webmail.js", "oku-panopto.js", "oku-ects.js", "oku-obs.js", "oku-sinav.js", "oku-kulup.js", "oku-pdf.js", "oku-program.js", "programlar.js", "kur.js");
 await t.js(`globalThis.duzle = (x) => JSON.parse(JSON.stringify(x ?? null), (_, v) => (typeof v === "string" ? bagDuz(v) : v)); 1`); // bağlantılar "yazı (adres)" olarak karşılaştırılır
 const oku = (ad, html) => t.js(`duzle(okuIeulearn.${ad}(new DOMParser().parseFromString(${JSON.stringify(html)},"text/html")))`), metin = (html) => t.js(`duzle(metinOku(new DOMParser().parseFromString(${JSON.stringify(html)},"text/html").body))`);
 

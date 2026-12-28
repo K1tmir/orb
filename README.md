@@ -35,7 +35,7 @@ Adımlar [Orb'un sayfasında](https://k1tmir.github.io/orb/) da var.
 
 [Chrome Web Mağazası'ndan ekle](https://chromewebstore.google.com/detail/orb/boinfjdmdmemfpoiajolehebpkffidfi). Edge önce başka mağazalardan gelen eklentilere izin vermeni isteyebilir.
 
-0.9.1 deneme sürümü mağazada henüz yok: [orb-chrome.zip](https://github.com/K1tmir/orb/releases/latest/download/orb-chrome.zip) dosyasını bir klasöre çıkar, `chrome://extensions` sayfasında geliştirici modunu açıp "Paketlenmemiş öğe yükle" ile o klasörü seç. Mağazadaki Orb kuruluysa onu kapat. Bu kurulumda Google ile senkron çalışmaz.
+Yeni sürüm (1.0.0) mağazaya gelene kadar dosyadan kurulur: [orb-chrome.zip](https://github.com/K1tmir/orb/releases/latest/download/orb-chrome.zip) dosyasını bir klasöre çıkar, `chrome://extensions` sayfasında geliştirici modunu açıp "Paketlenmemiş öğe yükle" ile o klasörü seç. Mağazadaki Orb kuruluysa onu kapat. Bu kurulumda Google ile senkron çalışmaz.
 
 **Android (11 ve üstü)**
 
@@ -74,6 +74,7 @@ Orb Chromium, Firefox ve Waterfox'ta uydurma bir okulla denendi. Chrome ve Edge 
 | `eklenti/ornek.js` | "Örnekle gez"in uydurma verisi. Tasarım testleri de bunu kullanır. |
 | `eklenti/dersler.js` | Okulun herkese açık AKTS kataloğundan ders adları ve derslerin simgeleri. |
 | `eklenti/mufredat.js` | Okulun herkese açık müfredat sayfalarından derslerin sınıfı ve dönemi. Dönem planı kullanır. |
+| `eklenti/programlar.js` | Güz 2023'ten beri açılan derslerin şubeleri, hocaları ve saatleri. Dönem planı kullanır. |
 | `eklenti/dusun.js` | Ayarlar'daki sürprizin metni: E. V. İlyenkov, çeviren Siyaveş Azeri, Yordam Kitap. |
 | `logo/` | Logo dosyaları ve kullanım kılavuzu. |
 
@@ -99,11 +100,11 @@ sh test/tasarim/hepsi.sh
 
 - Hazırlık öğrencisinin OBS sayfaları okunmaz. Tıp Fakültesi'nin ve hazırlığın dönem tarihleri lisans takviminden farklı olduğu için haftalar tutmayabilir.
 - Hesaplanan puan ve ortalama tahmindir. Hocanın sisteme yazmadığı ağırlıkları senin yazman gerekir.
-- Dönem planındaki saatler, okul yeni dönemin listesini yayımlayana kadar geçen yılınkilerdir. Mezuniyet hesabı da tahmindir, okulun kararı değil.
+- Dönem planındaki ders programları Orb'un içinde gelir, sonradan değişen saat görünmez. Yeni dönemin programı Orb güncellenince gelir, o zamana kadar geçen yılın saatleri kullanılır. Mezuniyet hesabı da tahmindir, okulun kararı değil.
 - Okul bir sayfasının yapısını değiştirirse o bölüm okunamaz. Orb bunu yazar, eski veriyi göstermeyi sürdürür.
 - Firefox'ta okula kapsayıcı sekmede ya da gizli pencerede girdiysen Orb o oturumu göremez.
 - Sayfa `https://k1tmir.github.io/orb/` adresinden geldiği için internet yokken Orb açılmaz.
 
 ## Lisans
 
-Kod [MIT lisanslı](LICENSE). Lisans üniversitenin adını, markalarını ve `eklenti/dersler.js`, `eklenti/mufredat.js` ile testlerdeki takvimde duran okul verilerini ve `eklenti/dusun.js` içindeki yazıyı kapsamaz; yazı çevirmenin ve yayınevinin izniyle duruyor.
+Kod [MIT lisanslı](LICENSE). Lisans üniversitenin adını, markalarını ve `eklenti/dersler.js`, `eklenti/mufredat.js`, `eklenti/programlar.js` ile testlerdeki takvimde duran okul verilerini ve `eklenti/dusun.js` içindeki yazıyı kapsamaz; yazı çevirmenin ve yayınevinin izniyle duruyor.

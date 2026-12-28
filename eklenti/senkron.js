@@ -116,6 +116,7 @@ async function esitle() {
     }
     if (geldi) { if (!kurulu && Object.keys(SISTEMLER).some((id) => sistem[id]?.son)) { kurulu = true; sakla({ kurulu }); bakisGuncelle(); } veriyiYenile(); }
     for (const ad of ["kendi", ...OKUNANLAR]) { const g = giden(ad); if (senkron !== s || !g || (s.giden[ad] === g.im && benim[ad])) continue; await driveYaz(ad, g.veri, benim[ad]); s.giden[ad] = g.im; }
+    for (const d of benim.acilan ?? []) await drive(`drive/v3/files/${d.id}`, { yontem: "DELETE" }); // bu cihazın 0.9.1'e kadar yazdığı ders listesi
     for (const id of Object.keys(s.gorulen)) if (!l.some((d) => d.id === id)) delete s.gorulen[id];
     s.son = new Date().toISOString(); s.hal = "guncel";
   } catch (h) { if (!(h instanceof Sorun)) console.error("senkron", h); s.hal = h.hal ?? "ulasilamadi"; } finally { esitleniyor = false; }
@@ -125,7 +126,7 @@ const esitleSonra = () => { if (senkron.acik) senkronSaati ??= setTimeout(esitle
 document.addEventListener("visibilitychange", () => { if (document.hidden && senkronSaati) esitle(); }); // kapatmadan önce yazdığı kalmasın
 
 // ---------- Ayarlar ----------
-const SENKRON_SOZU = "Bağlanınca derslerin, notların, maillerin, mesajların, okulun açılan dersler listesi, kendi kayıtların ve eklediğin arkadaşların programları, kendi Google Drive’ındaki gizli bir klasöre yazılır. Aynı Google hesabını bağladığın öteki cihazında da görünür. Orb’u geliştirenler göremez, Orb da Drive’ındaki öteki dosyaları göremez.";
+const SENKRON_SOZU = "Bağlanınca derslerin, notların, maillerin, mesajların, kendi kayıtların ve eklediğin arkadaşların programları, kendi Google Drive’ındaki gizli bir klasöre yazılır. Aynı Google hesabını bağladığın öteki cihazında da görünür. Orb’u geliştirenler göremez, Orb da Drive’ındaki öteki dosyaları göremez.";
 const baglaDugmesi = (metin) => h`<button type="button" class="dugme ikincil" id="google-bagla" data-eylem="google-bagla">${metin}</button>`;
 let ayirSoruluyor = false;
 function senkronKarti() {

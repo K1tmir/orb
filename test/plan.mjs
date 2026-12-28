@@ -1,35 +1,12 @@
 // Ders programı planlayıcısının hesapları: plan.js, tarayıcısız. Dersler, saatler ve hocalar uydurma. node test/plan.mjs
 import { readFileSync } from "node:fs"; import { de, esit } from "./surucu.mjs";
 const kod = ["veri.js", "plan.js"].map((ad) => readFileSync(new URL(`../eklenti/${ad}`, import.meta.url), "utf8")).join("\n");
-const ADLAR = "listeDonemi, planDonemleri, planiCoz, maskesi, carpisir, subeGruplari, programOlcusu, programKur, enAzCakisan, cikinca, bosMaske, CEZA, mezunHesabi, SAAT_SAYISI, saatYeri, programMaskesi, ortakBos, programKodu, programCoz, temizMetin, KOD_BOYU", { listeDonemi, planDonemleri, planiCoz, maskesi, carpisir, subeGruplari, programOlcusu, programKur, enAzCakisan, cikinca, bosMaske, CEZA, mezunHesabi, SAAT_SAYISI, saatYeri, programMaskesi, ortakBos, programKodu, programCoz, temizMetin, KOD_BOYU } = new Function(`${kod}\nreturn { ${ADLAR} };`)();
+const ADLAR = "planDonemleri, planiCoz, maskesi, carpisir, subeGruplari, programOlcusu, programKur, enAzCakisan, cikinca, bosMaske, CEZA, mezunHesabi, SAAT_SAYISI, saatYeri, programMaskesi, ortakBos, programKodu, programCoz, temizMetin, KOD_BOYU", { planDonemleri, planiCoz, maskesi, carpisir, subeGruplari, programOlcusu, programKur, enAzCakisan, cikinca, bosMaske, CEZA, mezunHesabi, SAAT_SAYISI, saatYeri, programMaskesi, ortakBos, programKodu, programCoz, temizMetin, KOD_BOYU } = new Function(`${kod}\nreturn { ${ADLAR} };`)();
 // "4 08:30 11:05 E 101" → blok
 const blok = (s) => { const [gun, bas, bit, ...yer] = s.split(" "); return { gun: +gun, bas, bit, ...(yer.length && { yer: yer.join(" ") }) }; };
 const ders = (subeler) => ({ ad: "Uydurma Ders", subeler: Object.fromEntries(Object.entries(subeler).map(([no, l]) => [no, { hoca: "Uydurma Hoca", bloklar: l.map(blok) }])) });
 
-// Listenin dönemi. OBS'nin haftasında pazar 0 ve derslik değişince aynı günün dersi iki satır; listede pazar 7 ve tek blok
-const haftalik = (...l) => l.map(([kod, x]) => ({ kod, ...blok(x) }));
-const H = haftalik(["CE 221", "4 08:30 10:10 M 102"], ["CE 221", "4 10:20 11:05 M 201"], ["MATH 240", "1 08:30 10:10 C 304"], ["MATH 240", "3 08:30 10:10 C 304"], ["PHYS 102", "2 13:05 14:45 C 118"], ["ART 200", "0 13:05 14:45 E 105"], ["ENG 101", "5 10:20 12:00 A 210"]);
 const eng = ders(Object.fromEntries(Array.from({ length: 75 }, (_, i) => [i + 1, [`${1 + (i % 5)} ${["08:30 10:10", "10:20 12:00", "13:05 14:45"][i % 3]}`]])));
-const suren = { "CE 221": ders({ 1: ["1 13:05 14:45"], 2: ["4 08:30 11:05"] }), "MATH 240": ders({ 1: ["1 08:30 10:10", "3 08:30 10:10"] }), "PHYS 102": ders({ 1: ["2 13:05 14:45"] }), "ART 200": ders({ 1: ["7 13:05 14:45"] }), "ENG 101": eng };
-const HIST = haftalik(["HIST 100", "5 13:05 14:45"]), histli = { "HIST 100": ders({ 1: ["5 13:05 14:45"] }) }, { "PHYS 102": _, ...physsiz } = suren, saatiDegisen = ders({ 1: ["1 08:30 10:10", "5 08:30 10:10"], 2: ["2 08:30 10:10", "3 08:30 10:10"] }); // iki saat ayrı şubelerde: tutmaz
-esit("bütün dersler tutuyor: simdiki", listeDonemi(suren, H), "simdiki");
-esit("bir dersin saati değişmiş: simdiki", listeDonemi({ ...suren, "MATH 240": saatiDegisen }, H), "simdiki");
-esit("bir dersin saati değişmiş, biri de listede yok: simdiki", listeDonemi({ ...physsiz, ...histli, "MATH 240": saatiDegisen }, [...H, ...HIST]), "simdiki");
-esit("saatleri iki ayrı şubeye dağılan ders tutmaz", listeDonemi({ ...suren, "MATH 240": saatiDegisen }, H.slice(0, 4)), "belirsiz");
-const yeni = { "CE 221": ders({ 1: ["2 08:30 11:05"] }), "ART 200": ders({ 1: ["3 13:05 14:45"] }), "ENG 101": eng };
-esit("saatler başka, iki ders açılmamış, 75 şubeli ders rastgele tutuyor: yeni", listeDonemi(yeni, H), "yeni");
-const yarisi = { ...yeni, "PHYS 102": suren["PHYS 102"] };
-esit("yarısı tutuyor, iki ders ya da üç: belirsiz", [listeDonemi({ ...yarisi, ...histli }, [...H.filter((x) => x.kod !== "MATH 240"), ...HIST]), listeDonemi({ ...yarisi, ...histli, "MATH 240": suren["MATH 240"] }, [...H, ...HIST, ...haftalik(["SOC 100", "3 10:20 12:00"])])], ["belirsiz", "belirsiz"]);
-esit("yabancı dil yuvası (SFL) listede hiç olmaz, olmaması sonucu değiştirmez", [suren, yeni].map((l) => listeDonemi(l, [...H, ...haftalik(["SFL 201", "5 15:50 17:30"], ["SFL 202", "2 15:50 17:30"], ["SFL 1024", "3 15:50 17:30"])])), ["simdiki", "yeni"]);
-esit("tek ders iki yönde de kanıt değil", [suren, yeni].map((l) => listeDonemi(l, haftalik(["CE 221", "4 08:30 11:05"]))), ["belirsiz", "belirsiz"]);
-esit("derslerin yalnızca rastgele tutanı listede: bölüm listede olmayabilir, belirsiz", listeDonemi({ "ENG 101": eng }, H), "belirsiz");
-esit("program ya da liste yoksa belirsiz", [listeDonemi(suren, []), listeDonemi({}, H), listeDonemi(undefined, H)], Array(3).fill("belirsiz"));
-const kalabalik = { "ENG 101": eng, "MATH 100": eng, "PHYS 100": eng }, kalabalikta = (...saatler) => haftalik(...Object.keys(kalabalik).map((kod, i) => [kod, saatler[i]]));
-esit("kalabalık dersin tutması kanıt değil, hiçbir şubesine tutmaması kanıt", [listeDonemi(kalabalik, kalabalikta("5 10:20 12:00", "1 08:30 10:10", "3 13:05 14:45")), listeDonemi(kalabalik, kalabalikta("6 10:20 12:00", "6 08:30 10:10", "6 13:05 14:45"))], ["belirsiz", "yeni"]);
-// Okunamayan her satır, tutan bir dersi tutmuyor göstermiş olabilir
-const okunamayan = (dersler, hafta, ...l) => l.map((n) => listeDonemi(dersler, hafta, n)), basladi = { ...yeni, "MATH 240": ders({ 1: ["4 13:05 14:45"] }), "PHYS 102": ders({ 1: ["1 13:05 14:45"] }) };
-esit("bir iki satır okunamadıysa yeni liste yine tanınır, çoğu ya da kaçı okunamadığı bilinmiyorsa belirsiz", okunamayan({ ...basladi, "HIST 100": ders({ 1: ["2 08:30 10:10"] }) }, [...H, ...HIST], 0, 1, 2, 3, Infinity), ["yeni", "yeni", "yeni", "belirsiz", "belirsiz"]);
-esit("okunamayan satır süren listeyi yeni göstermez", [okunamayan({ ...physsiz, "CE 221": ders({ 2: ["4 08:30 10:10"] }), "MATH 240": ders({ 1: ["1 08:30 10:10"] }) }, H, 3), okunamayan({ "CE 221": ders({ 1: ["1 13:05 14:45"] }) }, H, 1)], [["belirsiz"], ["belirsiz"]]);
 
 // Planlanan dönem. Takvim derslerin başladığı günü verir, AKTIF_DONEM başlamış son dönemdir; hiçbiri başlamadıysa ilki.
 const donemi = (aktif, basi, gun) => Object.values(planDonemleri(aktif, basi && new Date(`${basi}T00:00`), new Date(`${gun}T12:00`)));
@@ -40,22 +17,20 @@ esit("eylülde elde yalnızca yeni yılın takvimi varsa planlanan o güz, takvi
 // ---- Hangi saat kullanılır ----
 const GUZ = "2026–2027 Güz", BAHAR = "2026–2027 Bahar", GECEN = "2025–2026 Bahar", okunmus = (donem, dersler, bolum = "A") => ({ donem: donem.replace("–", "-"), bolum, okunan: { 1: 1 }, dersler });
 const LISTE = { "CE 216": ders({ 1: ["4 08:30 11:05"], 2: ["3 08:30 10:10"] }), "MATH 207": ders({ 1: ["1 08:30 10:10"], 2: ["1 10:20 12:00"] }) }, ESKI = { "CE 216": ders({ 1: ["4 08:30 10:10 M 101", "4 10:20 11:05 M 203"], 2: ["2 08:30 10:10 M 101"], 3: ["5 13:05 14:45 M 101"] }), "GER 202": ders({ 1: ["1 13:05 15:40 E 105"] }) };
-const K = (hal, ek) => ({ liste: LISTE, eksik: false, hal, gecmis: [okunmus(GECEN, ESKI)], simdiki: GUZ, siradaki: BAHAR, ...ek });
+const K = (ek) => ({ gecmis: [okunmus(GECEN, ESKI)], simdiki: GUZ, siradaki: BAHAR, ...ek }), YENI = { liste: LISTE };
 const planda = (kod, sube = null, donem = null, ...saatler) => ({ kod, sube, donem, saatler: saatler.map(blok), hoca: "Saklanan Hoca" }), coz = (k, p) => { const { dersler, gecerli: [g] } = planiCoz(k, [p]), d = dersler[p.kod]; return [d ? d.donem : "yok", d ? Object.keys(d.subeler).join("") : "", g.sube]; };
-esit("bu dönemin listesinden saat gelmez: geçen baharınki, o da yoksa saati belli değil", ["CE 216", "MATH 207"].map((x) => coz(K("simdiki"), planda(x))), [[GECEN, "123", null], ["yok", "", null]]);
-esit("liste yeniyse yalnızca o: listede olmayan dersin saati yok", ["CE 216", "GER 202"].map((x) => coz(K("yeni"), planda(x))), [[null, "12", null], ["yok", "", null]]);
-esit("liste belirsizse ya da yarım okunduysa listede olmayanın saati geçen bahardan", [K("belirsiz"), K("yeni", { eksik: true })].map((k) => ["CE 216", "GER 202"].map((x) => coz(k, planda(x)))), Array(2).fill([[null, "12", null], [GECEN, "1", null]]));
-esit("OBS'de gelecek dönem de okunduysa aynı mevsimin en yenisi odur, sırası fark etmez", coz(K("simdiki", { gecmis: [okunmus(BAHAR, { "CE 216": ders({ 7: ["3 13:05 14:45"] }) }), okunmus(GECEN, ESKI)] }), planda("CE 216")), [BAHAR, "7", null]);
-esit("başka mevsimin programından saat gelmez", coz(K("simdiki", { liste: {}, gecmis: [okunmus("2025–2026 Güz", ESKI)] }), planda("CE 216")), ["yok", "", null]);
-esit("okulun saklanan listesi de eski dönem kaynağı", coz(K("simdiki", { gecmis: [{ donem: GECEN, an: 1, dersler: ESKI }] }), planda("CE 216")), [GECEN, "123", null]);
+esit("gelecek dönem gömülü değilse saat geçen baharınki, o da yoksa belli değil", ["CE 216", "MATH 207"].map((x) => coz(K(), planda(x))), [[GECEN, "123", null], ["yok", "", null]]);
+esit("gelecek dönem gömülüyse yalnızca o: listede olmayan dersin saati yok", ["CE 216", "GER 202"].map((x) => coz(K(YENI), planda(x))), [[null, "12", null], ["yok", "", null]]);
+esit("OBS'de gelecek dönem de okunduysa aynı mevsimin en yenisi odur, sırası fark etmez", coz(K({ gecmis: [okunmus(BAHAR, { "CE 216": ders({ 7: ["3 13:05 14:45"] }) }), okunmus(GECEN, ESKI)] }), planda("CE 216")), [BAHAR, "7", null]);
+esit("başka mevsimin programından saat gelmez", coz(K({ gecmis: [okunmus("2025–2026 Güz", ESKI)] }), planda("CE 216")), ["yok", "", null]);
+esit("gömülü dönem de eski dönem kaynağı", coz(K({ gecmis: [{ donem: GECEN, tarih: "2026-12-20", dersler: ESKI }] }), planda("CE 216")), [GECEN, "123", null]);
 const ESKIDEN = planda("CE 216", "3", GECEN, "5 13:05 14:45");
-esit("seçilmiş şube, yeni liste yokken seçildiği kaynakta kalır", ["simdiki", "belirsiz"].map((hal) => coz(K(hal), ESKIDEN)), Array(2).fill([GECEN, "123", "3"]));
-esit("OBS'nin gelecek dönemi gelince geçmiş saatle duran ona geçer", [["5 13:05 14:45", "3"], ["5 14:55 16:35", null]].map(([saat]) => coz(K("simdiki", { gecmis: [okunmus(GECEN, ESKI), okunmus(BAHAR, { "CE 216": ders({ 3: [saat] }) })] }), ESKIDEN)), [[BAHAR, "3", "3"], [BAHAR, "3", null]]);
-esit("yeni liste: aynı saatteki şube kalır, saati değişen ve kalkan düşer", [planda("CE 216", "1", GECEN, "4 08:30 11:05"), planda("CE 216", "2", GECEN, "2 08:30 10:10"), ESKIDEN, planda("CE 216", "2", null, "3 08:30 10:10")].map((p) => coz(K("yeni"), p)), [[null, "12", "1"], [null, "12", null], [null, "12", null], [null, "12", "2"]]);
-esit("yeni listede olmayan ders, şubesi seçilmiş olsa da yok", [coz(K("yeni"), planda("GER 202", "1", GECEN, "1 13:05 15:40")), coz(K("yeni"), planda("XX 100", "1", null, "1 13:05 15:40"))], Array(2).fill(["yok", "", null]));
-esit("kaynağı bu cihazda olmayan şube planda duran saatiyle, hocasıyla", [coz(K("simdiki", { gecmis: [] }), ESKIDEN), planiCoz(K("simdiki", { gecmis: [] }), [ESKIDEN]).dersler["CE 216"].subeler[3].hoca, coz(K("belirsiz", { liste: undefined }), planda("MATH 207", "1", null, "1 08:30 10:10"))], [[GECEN, "3", "3"], "Saklanan Hoca", [null, "1", "1"]]);
-esit("bazı satırları okunamayan listede olmayan ya da saati eksik şubeye kalktı denmez, başka saate alınana denir", [planda("CE 216", "9", null, "1 08:30 10:10"), planda("XX 100", "1", null, "1 08:30 10:10"), planda("CE 216", "2", null, "3 08:30 11:05"), planda("CE 216", "2", null, "5 08:30 10:10")].map((p) => coz(K("yeni", { eksik: true }), p)), [[null, "129", "9"], [null, "1", "1"], [null, "12", "2"], [null, "12", null]]);
-esit("çift ana dalda iki bölümün programındaki ders tek ders, şubeleri birleşir", coz(K("simdiki", { gecmis: [okunmus(GECEN, ESKI), okunmus(GECEN, { "GER 202": ders({ 4: ["2 13:05 15:40"] }) }, "B")] }), planda("GER 202", "4", GECEN, "2 13:05 15:40")), [GECEN, "14", "4"]);
+esit("seçilmiş şube, yeni liste yokken seçildiği kaynakta kalır", coz(K(), ESKIDEN), [GECEN, "123", "3"]);
+esit("OBS'nin gelecek dönemi gelince geçmiş saatle duran ona geçer", [["5 13:05 14:45", "3"], ["5 14:55 16:35", null]].map(([saat]) => coz(K({ gecmis: [okunmus(GECEN, ESKI), okunmus(BAHAR, { "CE 216": ders({ 3: [saat] }) })] }), ESKIDEN)), [[BAHAR, "3", "3"], [BAHAR, "3", null]]);
+esit("yeni liste: aynı saatteki şube kalır, saati değişen ve kalkan düşer", [planda("CE 216", "1", GECEN, "4 08:30 11:05"), planda("CE 216", "2", GECEN, "2 08:30 10:10"), ESKIDEN, planda("CE 216", "2", null, "3 08:30 10:10")].map((p) => coz(K(YENI), p)), [[null, "12", "1"], [null, "12", null], [null, "12", null], [null, "12", "2"]]);
+esit("yeni listede olmayan ders, şubesi seçilmiş olsa da yok", [coz(K(YENI), planda("GER 202", "1", GECEN, "1 13:05 15:40")), coz(K(YENI), planda("XX 100", "1", null, "1 13:05 15:40"))], Array(2).fill(["yok", "", null]));
+esit("kaynağı bu cihazda olmayan ve 0.9.1'in canlı listesinden seçilmiş (dönemi null) şube planda duran saatiyle, hocasıyla", [coz(K({ gecmis: [] }), ESKIDEN), planiCoz(K({ gecmis: [] }), [ESKIDEN]).dersler["CE 216"].subeler[3].hoca, coz(K(), planda("MATH 207", "1", null, "1 08:30 10:10"))], [[GECEN, "3", "3"], "Saklanan Hoca", [null, "1", "1"]]);
+esit("çift ana dalda iki bölümün programındaki ders tek ders, şubeleri birleşir", coz(K({ gecmis: [okunmus(GECEN, ESKI), okunmus(GECEN, { "GER 202": ders({ 4: ["2 13:05 15:40"] }) }, "B")] }), planda("GER 202", "4", GECEN, "2 13:05 15:40")), [GECEN, "14", "4"]);
 
 // ---- Çakışmayan programlar ----
 const gr = (kod, subeler, ek) => ({ kod, gruplar: subeGruplari(ders(subeler).subeler), ...ek }), sec = (p) => Object.entries(p.sec).map(([k, g]) => `${k}/${g.subeler.join("+")}`).sort().join(" ");
@@ -150,4 +125,9 @@ const esle = (a, b) => { const x = structuredClone(a.durum); a.al(b.durum); b.al
   a.yaz(20, (p) => { p[y("CE 216")] = kayit("3", 10); }); b.yaz(21, (p) => { p[y("CE 216")] = kayit("4", 10); }); esle(a, b); esit("aynı derste son seçilen şube geçer", [a, b].map((x) => x.plan[y("CE 216")].sube), ["4", "4"]);
   const eski = structuredClone(b.durum); a.yaz(30, (p) => { delete p[y("CE 216")]; }); a.al(eski); b.al(a.durum); esit("çıkarılan ders öteki cihazdaki eskisiyle geri gelmez", [a, b].map((x) => Object.keys(x.plan)), Array(2).fill([y("MATH 207")]));
   b.yaz(40, (p) => { p[y("CE 216")] = kayit("5", 40); }); esle(a, b); esit("yeniden eklenen gelir", a.plan[y("CE 216")], kayit("5", 40)); }
+
+// ---- Gömülü gerçek dosya ---- yalnızca açılıyor mu; hesaplar uydurmayla
+{ const oku = ["dersler.js", "programlar.js", "oku-program.js"].map((ad) => readFileSync(new URL(`../eklenti/${ad}`, import.meta.url), "utf8")).join("\n"), l = new Function(`${oku}\nreturn okuProgram.donemler(OKUL_PROGRAMLARI);`)(), SAAT = /^([01]\d|2[0-3]):[0-5]\d$/, bozuk = [];
+  for (const { donem, tarih, dersler } of l) { if (!/^20\d\d–20\d\d (Güz|Bahar|Yaz)$/.test(donem) || !/^20\d\d-\d\d-\d\d$/.test(tarih) || Object.keys(dersler).length < 20) bozuk.push(donem); for (const [kod, d] of Object.entries(dersler)) for (const [no, s] of Object.entries(d.subeler)) if (!d.ad || !/^\d+$/.test(no) || typeof s.hoca !== "string" || !s.bloklar.every((b) => b.gun >= 1 && b.gun <= 7 && SAAT.test(b.bas) && SAAT.test(b.bit) && b.bas < b.bit)) bozuk.push(`${donem} ${kod}/${no}`); }
+  esit("gömülü ders programlarının hepsi açılır, dönemler ayrı", [l.length > 0, new Set(l.map((x) => x.donem)).size === l.length, bozuk], [true, true, []]); }
 de("bitti", true);

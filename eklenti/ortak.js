@@ -23,7 +23,7 @@ const temaUygula = () => { document.documentElement.dataset.tema = durum.tema; }
 function degistir(f) { const once = yaprak(durum); f(durum); damgala(once); temaUygula(); sakla({ kendi: kendiKaydi() }); esitleSonra(); }
 
 // Sistemlerin hali, yenile.js yazar. icerik "ilk" iken yalnızca kurulum sayfası görünür. eksik: okunamayan bölümlerin adları.
-let okuma = { icerik: "ilk", cap: false, sistem: { ieulearn: "hic", obs: "hic", panopto: "hic", webmail: "hic", sinav: "hic", acilan: "hic" }, son: {}, eksik: {}, obsNotu: "", eskiKayit: "" }; // obsNotu: OBS okundu ama bir şey eksik (öteki numara, eski dönem). eskiKayit: dersi bitmiş görünen öteki programın adı
+let okuma = { icerik: "ilk", cap: false, sistem: { ieulearn: "hic", obs: "hic", panopto: "hic", webmail: "hic", sinav: "hic" }, son: {}, eksik: {}, obsNotu: "", eskiKayit: "" }; // obsNotu: OBS okundu ama bir şey eksik (öteki numara, eski dönem). eskiKayit: dersi bitmiş görünen öteki programın adı
 let sonBakis = ""; // önceki bakışın bittiği an. Bir şeyin yeni olduğunu eklentinin önceki okuması söyler: ilk, onu ilk gördüğü an; ilk okumada gelenlerde yok.
 const yeniMi = (x) => !!x.ilk && x.ilk > sonBakis;
 
@@ -197,8 +197,6 @@ document.addEventListener("click", (o) => { // açık OBS sekmesi varsa o öne g
 });
 // Sınav sitesi yılın çoğunda kapalı: girilmemiş ya da ulaşılamıyor olması ancak dersliği yazmayan bir sınava üç haftadan az kaldıysa uyarıdır.
 const sinavSitesiGerekmiyor = () => ["hic", "giris", "ulasilamadi"].includes(okuma.sistem.sinav) && !sinavlar().some((s) => !s.yer && !gecti(s.tarih) && new Date(s.tarih) < gunEkle(SIMDI, 21));
-// Açılan dersler listesi yalnızca dönem planında gerekir, orada da okunması denenene kadar uyarı değildir.
-const listeGerekmiyor = () => okuma.sistem.acilan === "hic" || (okuma.sistem.acilan !== "guncel" && !planAcik());
 // Bir okumanın halinin sözleri. OBS'deki eski dönemin hali okuma.sistem'de durmuyor, kendi sonucundan yazılır (donem-plani.js).
 function halSozu(id, hal, eksik) {
   const s = SISTEMLER[id], giris = id === "panopto"
@@ -224,7 +222,7 @@ function durumBilgisi(id) {
   const obsNotu = id === "obs" && okuma.sistem.obs === "guncel" && okuma.obsNotu;
   const kaldi = id === "obs" && okuma.obsKaldi && ["okunamadi", "ulasilamadi", "dolu", "kapali"].includes(okuma.sistem.obs) && okuma.obsNotu; // OBS öteki numarada kaldıysa başka sorun bunu gizlemesin
   const b = obsNotu ? { etiket: "Eksik", neden: `${obsNotu}. `, is: `${s.i} aç` } : halSozu(id, okuma.sistem[id], okuma.eksik[id]);
-  const bosta = id === "sinav" ? sinavSitesiGerekmiyor() : id === "acilan" && listeGerekmiyor(), eksik = obsNotu || (["okunamadi", "ulasilamadi"].includes(okuma.sistem[id]) && okuma.eksik[id]);
+  const bosta = id === "sinav" && sinavSitesiGerekmiyor(), eksik = obsNotu || (["okunamadi", "ulasilamadi"].includes(okuma.sistem[id]) && okuma.eksik[id]);
   return { id, ad: s.ad, ne: bosta ? h`${s.ne}. ${dis(s.adres, `${s.i} aç`)}` : s.ne, son, sorunlu: !bosta && (!!obsNotu || okuma.sistem[id] !== "guncel"), etiket: bosta ? "Şimdi gerekmiyor" : b.etiket, neden: h`${kaldi && `${kaldi}. `}${b.neden}`, eksik: [kaldi, eksik].filter(Boolean).join(". "), okuma: okumaSozu,
     eylem: b.is && (okuma.sistem[id] === "ulasilamadi" ? h`<button type="button" class="yazi" data-eylem="yenile">${b.is}</button>` : dis(s.adres, b.is)) };
 }

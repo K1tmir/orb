@@ -1,9 +1,9 @@
-// Dönem planının iki kaynağı: okulun açılan dersler listesi (analytics.ieu.edu.tr/students_course_program) ve OBS'nin Bölüm Ders Programı sayfası. Yapıları 26.12.2026'da gerçek sayfalarda görüldü.
+// Dönem planının iki kaynağı: gömülü ders programları (programlar.js) ve OBS'nin Bölüm Ders Programı sayfası. OBS'ninkinin yapısı 26.12.2026'da gerçek sayfada görüldü.
 // dersler: { "CE 221": { ad, siniflar: ["2"], subeler: { "1": { hoca, bloklar: [{ gun: 4, bas: "08:30", bit: "11:05", yer: "E 101" }] } } } }
 // gun: 1 Pazartesi … 7 Pazar. siniflar (OBS'deki değeriyle, hazırlık "0") ve yer yalnızca OBS'den gelir. Saati "Asenkron" yazan şubenin bloğu yok.
 const okuProgram = (() => {
   const GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"], SUTUNLAR = ["Saat", "Ders Kodu", "Ders Adı", "Derslik", "Öğretim Elemanı"];
-  const KOD = /^[\p{Lu}\d][\p{Lu}\d ./-]{1,14}$/u, SAAT = /^([01]\d|2[0-3]):[0-5]\d$/, yazi = (x) => duz(String(x ?? "")), dk = (s) => s.slice(0, 2) * 60 + +s.slice(3);
+  const KOD = /^[\p{Lu}\d][\p{Lu}\d ./-]{1,14}$/u, SAAT = /^([01]\d|2[0-3]):[0-5]\d$/, dk = (s) => s.slice(0, 2) * 60 + +s.slice(3);
   // Her satır 45 dakikalık bir ders saati, araları 10 dakika: aynı yerde art arda gelenler tek blok. Tanınmayan satır sayılır, şubesi saatsiz görünmesin diye tek başına ders açmaz. Çoğu tanınmıyorsa null.
   function kur(satirlar, ek) {
     const dersler = {}; let okunamayan = 0;
@@ -16,8 +16,20 @@ const okuProgram = (() => {
     return satirlar.length && okunamayan * 2 >= satirlar.length ? null : { dersler, okunamayan };
   }
   return {
-    // JSON → { dersler, okunamayan: satır sayısı }. Liste değilse null. Hangi dönemin listesi olduğu yazmıyor.
-    acilan: (json) => (Array.isArray(json?.data) ? kur(json.data.map((x) => ({ kod: yazi(x?.ders_kodu), sube: yazi(x?.sube_kod), ad: yazi(x?.ders_ad), hoca: yazi(x?.ogretim_elemani), gun: yazi(x?.gun), bas: yazi(x?.bas_saat), bit: yazi(x?.bit_saat) }))) : null),
+    kur, // gömülü dosyayı üreten betik de bununla kuruyor
+    // OKUL_PROGRAMLARI → [{ donem, tarih, dersler }]. Dersler ilk bakıldığında açılır: hepsini açılışta açmak sayfayı bekletir.
+    donemler: ({ hocalar, donemler }) => donemler.map(({ donem, tarih, dersler }) => { let x; return { donem, tarih, get dersler() { return (x ??= okuProgram.gomulu(dersler, hocalar)); } }; }),
+    // Gömülü dönemin yazısı → dersler. Satır: "CE 221=Ad|1,0,41-3+52-3;2,,": şube, hocalar'daki sırası, saatler. 41-3: perşembe, 1. ders saatinin başından 3.nün sonuna (0: 08:30, araları 55 dakika). Düzene oturmayan: "4@09:00-10:15".
+    gomulu(metin, hocalar) {
+      const saat = (d) => `${String(Math.floor(d / 60)).padStart(2, "0")}:${String(d % 60).padStart(2, "0")}`;
+      return Object.fromEntries(metin.split("\n").map((satir) => {
+        const [, kod, ad, subeler] = satir.match(/^([^=|]+)(?:=([^|]*))?\|(.*)$/);
+        return [kod, { ad: ad ?? OKUL_DERSLERI[kod][0], subeler: Object.fromEntries(subeler.split(";").map((s) => {
+          const [no, hoca, saatler] = s.split(",");
+          return [no, { hoca: hocalar[hoca] ?? "", bloklar: (saatler ? saatler.split("+") : []).map((x) => { const [bas, bit] = x.slice(x[1] === "@" ? 2 : 1).split("-"); return { gun: +x[0], ...(x[1] === "@" ? { bas, bit } : { bas: saat(510 + bas * 55), bit: saat(555 + bit * 55) }) }; }) }];
+        })) }];
+      }));
+    },
     // Bölüm Ders Programı → { donem, bolum, sinif, dersler, okunamayan }, üçü de sayfada seçili olan. Her gün ayrı tabloda, adı dış tabloda tam üstündeki hücrede. Dersi olmayan günün tablosu ya hiç yok ya da tek hücrede "Tanımlı Ders Programı Bulunamadı!" yazıyor.
     bolum(b) {
       const secili = (id) => b.querySelector(id)?.selectedOptions[0], donem = okuObs.donem(b)?.replace("–", "-"), sinif = secili("#cmbSinif")?.value, tablolar = [...b.querySelectorAll('table[id^="grd"]')].filter((t) => /^grd\d$/.test(t.id)); if (!donem || !sinif || !tablolar.length) return null;

@@ -6,7 +6,7 @@
 // durum.doluSaat: { "2026-1|3|5": { ad, yer, boy } }, öğrencinin boş saate kendi yazdığı: dönem, gün, kaçıncı ders saati. Her hafta tekrarlar.
 const donemPlani = (() => { // adları öteki dosyalarınkiyle çakışmasın
 const GUN = ["", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"], KISA_GUN = ["", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], MEVSIM = { Güz: ["güz", "güzün"], Bahar: ["bahar", "baharın"], Yaz: ["yaz", "yazın"] }, TAM_GUN = 2 ** SAAT_SAYISI - 1;
-const mevsimi = (d, ek = 0) => MEVSIM[d.slice(10)][ek], donemYaz = (d) => `${d.slice(0, 9).replace("–", "–\u2060")} ${mevsimi(d)}`;
+const mevsimi = (d, ek = 0) => MEVSIM[d.slice(10)][ek], donemYaz = (d) => `${d.slice(10)} ${+d.slice(0, 4) + (d.slice(10) !== "Güz")}`; // "Bahar 2027": iki yıllı akademik yıl hangi baharın olduğunu düşündürüyordu
 const dersSaati = (i, ek = 0) => { const dk = ILK_SAAT + i * SAAT_ARASI + ek; return `${iki(Math.floor(dk / 60))}:${iki(dk % 60)}`; };
 const saatSozu = (bloklar) => KISA_GUN.flatMap((ad, g) => { const l = bloklar.filter((b) => b.gun === g); return l.length ? `${ad}\u00a0${l.map((b) => `${b.bas}–\u2060${b.bit}`).join(" ve ")}` : []; }).join(", ") || "Asenkron, saati yok";
 const dogalSira = (a, b) => a.localeCompare(b, "tr", { numeric: true }), kacProgram = (n, tasti) => `${sayi(n)}${tasti ? "+" : ""}`, yaziyla = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} ve ${l.at(-1)}`);
@@ -18,7 +18,7 @@ const TURLER = {
   havuz: ["Havuz dersi", '<path class="d" d="M3 13.500c2 0 2.500-1.500 4.500-1.500S10 13.500 12 13.500s2.500-1.500 4.500-1.500 2.500 1.500 4.500 1.500V20H3z"/><path d="M3 8.500C5 8.500 5.500 7 7.500 7S10 8.500 12 8.500 14.500 7 16.500 7 19 8.500 21 8.500M3 13.500c2 0 2.500-1.500 4.500-1.500S10 13.500 12 13.500s2.500-1.500 4.500-1.500 2.500 1.500 4.500 1.500"/>'],
 };
 const SIMGE = { goz: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>', kapali: '<path d="M4 9.500c2 2.700 4.700 4 8 4s6-1.300 8-4M12 13.500V17M6.500 12.300 4.800 15M17.500 12.300l1.700 2.700"/>', cop: '<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7M10.200 10.800v5M13.800 10.800v5"/>' };
-const adi = (kod) => MUFREDAT.find((x) => x.kod === kod && !x.es)?.ad ?? OKUL_DERSLERI[kod]?.[0] ?? k.liste?.[kod]?.ad ?? k.gecmis.find((x) => x.dersler[kod])?.dersler[kod].ad ?? kod;
+const adi = (kod) => MUFREDAT.find((x) => x.kod === kod && !x.es)?.ad ?? OKUL_DERSLERI[kod]?.[0] ?? k.arsiv.find((x) => x.dersler[kod])?.dersler[kod].ad ?? kod;
 const stajMi = (kod) => /ST \d/.test(kod) && sade(adi(kod)).includes("staj"); // staj seçilen bir ders değil: listede, haftada, AKTS'de yok
 const bitirmeMi = (kod) => /^FENG 49[78]$/.test(kod) || sade(adi(kod)).includes("bitirme");
 // SFL okulun listesinde yok: müfredattaki yabancı dil yuvası, yerine bu kodlardan biri alınır ve yuvanın AKTS'sini taşır.
@@ -47,16 +47,18 @@ let k, plan = [], coz, ayar, nolar = [1], secilen = 1; // k: saatlerin kaynaklar
 let bakilan = null, ekliyor = false, suzAcik = false, tumu = false, aranan = "", yuva = null, bolumSec = null; // bakilan: eski dönemin adı, null ise planlanan dönem
 const bakislar = {}, subeSoz = new Map(), suren = new Set(), kacSinif = new Map(), sorunlu = new Map(); // bakislar: eski dönemde denenenler, saklanmaz. suren, sorunlu: eski dönemlerin okunması. kacSinif: başlarken okunacak sınıf sayısı
 const planYolu = (kod, no = secilen) => `${k.siradaki}|${kod}${no > 1 ? `|${no}` : ""}`, ayarYolu = (no = secilen) => `${k.siradaki}|${no}`;
-// Her çizimde ve her işte yeniden kurulur: plan başka sekmeden, liste okuldan değişmiş olabilir. Boş liste okunmamış sayılır. Bozuk kayıt atlanır ama silinmez: senkronla, belki Orb'un yeni bir sürümünden gelmiştir.
+// Her çizimde ve her işte yeniden kurulur: plan başka sekmeden değişmiş olabilir. Bozuk kayıt atlanır ama silinmez: senkronla, belki Orb'un yeni bir sürümünden gelmiştir.
 function kur() {
   bolumleriTani();
-  const liste = Object.keys(ACILAN?.dersler ?? {}).length ? ACILAN.dersler : undefined, d = planinDonemleri(AKADEMIK_OKUL, SIMDI);
-  k = { ...d, liste, eksik: !!(ACILAN?.okunamayan || okuma.eksik.acilan), hal: listeDonemi(liste, Object.values(SON_HAFTA).flatMap((x) => (x.donem === d.simdiki ? x.liste : [])), ACILAN?.okunamayan ?? (okuma.eksik.acilan ? Infinity : 0)), gecmis: [...GECMIS, ...LISTELER] };
+  const d = planinDonemleri(AKADEMIK_OKUL, SIMDI), yarim = Object.groupBy(GECMIS, (x) => (Object.values(x.okunamayan ?? {}).some(Boolean) ? 1 : 0));
+  // Aynı şube iki yerde de varsa sonraki geçer: OBS'ninki dersliği ve gömülüde eksik olan hocayı da yazıyor, seçilen şubenin saati de ondandı. Bazı satırları okunamayanda saat eksik olabilir, o gömülünün önünde durur.
+  k = { ...d, liste: LISTELER.find((x) => x.donem === d.siradaki)?.dersler, arsiv: [...(yarim[1] ?? []), ...LISTELER, ...(yarim[0] ?? [])] };
+  k.gecmis = k.arsiv.filter((x) => donemSirasi(gecmisDonem(x)) >= donemSirasi(yakinDonemler().at(-1))); // tahmin geçen yıldan eskisine dayanmaz: yıllardır açılmayan ders açılacak görünürdü. Eskisi yalnızca bakmak için (arsiv)
   const hepsi = Object.entries(durum.donemPlani ?? {}).map(([yol, p]) => [yol, p, ...yol.split("|")]).filter(([yol, p, donem]) => donem === k.siradaki && gecerliMi({ [yol]: p }));
   nolar = [...new Set([1, ...hepsi.map((x) => +(x[4] ?? 1)), ...Object.keys(durum.planAyari ?? {}).filter((x) => x.startsWith(`${k.siradaki}|`)).map((x) => +x.split("|")[1])])].filter(Number.isInteger).sort((a, b) => a - b); if (!nolar.includes(secilen)) secilen = 1;
   if (bakilan) {
     const b = (bakislar[bakilan] ??= { dersler: {}, ayar: BOS_AYAR() }); ayar = b.ayar;
-    plan = Object.entries(b.dersler).map(([kod, p]) => ({ ...p, kod })); coz = planiCoz({ hal: "belirsiz", gecmis: k.gecmis.filter((x) => gecmisDonem(x) === bakilan), siradaki: bakilan }, plan);
+    plan = Object.entries(b.dersler).map(([kod, p]) => ({ ...p, kod })); coz = planiCoz({ gecmis: k.arsiv.filter((x) => gecmisDonem(x) === bakilan), siradaki: bakilan }, plan);
   } else {
     const a = durum.planAyari?.[ayarYolu()]; ayar = a && ayarGecerliMi({ [ayarYolu()]: a }) ? a : BOS_AYAR();
     plan = hepsi.filter((x) => +(x[4] ?? 1) === secilen).map(([, p, , kod]) => ({ ...p, kod, ...(p.donem && mevsimi(p.donem) !== mevsimi(k.siradaki) && { sube: null, donem: null, saatler: [], hoca: "" }) })).sort((a, b) => a.an - b.an); // ilk taslakta bu dönemin şubesi de seçilebiliyordu
@@ -75,10 +77,10 @@ function isle(f) {
 }
 const bul = (kod) => plan.find((p) => p.kod === kod), dersi = (p) => (yuvaTuru(p.kod) ? undefined : coz.dersler[p.kod]), secimi = (p) => coz.gecerli.find((x) => x.kod === p.kod)?.sube ?? null;
 const elenenler = (p) => { const s = dersi(p)?.subeler ?? {}; return Object.entries(p.elenen ?? {}).filter(([no, iz]) => s[no] && saatIzi(s[no].bloklar) === iz).map(([no]) => no); }; // saati değişen şubenin elenmesi düşer
-const yenidenSec = (p) => !!dersi(p) && p.sube != null && secimi(p) == null, yokMu = (p) => !bakilan && listeKesin(k) && !dersi(p) && !yuvaTuru(p.kod);
-// Kaynağın izi: "L" okulun gelecek dönem listesi ve o listedeki saatler, "T" tahmin.
-const kaynakIzi = (kod) => (!k.liste || k.hal === "simdiki" ? "T" : `L${Object.entries(k.liste[kod]?.subeler ?? {}).map(([no, s]) => `${no}:${saatIzi(s.bloklar)}`).sort().join(";").split("").reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36)}`);
-const haber = () => { if (bakilan || k.hal !== "yeni") return null; const l = plan.filter((p) => p.gorulen && p.gorulen !== kaynakIzi(p.kod)); return l.some((p) => p.gorulen[0] === "T") ? "çıktı" : l.length && !k.eksik ? "değişti" : null; };
+const yenidenSec = (p) => !!dersi(p) && p.sube != null && secimi(p) == null, yokMu = (p) => !bakilan && !!k.liste && !dersi(p) && !yuvaTuru(p.kod);
+// Kaynağın izi: "L" planlanan dönemin listesi ve o listedeki saatler, "T" tahmin.
+const kaynakIzi = (kod) => (!k.liste ? "T" : `L${Object.entries(k.liste[kod]?.subeler ?? {}).map(([no, s]) => `${no}:${saatIzi(s.bloklar)}`).sort().join(";").split("").reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36)}`);
+const haber = () => { if (bakilan || !k.liste) return null; const l = plan.filter((p) => p.gorulen && p.gorulen !== kaynakIzi(p.kod)); return l.some((p) => p.gorulen[0] === "T") ? "çıktı" : l.length ? "değişti" : null; };
 
 // ---------- Programlar ----------
 let sonHesap = {}; // { iz, sonuc }: aynı girdiyle her çizimde yeniden aranmasın
@@ -95,18 +97,29 @@ const programSozu = (r) => (!r.girdi.length ? "" : r.liste.length ? `${kacProgra
 
 // ---------- Ders ekle ----------
 const eslesir = (kod, soz) => { const s = sade(soz.trim()), x = sade(kod); return x.includes(s) || x.replace(" ", "").includes(s.replace(" ", "")) || sade(adi(kod)).includes(s); };
-// Eski dönemde o dönemin dersleri. Planda okulun gelecek dönem listesi; o daha yoksa adlar süren listeden, saatler geçen aynı mevsimden.
-const acilanlar = () => [...new Set(bakilan ? k.gecmis.filter((x) => gecmisDonem(x) === bakilan).flatMap((x) => Object.keys(x.dersler)) : [...Object.keys(k.liste ?? {}), ...(listeKesin(k) ? [] : k.gecmis.filter((x) => mevsimi(gecmisDonem(x)) === mevsimi(k.siradaki)).flatMap((x) => Object.keys(x.dersler)))])].filter((x) => !stajMi(x)).sort(dogalSira);
+// Eski dönemde o dönemin dersleri. Planda planlanan dönemin listesi; o daha yoksa bu dönemin dersleri (yalnızca adları) ve geçen aynı mevsiminkiler.
+const acilanlar = () => [...new Set(bakilan ? k.arsiv.filter((x) => gecmisDonem(x) === bakilan).flatMap((x) => Object.keys(x.dersler)) : k.liste ? Object.keys(k.liste) : k.gecmis.filter((x) => (x.tarih && x.donem === k.simdiki) || mevsimi(gecmisDonem(x)) === mevsimi(k.siradaki)).flatMap((x) => Object.keys(x.dersler)))].filter((x) => !stajMi(x)).sort(dogalSira);
 // Dersin açılıp açılmayacağını önce liste, sonra geçen aynı mevsim, en son müfredattaki mevsimi söyler: yalnızca baharda görünen dersler güzde de açılabiliyor.
-const acilirMi = (d) => !!dersKaynagi(k, d.kod) || (!listeKesin(k) && (OKUL_MUFREDATI.mevsim[d.kod] ?? `${d.sira % 2}`).includes(+(mevsimi(k.siradaki) === "bahar")));
+const acilirMi = (d) => !!dersKaynagi(k, d.kod) || (!k.liste && (OKUL_MUFREDATI.mevsim[d.kod] ?? `${d.sira % 2}`).includes(+(mevsimi(k.siradaki) === "bahar")));
+const planNo = () => { const t = DONEMLER.findIndex((d) => d.ad === k.siradaki); return t < 0 ? SIMDIKI_DONEM + 1 : t; };
+// Dersin önkoşulu planlanan dönem için, dersHali'nin biçiminde. Seçmeli yuvasında ve eski dönemde yok.
+function onHali(kod) {
+  if (bakilan || yuvaTuru(kod)) return null;
+  const kendi = MUFREDAT.find((x) => x.kod === kod && !x.es) ?? MUFREDAT.find((x) => x.kod === kod), d = kendi ?? { kod, program: 0 }, hal = dersHali(d), bilinmez = (soz) => ({ tur: "bekle", isaret: "–", soz });
+  if (hal.tur === "acik" && !kendi && !(kod in KATALOG_AKTS)) return bilinmez(ornek || bul(kod) ? "Önkoşulu henüz okunmadı" : "Önkoşulu ekleyince okunur"); // dersHali okunmamışı önkoşulsuz sanıyor
+  if (hal.tur !== "eksik") return hal; if (!MUFREDAT.length || TRANSKRIPTSIZ) return bilinmez("Notların okunmadan önkoşulu denetlenemiyor");
+  // Sınıf, ortalama ve AKTS şartı bu dönemin notlarıyla karşılanabilir
+  return onkosulEksik(d, { tur: "plan", donem: planNo() }, ILK_PLANLAR[0]).length ? hal : bilinmez(`Bu dönemin notlarıyla karşılanabilir: ${hal.soz.replace("Önkoşulu karşılanmadı: ", "")}`);
+}
+const onSozu = (hal) => (hal.tur === "gecti" ? `Geçtin, ${hal.isaret}` : hal.soz || "Önkoşulu yok");
 function ekSatiri(kod) {
-  const ekli = !!bul(kod), akts = aktsi(kod, yuva), ic = h`${simge(kod)}<span class="ad">${adi(kod)}</span><span class="kod">${ekli ? "✓" : kod}</span>`;
+  const ekli = !!bul(kod), akts = aktsi(kod, yuva), hal = !ekli && onHali(kod), ic = h`${simge(kod)}<span class="dp-ad"><span class="ad">${adi(kod)}</span>${hal && h`<small class="${hal.tur === "eksik" ? "kirmizi" : "soluk"}">${onSozu(hal)}</small>`}</span><span class="kod">${ekli ? "✓" : kod}</span>`;
   return h`<li>${ekli ? h`<div class="dp-satir ekli" title="${kod}">${ic}<span class="gizli">Ekli</span></div>` : h`<button type="button" class="dp-satir" id="ekle-${kimlik(kod)}" data-eylem="dp-ekle" data-kod="${kod}" title="${adi(kod)}${akts != null && `, ${akts} AKTS`}">${ic}</button>`}</li>`;
 }
 const gruplu = (l) => Object.entries(Object.groupBy(l, (x) => x.yer)).sort((a, b) => a[0] - b[0]).map(([yer, x]) => h`<h3 class="dp-grup">${yerAdi(+yer)}</h3><ul>${x.map((y) => y.satir ?? ekSatiri(y.kod))}</ul>`);
 const COK_DERS = 80;
 function ekListesi() {
-  const soz = aranan.trim(), okunmadi = h`<p class="bos">${bakilan ? "OBS bu dönem için ders yazmıyor." : "Ders listesi okununca görünür."}</p>`;
+  const soz = aranan.trim(), okunmadi = h`<p class="bos">${bakilan ? "OBS bu dönem için ders yazmıyor." : "Geçen aynı dönemin dersleri yok."}</p>`;
   if (!soz && yuvaTuru(yuva) === "dil") { const l = acilanlar().filter((x) => DIL.test(x)); return l.length ? h`<ul>${l.map(ekSatiri)}</ul>` : okunmadi; }
   if (soz || tumu || yuva || bakilan) {
     const kodlar = acilanlar(), bolumler = [...new Set(kodlar.map(bolumu))], benimki = Object.entries(Object.groupBy(kendiDersleri(), (d) => bolumu(d.kod))).sort((a, b) => b[1].length - a[1].length).map(([b]) => b).filter((b) => bolumler.includes(b));
@@ -116,18 +129,18 @@ function ekListesi() {
   }
   if (!MUFREDAT.length) return bos(["obs"], "Müfredatta ders yok.");
   const kalan = kendiDersleri().map((d) => ({ d, kod: d.kod, yer: kendiYeri(d), hal: dersHali(d) })).filter(({ d, hal }) => !["gecti", "simdi"].includes(hal.tur) && !stajMi(d.kod)), kisaAd = (d) => d.ad.replace(/ [IVX]+$/, "");
-  // Önkoşulu bu dönem süren ya da denetlenemeyen ders de çıkar, yalnızca karşılanmadığı bilinen çıkmaz
-  const al = kalan.filter(({ d, hal }) => !yuvaTuru(d.kod) && !bul(d.kod) && acilirMi(d) && (["acik", "kaldi"].includes(hal.tur) || (hal.tur === "bekle" && hal.isaret === "–")));
-  // Seçmeli yuvası hangi dönemde yazarsa yazsın herhangi birinde doldurulabilir: hepsi tek başlıkta. Dil yuvaları sırayla alınır, yerinde kalır.
-  const yuvaYeri = (d) => (yuvaTuru(d.kod) === "dil" ? kendiYeri(d) : 90), yuvalar = Object.values(Object.groupBy(kalan.filter(({ d }) => yuvaTuru(d.kod) && !plan.some((p) => p.yuva === d.kod)), ({ d }) => yuvaYeri(d) + kisaAd(d))).map((l) => { const { d } = l[0]; return { yer: yuvaYeri(d), satir: h`<li><button type="button" class="dp-satir" id="yuva-${kimlik(d.kod)}" data-eylem="dp-yuva" data-kod="${d.kod}">${simge(d.kod)}<span class="ad">${l.length > 1 ? kisaAd(d) : d.ad}</span><span class="kod">${l.length > 1 ? `×${l.length}` : d.kod}</span></button></li>` }; });
+  // Önkoşulu karşılanmayan da çıkar, nedeni satırında yazar (kullanıcı, 28.12.2026)
+  const al = kalan.filter(({ d, hal }) => !yuvaTuru(d.kod) && !bul(d.kod) && acilirMi(d) && (["acik", "kaldi", "eksik"].includes(hal.tur) || (hal.tur === "bekle" && hal.isaret === "–")));
+  // Seçmeli yuvası müfredattaki döneminde durur ama herhangi bir dönemde doldurulabilir: öteki mevsiminki de çıkar.
+  const yuvalar = Object.values(Object.groupBy(kalan.filter(({ d }) => yuvaTuru(d.kod) && !plan.some((p) => p.yuva === d.kod)), ({ d, yer }) => yer + kisaAd(d))).map((l) => { const { d, yer } = l[0]; return { yer, satir: h`<li><button type="button" class="dp-satir" id="yuva-${kimlik(d.kod)}" data-eylem="dp-yuva" data-kod="${d.kod}">${simge(d.kod)}<span class="ad">${l.length > 1 ? kisaAd(d) : d.ad}</span><span class="kod">${l.length > 1 ? `×${l.length}` : d.kod}</span></button></li>` }; });
   return al.length + yuvalar.length ? gruplu([...al, ...yuvalar]) : h`<p class="bos">Müfredatından alabileceğin ders yok.</p>`;
 }
 const ekleAcik = () => ekliyor || !!bakilan || !plan.length;
 function solKart(r) {
-  const acik = ekleAcik(), alinan = plan.filter((p) => !p.gizli).map((p) => aktsi(p.kod, p.yuva)), toplam = alinan.reduce((n, x) => n + (x ?? 0), 0), eksik = alinan.includes(null), t = DONEMLER.findIndex((d) => d.ad === k.siradaki), sinir = DONEMLER.length ? aktsSiniri(t < 0 ? SIMDIKI_DONEM + 1 : t) : null, satirlar = h`<ul>${plan.map((p) => planSatiri(p, r))}</ul>`;
+  const acik = ekleAcik(), alinan = plan.filter((p) => !p.gizli).map((p) => aktsi(p.kod, p.yuva)), toplam = alinan.reduce((n, x) => n + (x ?? 0), 0), eksik = alinan.includes(null), sinir = DONEMLER.length ? aktsSiniri(planNo()) : null, satirlar = h`<ul>${plan.map((p) => planSatiri(p, r))}</ul>`, yuk = h`<div class="dp-yuk ${sinir != null && toplam > sinir ? "sinirda" : ""}">${sinir != null && cubuk((100 * toplam) / sinir)}<span ${eksik && h`title="Bir dersin AKTS’si bilinmiyor"`}>${toplam}${eksik && "+"}${sinir != null && ` / ${sinir}`} AKTS</span></div>`;
   return h`<section class="kart dp-ekle"><header><h2>${!acik ? "Derslerim" : yuva ? adi(yuva) : bakilan ? "Dersler" : "Ders ekle"}</h2>${!acik ? h`<button type="button" class="dp-cip" id="dp-ac-ekle" data-eylem="dp-ac-ekle">+ Ders ekle</button>` : (yuva || (!bakilan && plan.length > 0)) && h`<button type="button" class="yazi" id="dp-bitti" data-eylem="dp-bitti">${yuva ? "Vazgeç" : "Bitti"}</button>`}</header>
-    ${acik ? h`<input type="search" id="dp-ara" aria-label="Ders ara" placeholder="Ara" value="${aranan}" autocomplete="off">${!yuva && !bakilan && h`<div class="secenek" role="group" aria-label="Hangi dersler">${[["", "Müfredatım"], ["1", "Bütün dersler"]].map(([id, ad]) => h`<button type="button" id="dp-tumu-${id || 0}" data-eylem="dp-tumu" data-id="${id}" aria-pressed="${String(!!id === tumu)}">${ad}</button>`)}</div>`}<div id="dp-ekler">${ekListesi()}</div>`
-    : h`<div class="dp-yuk ${sinir != null && toplam > sinir ? "sinirda" : ""}">${sinir != null && cubuk((100 * toplam) / sinir)}<span ${eksik && h`title="Bir dersin AKTS’si bilinmiyor"`}>${toplam}${eksik && "+"}${sinir != null && ` / ${sinir}`} AKTS</span></div>${satirlar}`}</section>
+    ${acik ? h`${!bakilan && yuk}<input type="search" id="dp-ara" aria-label="Ders ara" placeholder="Ara" value="${aranan}" autocomplete="off">${!yuva && !bakilan && h`<div class="secenek" role="group" aria-label="Hangi dersler">${[["", "Müfredatım"], ["1", "Bütün dersler"]].map(([id, ad]) => h`<button type="button" id="dp-tumu-${id || 0}" data-eylem="dp-tumu" data-id="${id}" aria-pressed="${String(!!id === tumu)}">${ad}</button>`)}</div>`}<div id="dp-ekler">${ekListesi()}</div>`
+    : h`${yuk}${satirlar}`}</section>
     ${bakilan && plan.length > 0 && h`<section class="kart"><header><h2>Baktıkların</h2></header>${satirlar}</section>`}`;
 }
 
@@ -141,10 +154,10 @@ function subeSecimi(p, haftada) {
     ${l.map((no) => { const s = subeler[no], elendi = elenen.includes(no); return h`<div class="dp-sube ${elendi ? "elendi" : ""}">${radyo(no, secili === no, h`<strong>Şube ${no}</strong>${s.hoca && `, ${s.hoca}`}${no === haftada && h` <em>haftanda</em>`}<small class="soluk">${saatSozu(s.bloklar)}</small>`)}${nolar.length > 1 && h`<button type="button" class="yazi" id="ele-${id}-${no}" data-eylem="dp-ele" data-kod="${p.kod}" data-no="${no}" aria-label="Şube ${no}: ${elendi ? "geri al" : "ele"}">${elendi ? "Geri al" : "Ele"}</button>`}</div>`; })}${!l.length && h`<p class="bos">Aradığın gibi şube yok.</p>`}</fieldset>${saklanan && h`<p class="soluk">Öbür şubeler bu cihazda okunmadı.</p>`}`;
 }
 function planSatiri(p, r) {
-  const ders = dersi(p), haftada = gosterilen(p, r), no = secimi(p) ?? haftada, akts = aktsi(p.kod, p.yuva), tur = dersTuru(p.kod, p.yuva), id = kimlik(p.kod), d = MUFREDAT.find((x) => x.kod === p.kod && !x.es), hal = d && dersHali(d);
+  const ders = dersi(p), haftada = gosterilen(p, r), no = secimi(p) ?? haftada, akts = aktsi(p.kod, p.yuva), tur = dersTuru(p.kod, p.yuva), id = kimlik(p.kod), hal = onHali(p.kod);
   const [soz, kirmizi, ne] = yuvaTuru(p.kod) ? ["Seç", 1, "Alacağın dersi seç"] : yokMu(p) ? ["Yok", 1, "Listede yok"] : !ders ? ["Saat?", 0, "Saati belli değil"] : yenidenSec(p) ? ["Seç", 1, "Şubeni yeniden seç"] : p.gizli ? ["Gizli", 0] : no ? [`Şube ${no}`, 0] : ["Şube yok", 1];
-  return h`<li class="dp-ders ${p.gizli ? "gizli-ders" : ""}">${kutu(`dp:${p.kod}`, false, h`${simge(p.kod, DERS_RENKLERI[p.renk])}<span class="ad">${adi(p.kod)}${p.yuva && tur !== "dil" && h`<span class="tur" title="${TURLER[tur][0]}">${svg(TURLER[tur][1])}<span class="gizli">, ${TURLER[tur][0]}</span></span>`}</span><button type="button" class="dp-ikon" id="gizle-${id}" data-eylem="dp-gizle" data-kod="${p.kod}" title="${p.gizli ? "Göster" : "Gizle"}" aria-label="${p.kod}: ${p.gizli ? "göster" : "gizle"}">${svg(p.gizli ? SIMGE.kapali : SIMGE.goz)}</button><button type="button" class="dp-ikon" data-eylem="dp-cikar" data-kod="${p.kod}" title="Çıkar" aria-label="${p.kod}: çıkar">${svg(SIMGE.cop)}</button><span class="dp-sube-no ${kirmizi ? "kirmizi" : ""}" ${ne && h`title="${ne}"`}>${soz}${secimi(p) != null && !p.gizli && h`<span title="Sen seçtin"> ✓<span class="gizli">sen seçtin</span></span>`}</span>`,
-    h`<p class="soluk dp-tam">${[p.yuva && adi(p.kod), p.kod, akts == null ? "AKTS’si bilinmiyor" : `${akts} AKTS`, tur && TURLER[tur][0], !bakilan && ders?.donem && k.hal !== "simdiki" && `${donemYaz(ders.donem)} saatleri`].filter(Boolean).join(", ")}</p>${hal?.isaret === "–" && h`<p class="dp-tam ${hal.tur === "eksik" ? "kirmizi" : "soluk"}">${hal.soz}</p>`}${ders ? subeSecimi(p, p.gizli ? null : haftada) : yuvaTuru(p.kod) ? h`<p class="dugmeler"><button type="button" class="dp-cip" data-eylem="dp-yuva" data-kod="${p.kod}">Dersini seç</button></p>` : ""}`, "", `dp-${id}`)}</li>`;
+  return h`<li class="dp-ders ${p.gizli ? "gizli-ders" : ""}">${kutu(`dp:${p.kod}`, false, h`${simge(p.kod, DERS_RENKLERI[p.renk])}<span class="dp-ad"><span class="ad">${adi(p.kod)}${p.yuva && tur !== "dil" && h`<span class="tur" title="${TURLER[tur][0]}">${svg(TURLER[tur][1])}<span class="gizli">, ${TURLER[tur][0]}</span></span>`}</span>${hal?.tur === "eksik" && h`<small class="kirmizi">Önkoşulu karşılanmadı</small>`}</span><button type="button" class="dp-ikon" id="gizle-${id}" data-eylem="dp-gizle" data-kod="${p.kod}" title="${p.gizli ? "Göster" : "Gizle"}" aria-label="${p.kod}: ${p.gizli ? "göster" : "gizle"}">${svg(p.gizli ? SIMGE.kapali : SIMGE.goz)}</button><button type="button" class="dp-ikon" data-eylem="dp-cikar" data-kod="${p.kod}" title="Çıkar" aria-label="${p.kod}: çıkar">${svg(SIMGE.cop)}</button><span class="dp-sube-no ${kirmizi ? "kirmizi" : ""}" ${ne && h`title="${ne}"`}>${soz}${secimi(p) != null && !p.gizli && h`<span title="Sen seçtin"> ✓<span class="gizli">sen seçtin</span></span>`}</span>`,
+    h`<p class="soluk dp-tam">${[p.yuva && adi(p.kod), p.kod, akts == null ? "AKTS’si bilinmiyor" : `${akts} AKTS`, tur && TURLER[tur][0], !bakilan && ders?.donem && `${donemYaz(ders.donem)} saatleri`].filter(Boolean).join(", ")}</p>${hal?.isaret === "–" && h`<p class="dp-tam ${hal.tur === "eksik" ? "kirmizi" : "soluk"}">${hal.soz}</p>`}${ders ? subeSecimi(p, p.gizli ? null : haftada) : yuvaTuru(p.kod) ? h`<p class="dugmeler"><button type="button" class="dp-cip" data-eylem="dp-yuva" data-kod="${p.kod}">Dersini seç</button></p>` : ""}`, "", `dp-${id}`)}</li>`;
 }
 
 // ---------- Hafta ----------
@@ -171,21 +184,23 @@ function haftaKarti(r) {
 }
 
 // ---------- Eski dönemler ----------
-// Yeniden eskiye: bugünün akademik yılı ve geçen yıl, bir de saklanan listeler. shortcut: OBS'nin kutusundaki dönemler okunmuyor, daha eskisi istenirse okuyucu onları da döndürmeli.
 const donemSirasi = (d) => d.slice(0, 4) * 3 + ["Güz", "Bahar", "Yaz"].indexOf(d.slice(10));
-const eskiDonemler = () => { const y = +k.simdiki.slice(0, 4), yil = (n) => `${n}–${n + 1}`; return [...new Set([...k.gecmis.map(gecmisDonem), ...["Bahar", "Güz"].map((m) => `${yil(y)} ${m}`), ...["Yaz", "Bahar", "Güz"].map((m) => `${yil(y - 1)} ${m}`)])].filter((d) => donemSirasi(d) <= donemSirasi(k.simdiki)).sort((a, b) => donemSirasi(b) - donemSirasi(a)); };
-const okunanVar = (donem) => k.gecmis.some((x) => gecmisDonem(x) === donem), sonAyni = () => eskiDonemler().find((d) => mevsimi(d) === mevsimi(k.siradaki));
-// OBS'de yalnızca açık numaranın bölümü var, sınıf sınıf okunuyor: çift ana dalda iki programınki ayrı sayılır. Okulun listesi saklandıysa o dönem zaten tamam.
+// Bu yıl ve geçen yıl, yeniden eskiye: tahminin ve Mezuniyet'in baktığı dönemler.
+const yakinDonemler = () => { const y = +k.simdiki.slice(0, 4), yil = (n) => `${n}–${n + 1}`; return [`${yil(y)} Bahar`, `${yil(y)} Güz`, `${yil(y - 1)} Yaz`, `${yil(y - 1)} Bahar`, `${yil(y - 1)} Güz`].filter((d) => donemSirasi(d) <= donemSirasi(k.simdiki)); };
+// Bakılabilecekler: gömülü dönemler ve bu yılla geçen yıl. OBS bölüm programını yalnızca bu yıl ve geçen yıl için sunuyor (gerçek sayfada, 2022 girişli numarada, 28.12.2026). Daha eskisi ancak vaktiyle okunup saklandıysa var.
+const eskiDonemler = () => [...new Set([...k.arsiv.map(gecmisDonem), ...yakinDonemler()])].filter((d) => donemSirasi(d) <= donemSirasi(k.simdiki)).sort((a, b) => donemSirasi(b) - donemSirasi(a));
+const okunanVar = (donem) => k.arsiv.some((x) => gecmisDonem(x) === donem), sonAyni = () => yakinDonemler().find((d) => mevsimi(d) === mevsimi(k.siradaki));
+// OBS'de yalnızca açık numaranın bölümü var, sınıf sınıf okunuyor: çift ana dalda iki programınki ayrı sayılır. Gömülü dönem zaten tamam.
 const programNo = (no) => (!no ? -1 : NUMARALAR.length && no !== "tek" ? NUMARALAR.indexOf(no) : 0); // numarası yazmayan (ilk taslağın okuduğu) kayıt kimseninki sayılmaz, yeniden okunur
 const okunacakSiniflar = (donem, program) => (LISTELER.some((x) => x.donem === donem) ? [] : ["1", "2", "3", "4", ...(MUFREDAT.some((d) => d.program === program && d.sira > 7 && d.sira < 90) ? ["5", "6"] : [])].filter((s) => !GECMIS.some((x) => gecmisDonem(x) === donem && programNo(x.no) === program && x.okunan?.[s])));
 const okunmayanlar = (donem, cap = okuma.cap) => (cap ? [0, 1] : [0]).filter((p) => okunacakSiniflar(donem, p).length), yazOkundu = () => k.gecmis.some((x) => gecmisDonem(x).slice(10) === "Yaz" && (!x.okunan || programNo(x.no) === 0));
+const kalanSinif = (donem) => okunmayanlar(donem).reduce((n, p) => n + okunacakSiniflar(donem, p).length, 0);
 const okuDugmesi = (donem, sinif = "dp-cip", id = "eski-getir") => h`<button type="button" class="${sinif}" id="${id}" data-eylem="dp-eski" data-donem="${donem}" ${suren.has(donem) && h`aria-disabled="true"`}>${suren.has(donem) ? "Okunuyor…" : okunanVar(donem) ? "Kalanı oku" : `${donemYaz(donem)} dönemini oku`}</button>`;
 const okumaSorunu = (donem) => { const s = !suren.has(donem) && sorunlu.get(donem), soz = s && halSozu("obs", s.hal, s.eksik); return s && h` <span class="kirmizi">OBS: ${kucuk(soz.etiket)}.</span> ${soz.neden}${s.hal !== "ulasilamadi" && soz.is && dis(SISTEMLER.obs.adres, soz.is)}`; };
 function kaynakSozu() {
-  const satir = (ic) => h`<ul class="uyarilar"><li>${ic}</li></ul>`, ad = mevsimi(k.siradaki);
-  if (bakilan) { const oku = okunanVar(bakilan) && okunmayanlar(bakilan).length > 0; return satir(h`<strong>Eski dönem.</strong> Gelecekte aynı olmayabilir.${oku && h`${okumaSorunu(bakilan)}<div class="dugmeler">${okuDugmesi(bakilan)}</div>`}`); }
-  if (k.hal === "yeni") return k.eksik && satir(h`<strong>${buyuk(ad)} listesi çıktı.</strong> Bazı saatleri okunamadı.`);
-  if (k.liste && k.hal === "belirsiz") return satir(h`<strong>Kesin değil.</strong> Okulun listesi ${ad} için mi, belli değil.`);
+  const satir = (ic) => h`<ul class="uyarilar"><li>${ic}</li></ul>`, ad = mevsimi(k.siradaki), tarihi = (d) => { const x = LISTELER.find((y) => y.donem === d); return x && `Ders listesi ${gunYaz(x.tarih)} tarihli, sonra değişmiş olabilir.${bakilan ? "" : " Kaydolmadan OBS’den bak."}`; };
+  if (bakilan) { const oku = okunanVar(bakilan) && okunmayanlar(bakilan).length > 0; return satir(h`<strong>${bakilan === k.simdiki ? "Bu dönem" : "Geçmiş dönem"}.</strong> ${tarihi(bakilan) ?? "Gelecekte aynı olmayabilir."}${oku && h`${okumaSorunu(bakilan)}<div class="dugmeler">${okuDugmesi(bakilan)}</div>`}`); }
+  if (k.liste) return satir(tarihi(k.siradaki));
   const donem = sonAyni(), var_ = okunanVar(donem), dersli = k.gecmis.some((x) => gecmisDonem(x) === donem && Object.keys(x.dersler).length);
   return satir(h`<strong>Tahmini.</strong> ${var_ && !dersli ? `OBS geçen ${mevsimi(k.siradaki, 1)} derslerini yazmıyor.` : var_ ? `Geçen ${mevsimi(k.siradaki, 1)} saatleri, bu yıl değişebilir.` : `${buyuk(ad)} listesi çıkmadı, geçen ${mevsimi(k.siradaki, 1)} saatleri okunmadı.`}${okunmayanlar(donem).length > 0 && h`${okumaSorunu(donem)}<div class="dugmeler">${okuDugmesi(donem)}</div>`}`);
 }
@@ -193,8 +208,7 @@ function kaynakSozu() {
 // ---------- Sayfa ----------
 // oran yoksa ne kadar süreceği bilinmiyor: çubuk akar.
 const yukleme = (soz, oran) => h`<div class="dp-yukleme" role="status"><span class="soluk">${soz}</span><span class="cubuk ${oran == null && "akan"}" aria-hidden="true"><i ${oran != null && h`style="width:${Math.max(4, 100 * oran)}%"`}></i></span></div>`;
-const listeGeliyor = () => !ACILAN && okunuyor.has("acilan") && yukleme("Ders listesi okunuyor, bir dakikayı bulabilir.");
-const eskiGeliyor = () => [...suren].map((donem) => { const { program, n } = kacSinif.get(donem) ?? {}; return yukleme(`${donemYaz(donem)} okunuyor…`, n ? 1 - okunacakSiniflar(donem, program).length / n : null); });
+const eskiGeliyor = () => [...suren].map((donem) => { const n = kacSinif.get(donem); return yukleme(`${donemYaz(donem)} okunuyor…`, n ? 1 - kalanSinif(donem) / n : null); });
 const SAYFALAR = [["", "Planım"], ["mezuniyet", "Mezuniyet"], ["ortak", "Ortak saatler"]], sayfalar = (acik) => h`<nav class="dp-cipler dp-sayfalar" aria-label="Dönem planı">${SAYFALAR.map(([id, ad]) => h`<a class="dp-cip" href="#takvim/plan${id && `/${id}`}" ${id === acik && h`aria-current="page"`}>${ad}</a>`)}</nav>`;
 function haberKarti(ne) {
   const yok = plan.filter(yokMu), sec = plan.filter(yenidenSec);
@@ -202,9 +216,9 @@ function haberKarti(ne) {
 }
 function planSayfasi() {
   const okunmamis = bakilan && !okunanVar(bakilan), r = !okunmamis && hesapla(), ne = haber(); // shortcut: iki cihazda aynı anda açılan yeni plan aynı numarayı alır, dersleri birleşir
-  return h`<div class="dp">${sayfalar("")}${not(["acilan"])}<div class="dp-ust"><select id="dp-donem" aria-label="Dönem"><option value="" ${!bakilan && h`selected`}>${donemYaz(k.siradaki)}, planım</option><optgroup label="Eski dönemler">${eskiDonemler().map((d) => h`<option value="${d}" ${d === bakilan && h`selected`}>${donemYaz(d)}</option>`)}</optgroup></select>
+  return h`<div class="dp">${sayfalar("")}<div class="dp-ust"><select id="dp-donem" aria-label="Dönem"><option value="" ${!bakilan && h`selected`}>${donemYaz(k.siradaki)}, planım</option>${[["Bu dönem", (d) => d === k.simdiki], ["Geçmiş dönemler", (d) => d !== k.simdiki]].map(([ad, f]) => h`<optgroup label="${ad}">${eskiDonemler().filter(f).map((d) => h`<option value="${d}" ${d === bakilan && h`selected`}>${donemYaz(d)}</option>`)}</optgroup>`)}</select>
       ${bakilan ? h`<button type="button" class="yazi" data-eylem="dp-don">Planıma dön</button>` : h`<div class="dp-cipler" role="group" aria-label="Planlarım">${nolar.map((no) => h`<button type="button" class="dp-cip" id="plan-no-${no}" data-eylem="dp-plan" data-no="${no}" aria-pressed="${String(no === secilen)}">Plan ${no}</button>`)}${plan.length > 0 && h`<button type="button" class="dp-cip" id="plan-yeni" data-eylem="dp-yeni" aria-label="Bu planı kopyala, yeni plan aç">+ Yeni</button>`}</div>${secilen > 1 && h`<button type="button" class="yazi" data-eylem="dp-sil">Plan ${secilen} silinsin</button>`}`}</div>
-    ${listeGeliyor()}${eskiGeliyor()}${!okunmamis && kaynakSozu()}${ne && haberKarti(ne)}
+    ${eskiGeliyor()}${!okunmamis && kaynakSozu()}${ne && haberKarti(ne)}
     ${okunmamis ? h`<section class="kart"><header><h2>${donemYaz(bakilan)} okunmadı</h2></header><p class="soluk">Bölümünün programı OBS’den okunur, biraz sürebilir.${okumaSorunu(bakilan)}</p><p class="dugmeler">${okuDugmesi(bakilan, "dugme")}</p></section>` : h`<div class="dp-duzen"><div class="dp-sol">${solKart(r)}</div>${haftaKarti(r)}</div>`}</div>`;
 }
 
@@ -216,13 +230,13 @@ const kisaAd = (t) => `${MEVSIMLERI[t % 1 ? 2 : t % 2]} ${DONEMLER[0].yil + Math
 const ilkBos = () => { const t = Math.max(planlananNo(), SIMDIKI_DONEM); return TRANSKRIPT.some((x) => x.donem >= t && !x.harf) ? t + 1 : t; }; // dersi alınmış dönem planlanmaz
 const secmeliMi = (d) => !!yuvaTuru(d.kod) || !!d.secmeli || DIL.test(d.kod), yuvaAdi = (d) => ({ havuz: "Havuz", tamamlayici: "Tamamlayıcı", dil: "Yabancı dil" })[dersTuru(d.kod)] ?? "Seçmeli", dersEtiketi = (d) => (secmeliMi(d) ? yuvaAdi(d) : d.kod);
 const surerMi = (d) => { const { tur, isaret } = dersHali(d); return tur === "simdi" || isaret === "I"; }, gectiMi = (d) => dersHali(d).tur === "gecti"; // I harfe çevrilecek, bu dönemki dersler gibi geçilecek sayılır
-// Mevsim mevsim: önce okulun listesi ve eski dönemler. Orada görünmemesi ancak o dönem tam okunduysa kanıttır; okunmadıysa müfredattaki mevsimi.
+// Mevsim mevsim: önce gömülü ve okunan dönemler. Orada görünmemesi ancak o dönem tam okunduysa kanıttır; okunmadıysa müfredattaki mevsimi. Planlanan dönemin listesi yalnızca kendi dönemi için kanıt.
 function acildigi(d) {
-  const mufredatta = (OKUL_MUFREDATI.mevsim[d.kod] ?? "") + (d.sira % 2), donemleri = MEVSIMLERI.map((m) => k.gecmis.filter((x) => gecmisDonem(x).slice(10) === m)), gorulen = donemleri.map((l, m) => l.some((x) => x.dersler[d.kod]) || (MEVSIMLERI[m] === k.siradaki.slice(10) && !!listedeki(k, d.kod)));
+  const mufredatta = (OKUL_MUFREDATI.mevsim[d.kod] ?? "") + (d.sira % 2), donemleri = MEVSIMLERI.map((m) => k.gecmis.filter((x) => gecmisDonem(x).slice(10) === m && x.dersler !== k.liste)), gorulen = donemleri.map((l, m) => l.some((x) => x.dersler[d.kod]) || (MEVSIMLERI[m] === k.siradaki.slice(10) && !!k.liste?.[d.kod]));
   const tam = donemleri.map((l) => l.some((x) => (x.okunan ? programNo(x.no) === d.program && !okunacakSiniflar(gecmisDonem(x), d.program).length && !Object.values(x.okunamayan ?? {}).some(Boolean) : !x.okunamayan))), hic = !gorulen.some(Boolean);
   return { acik: YALNIZ[d.kod] ?? gorulen.map((x, m) => x || (m < 2 && (hic || !tam[m]) && mufredatta.includes(m))), gorulmedi: hic && !YALNIZ[d.kod] && tam.some((x, m) => x && mufredatta.includes(m)) };
 }
-const mevsimKaynagi = (kod, m) => dersKaynagi(m === k.siradaki.slice(10) ? k : { ...k, siradaki: `0000–0000 ${m}`, liste: undefined, hal: "belirsiz" }, kod);
+const mevsimKaynagi = (kod, m) => dersKaynagi(m === k.siradaki.slice(10) ? k : { ...k, siradaki: `0000–0000 ${m}`, liste: undefined }, kod);
 // once: [{ kodlar, kesin }], kesin değilse yerine sayılan ya da notu yükseltilecek başka bir ders olabilir. eksik: karşılanmadığı bilinen ama kalan derslerle karşılanmayan koşul (geçilmiş, notu yetmeyen ders; staj), sonuç o zaman "Belki". Çözülemeyen koşul hesaba girmez, adı ekranda yazar.
 function kosullari(d, kalan, suren, kaldi, ilki) {
   const y = { once: [], devam: [], sinif: 0 }, metin = ONKOSUL_METNI[d.kod], secenek = ONKOSUL_SECENEK[d.kod]; if (secmeliMi(d) && !ONKOSUL[d.kod]) return y;
@@ -243,7 +257,7 @@ function mezunVerisi(cap, kaldi) {
   const iz = `${cap}|${kaldi}`; if (mzVeri.has(iz)) return mzVeri.get(iz);
   const hepsi = kendiDersleri().filter((d) => cap || !d.program), suren = new Set(hepsi.filter((d) => d.kod !== kaldi && surerMi(d)).map((d) => d.kod)), biten = new Set(hepsi.filter((d) => d.kod !== kaldi && gectiMi(d)).map((d) => d.kod)), acik = hepsi.filter((d) => !d.yersiz && !biten.has(d.kod) && !suren.has(d.kod)), staj = acik.filter((d) => stajMi(d.kod)), l = acik.filter((d) => !stajMi(d.kod)), kalan = new Set(l.map((d) => d.kod));
   const ilki = Math.min(...hepsi.filter((d) => !d.yersiz).flatMap((d) => alinislar(d.kod)).filter((a) => a.harf !== "EX").map((a) => a.donem));
-  const dersler = l.map((d) => { const yuva = secmeliMi(d), akts = d.akts ?? KATALOG_AKTS[d.kod]; return { d, kod: d.kod, akts: akts ?? 0, aktssiz: akts == null, yuva, sira: d.sira, ...(yuva ? { acik: [true, true, false], ilk: null } : { ...acildigi(d), ilk: listedeki(k, d.kod) && k.hal === "yeni" ? true : listeKesin(k) ? false : null }), ...kosullari(d, kalan, suren, kaldi, ilki), saat: yuva ? null : MEVSIMLERI.map((m) => { const x = mevsimKaynagi(d.kod, m); return x ? subeGruplari(x.subeler).map((g) => g.maske) : null; }) }; });
+  const dersler = l.map((d) => { const yuva = secmeliMi(d), akts = d.akts ?? KATALOG_AKTS[d.kod]; return { d, kod: d.kod, akts: akts ?? 0, aktssiz: akts == null, yuva, sira: d.sira, ...(yuva ? { acik: [true, true, false], ilk: null } : { ...acildigi(d), ilk: k.liste ? !!k.liste[d.kod] : null }), ...kosullari(d, kalan, suren, kaldi, ilki), saat: yuva ? null : MEVSIMLERI.map((m) => { const x = mevsimKaynagi(d.kod, m); return x ? subeGruplari(x.subeler).map((g) => g.maske) : null; }) }; });
   for (const kod of mezunHesabi.donguler(dersler.map((x) => ({ kod: x.kod, once: x.once.map((g) => g.kodlar) })))) Object.assign(dersler.find((x) => x.kod === kod), { once: [], bilinmeyen: true });
   const ana = hepsi.filter((d) => !d.program && !kalan.has(d.kod) && (biten.has(d.kod) || suren.has(d.kod))), akts = (y) => y.reduce((n, d) => n + (d.akts ?? 0), 0);
   // yersiz: bu dönem alınan ya da geçilen, müfredatta yeri yazmayan ders. Bir seçmeli yuvasını dolduruyor olabilir.
@@ -310,7 +324,7 @@ function mezuniyetSayfasi() {
   const neden = renk === "olur" ? "" : renk === "olmaz" ? olmazSozu(a, hedef, alt) : r.t <= hedef ? "" : belkiSozu(a, hedef);
   const ust = h`<section class="kart"><header><h2>Ne zaman mezun olmak istiyorsun?</h2></header><div class="mz-ufuk" role="group" aria-label="Hedef">${Array.from({ length: 6 }, (_, i) => ilk + i).map((x) => h`<button type="button" id="ufuk-${x}" data-eylem="mz-hedef" data-n="${x}" title="${kisaAd(S + x)} sonu" aria-pressed="${String(S + x === hedef)}"><b>${sayi(x / 2)} yıl</b><em class="${hal(S + x)[0]}">${hal(S + x)[1]}</em></button>`)}</div>
       <div class="mz-sonuc" aria-live="polite"><h3><span class="${renk}">${soz}.</span> ${r.t === Infinity ? "Bitiren bir sıra bulunamadı." : r.t <= hedef ? `${kisaAd(son)} sonunda ${stajGec ? "derslerin bitiyor" : "mezunsun"}.` : `${r.t <= alt.t ? "En" : "Eldeki bilgiyle en"} erken ${kisaAd(r.t)}.`}</h3>${neden && h`<p class="soluk">${neden}</p>`}${stajGec && h`<p class="soluk">Staj ${kisaAd(Math.max(...stajlar))} sonuna kalıyor.</p>`}${[...engel, ...bilgi].map((s) => h`<p class="soluk">${s}</p>`)}</div>${ayarlar}</section>`;
-  const gecmisYok = ["Güz", "Bahar", ...(a.yaz ? ["Yaz"] : [])].map((m) => eskiDonemler().find((d) => d.slice(10) === m)).filter((d) => d && !k.gecmis.some((x) => gecmisDonem(x) === d && !x.okunan) && okunmayanlar(d, a.cap).length), yazYok = a.yaz > 0 && !yazOkundu(), okunacak = yazYok ? gecmisYok.at(-1) : gecmisYok[0];
+  const gecmisYok = ["Güz", "Bahar", ...(a.yaz ? ["Yaz"] : [])].map((m) => yakinDonemler().find((d) => d.slice(10) === m)).filter((d) => d && !k.gecmis.some((x) => gecmisDonem(x) === d && !x.okunan) && okunmayanlar(d, a.cap).length), yazYok = a.yaz > 0 && !yazOkundu(), okunacak = yazYok ? gecmisYok.at(-1) : gecmisYok[0];
   const kaynak = h`<p class="dp-bilgi">${yazYok ? "Yaz okulunda hangi derslerin açıldığı okunmadı, hesapta yok." : gecmisYok.length ? `Tahmin: ${yaziyla(gecmisYok.map(donemYaz))} tam okunmadı, müfredata göre. Değişebilir.` : "Tahmin: eski dönemlere göre, değişebilir."}${okunacak && okumaSorunu(okunacak)}</p>${okunacak && h`<p class="dugmeler">${okuDugmesi(okunacak)}</p>`}`;
   const gorulmedi = v.dersler.filter((d) => d.gorulmedi).map((d) => d.kod), bilinmeyen = v.dersler.filter((d) => d.bilinmeyen).map((d) => d.kod), sinirda = v.dersler.filter((d) => d.gecis).map((d) => d.kod);
   const alt_ = h`<section class="kart">${r.t < Infinity && h`<details class="yalin" data-kutu="mz-olasi" ${acikKutular.get("mz-olasi") && h`open`}><summary id="mz-olasi-ac">Ya şöyle olursa?</summary>${acikKutular.get("mz-olasi") ? olasilar(a, r) : h`<p class="soluk" id="mz-bekle">Hesaplanıyor…</p>`}</details>`}
@@ -390,8 +404,8 @@ const degistirAyar = (f, odak) => { isle((_, a) => f(a)); git(odak); soyle.textC
 eylem("dp-ekle", ({ kod }, e) => {
   if (bul(kod)) return ciz(); const sonraki = e.closest("li").nextElementSibling?.querySelector("button")?.id, y = yuva;
   const geri = isle((l) => { delete l[y]; l[kod] = { ...secimsiz, renk: bosRenk(), an: Date.now(), ...(y && { yuva: y }), gorulen: kaynakIzi(kod) }; }); // yuvanın kendisi plandaysa (ilk taslak) yerini ders alır
-  if (y) { yuva = null; aranan = ""; } if (!bakilan) ekliyor = true; git(y ? "dp-ara" : sonraki ?? "dp-ara"); bildir(`${kod} eklendi. ${dersi({ kod }) ? programSozu(hesapla()) : "Saati belli değil."}`, geri);
-  if (!bakilan && aktsi(kod, y) == null) yenile().then(() => { if (document.activeElement?.id === "dp-ara") tazele(); }); // AKTS'si katalogdan. Odak arama kutusundayken kendiliğinden çizim bekliyor
+  if (y) { yuva = null; aranan = ""; } if (!bakilan) ekliyor = true; const on = onHali(kod); git(y ? "dp-ara" : sonraki ?? "dp-ara"); bildir(`${kod} eklendi. ${on?.tur === "eksik" ? `${on.soz}. ` : ""}${dersi({ kod }) ? programSozu(hesapla()) : "Saati belli değil."}`, geri);
+  if (!bakilan && !(kod in KATALOG_AKTS)) yenile().then(() => { if (document.activeElement?.id === "dp-ara") tazele(); }); // AKTS'si ve önkoşulu katalogdan. Odak arama kutusundayken kendiliğinden çizim bekliyor
 });
 eylem("dp-cikar", ({ kod }, e) => { if (!bul(kod)) return ciz(); const li = e.closest(".dp-ders"), geri = isle((l) => { delete l[kod]; }); git((li?.nextElementSibling ?? li?.previousElementSibling)?.querySelector("summary").id ?? "dp-donem"); bildir(`${kod} çıkarıldı.`, geri); }); // odak arama kutusuna geçse telefonda klavye açılırdı
 eylem("dp-gizle", ({ kod }) => { if (bul(kod)) isle((l) => { l[kod] = { ...l[kod], gizli: !l[kod].gizli }; }); git(`gizle-${kimlik(kod)}`); soyle.textContent = programSozu(hesapla()); });
@@ -420,8 +434,9 @@ eylem("dp-don", () => { bakilan = yuva = null; aranan = ""; git("dp-donem"); });
 eylem("dp-eski", async ({ donem }) => {
   if (ornek) return bildir("Örnekte okul sistemleri okunmaz."); if (eklentiEski) return bildir("Eklenti güncellendi. Devam etmek için sayfayı yenile."); if (suren.has(donem)) return;
   const eski = sorunlu.get(donem); suren.add(donem); kacSinif.delete(donem); sorunlu.delete(donem); git(document.activeElement?.id || "eski-getir");
-  // Orb numarayı değiştirmez: OBS'de hangisi açıksa onunki okunur, kalan için öğrenci geçer.
-  let r = { hal: "guncel" }; try { const no = await obsNumarasi().catch(() => null), p = no ? programNo(no) : okunmayanlar(donem)[0], l = p < 0 ? [] : okunacakSiniflar(donem, p); kacSinif.set(donem, { program: p, n: l.length }); if (l.length) r = await gecmisiGetir(donem.replace("–", "-"), l); } finally { suren.delete(donem); }
+  // Önce OBS'de açık olan numara, sonra öteki: Orb kendisi geçer ve döner (baglanti.js, gecmisOku). Geçemezse öğrenciden istenir.
+  let r = { hal: "guncel" }; try { const no = await obsNumarasi().catch(() => null), p = no ? programNo(no) : okunmayanlar(donem)[0], l = p < 0 ? [] : okunacakSiniflar(donem, p); kacSinif.set(donem, kalanSinif(donem)); if (l.length) r = await gecmisiGetir(donem.replace("–", "-"), l);
+    if (no && p >= 0) for (const q of okunmayanlar(donem).filter((q) => q !== p && NUMARALAR[q])) { if (!["guncel", "okunamadi"].includes(r.hal)) break; const y = await gecmisiGetir(donem.replace("–", "-"), okunacakSiniflar(donem, q), NUMARALAR[q]); if (y.hal !== "guncel") r = y.hal === "numara" ? { ...y, eksik: PROGRAMLAR[q] } : y; } } finally { suren.delete(donem); }
   const [kalan] = okunmayanlar(donem); if (r.hal === "guncel" && kalan != null) r = { hal: "numara", eksik: PROGRAMLAR[kalan] };
   if (["mesgul", "eklenti"].includes(r.hal)) { if (eski) sorunlu.set(donem, eski); if (r.hal === "mesgul") bildir(MESGUL); return ciz(); }
   if (r.hal !== "guncel") sorunlu.set(donem, r); kur(); if (planAcik()) ciz();
@@ -497,5 +512,5 @@ const ayarGecerliMi = (x) => Object.entries(x).every(([yol, a]) => /^\d{4}–\d{
 const arkadasGecerliMi = (x) => Object.entries(x).every(([yol, a]) => turu(a) === "object" && typeof a.ad === "string" && !!a.ad && temizMetin(a.ad) === a.ad && KIMLIK.test(yol) && Number.isFinite(a.an) && !!programCoz(a.kod));
 const doluGecerliMi = (x) => Object.entries(x).every(([yol, a]) => /^20\d\d-[123]\|[1-7]\|\d{1,2}$/.test(yol) && turu(a) === "object" && [a.ad, a.yer].every((s) => typeof s === "string" && temizMetin(s) === s) && !!a.ad && arada(a.boy, 1, 4) && +yol.split("|")[2] + a.boy <= SAAT_SAYISI);
 
-return { sayfa: (alt) => { kur(); return alt === "mezuniyet" ? mezuniyetSayfasi() : alt === "ortak" ? ortakSayfasi() : planSayfasi(); }, davet, gecerliMi, ayarGecerliMi, arkadasGecerliMi, doluGecerliMi, surenListe: () => { kur(); return k.hal === "simdiki" ? k.simdiki : null; } };
+return { sayfa: (alt) => { kur(); return alt === "mezuniyet" ? mezuniyetSayfasi() : alt === "ortak" ? ortakSayfasi() : planSayfasi(); }, davet, gecerliMi, ayarGecerliMi, arkadasGecerliMi, doluGecerliMi };
 })();

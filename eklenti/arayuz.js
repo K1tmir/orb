@@ -69,7 +69,6 @@ const durumlar = () => h`<section class="durumlar"><h2><a href="#ayarlar" id="du
 const SISTEM_IKON = {
   ieulearn: svg('<path class="d" d="M12 5.500 2.800 9.700 12 14l9.200-4.300z"/><path d="M6 14v3.200c1.700 1.500 3.700 2.100 6 2.100s4.300-.6 6-2.100V14"/>'), obs: svg('<path class="d" d="M12 3.800 3.500 8.500h17z"/><path d="M6 12v5.500M12 12v5.500M18 12v5.500M3.500 21h17"/>'),
   panopto: svg('<rect x="2.800" y="5" width="18.400" height="14" rx="3"/><path class="d" d="M10.500 9.700v4.600l3.800-2.300z"/>'), webmail: IKON.mesajlar, sinav: svg('<rect x="4.500" y="3.500" width="15" height="17.500" rx="3"/><path d="M8 9.500l1.500 1.500L12.500 8M8 16h8M15.500 9.500h.500"/>'),
-  acilan: svg('<circle class="d" cx="5" cy="6.500" r="1.300"/><circle class="d" cx="5" cy="12" r="1.300"/><circle class="d" cx="5" cy="17.500" r="1.300"/><path d="M9.500 6.500h11M9.500 12h11M9.500 17.500h11"/>'),
 };
 const sistemSimgeleri = () => { const l = Object.keys(SISTEMLER).map(durumBilgisi).filter((d) => okuma.sistem[d.id] === "guncel" || d.sorunlu); return h`<a href="#ayarlar" id="sistem-simgeleri" title="Bağlı sistemler">${l.map((d) => { const acik = okuma.sistem[d.id] === "guncel"; return h`<span class="sistem" data-acik="${String(acik)}">${SISTEM_IKON[d.id]}<span class="gizli">${d.ad}: ${acik ? "çevrimiçi" : kucuk(d.etiket)}. </span></span>`; })}</a>`; };
 

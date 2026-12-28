@@ -241,8 +241,9 @@ export const sayfa = {
 };
 
 export const sinavSatiri = (kod, bas, bitis, yer, ek = {}) => ({ sinav_tarihi: `${IKI(bas.getDate())}-${IKI(bas.getMonth() + 1)}-${bas.getFullYear()}`, sinav_tarih_adi: "uydurma", baslangic_saati: `${IKI(bas.getHours())}:${IKI(bas.getMinutes())}`, bitis_saati: bitis, ders_kodu: kod, ders_adi: `Uydurma ${kod}`, oe_adsoyad: "Dr. Nehir UÇARSU", sinav_yeri: yer, kontrol2: false, ...ek });
-// Açılan dersler listesinin satırları, her ders saati ayrı satır. gun 0: "Asenkron"
-export const acilanSatirlari = (kod, sube, gun, ilk = 0, kac = 1, ek = {}) => SAATLER.slice(ilk, ilk + kac).map((s) => { const [bas_saat, bit_saat] = gun ? s.split("-") : ["Asenkron", "Asenkron"]; return { fakulte: "UYDURMA FAKÜLTESİ", program: "Uydurma Program", ders_kodu: kod, sube_kod: sube, ders_ad: `Uydurma ${kod} `, gun: ["Asenkron", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"][gun], bas_saat, bit_saat, ogretim_elemani: "Dr. Nehir UÇARSU", gun_sirasi: gun || 8, ...ek }; });
+// Gömülü ders programı: S("CE 221", "2", 1, 2, 2) 2. şubenin pazartesi 3. ve 4. ders saati, gun 0 asenkron. uydurmaProgramlar({ "2026–2027 Güz": [...S(…), …] }) programlar.js'in içeriği
+export const dersSaatleri = (kod, sube, gun, ilk = 0, kac = 1) => [{ kod, sube, gun, ilk, kac }];
+export const uydurmaProgramlar = (donemler, tarih = "2026-12-20") => ({ hocalar: ["Dr. Nehir UÇARSU"], donemler: Object.entries(donemler).map(([donem, l]) => ({ donem, tarih, dersler: Object.entries(Object.groupBy(l, (x) => x.kod)).map(([kod, x]) => `${kod}=Uydurma ${kod}|${Object.entries(Object.groupBy(x, (y) => y.sube)).map(([no, y]) => `${no},0,${y.filter((z) => z.gun).map((z) => `${z.gun}${z.ilk}-${z.ilk + z.kac - 1}`).join("+")}`).join(";")}`).join("\n") })) });
 // Okulun sunucuları gibi davranır. giris: hangi sistemlerde oturum açık. bozuk: çöken sunucu (host) ya da yapısı değişmiş sayfa (yol). o.bozan: IEULearn sayfasının yalnızca bir parçasını değiştirir.
 const CEREZ = "PHPSESSID=uydurma; path=/; Secure; HttpOnly; SameSite=Lax";
 const HTML = (body, headers = {}) => ({ headers, body }), JSONC = (body) => ({ headers: { "Content-Type": "application/json" }, body });
@@ -252,9 +253,9 @@ export const uydurmaCevap = (o, giris, bozuk) => async (host, yol, { yontem, gov
   if (bozuk.has(host)) return { status: 503, body: "bakım" };
   if (host === "club.ieu.edu.tr") return p.endsWith("/turnuva.png") ? { headers: { "Content-Type": "image/png" }, body: AFIS } : p.endsWith("/bozuk.png") ? HTML(belge("<p>Yok</p>")) : p === "/etkinlikler" ? HTML(bozuk.has("kulup") ? belge("<p>Yeni tasarım</p>") : sayfa.etkinlikler(o)) : p === "/ogrenci-kulupleri" && basliklar["x-requested-with"] && !bozuk.has("kulupler") ? JSONC(sayfa.kulupler(o, +u.searchParams.get("page"))) : undefined;
   if (host === "www.ieu.edu.tr") return HTML(sayfa.takvim(o), { "Access-Control-Allow-Origin": "*" });
-  // Sınav sitesi (o.sinavSitesi: sinavSatiri'nın satırları) ve açılan dersler listesi (o.acilan: acilanSatirlari'nınkiler). Giriş yokken X-Requested-With ile 401, onsuz giriş sayfasına yönlendirme.
+  // Sınav sitesi (o.sinavSitesi: sinavSatiri'nın satırları). Giriş yokken X-Requested-With ile 401, onsuz giriş sayfasına yönlendirme.
   if (host === "analytics.ieu.edu.tr") {
-    const [ad, veri, girissiz] = { "/sinav_programi/Ogrenci/GetSinav": ["sinav", o.sinavSitesi ?? [], '{"success":false}'], "/students_course_program/Home/GetData": ["acilan", { data: o.acilan ?? [] }, '{"active":false}'] }[p] ?? []; if (!ad) return undefined;
+    const [ad, veri, girissiz] = { "/sinav_programi/Ogrenci/GetSinav": ["sinav", o.sinavSitesi ?? [], '{"success":false}'] }[p] ?? []; if (!ad) return undefined;
     return bozuk.has(ad) ? HTML(belge("<p>Yeni tasarım</p>")) : giris[ad] ? JSONC(JSON.stringify(veri)) : basliklar["x-requested-with"] ? { ...JSONC(girissiz), status: 401 } : { status: 302, headers: { Location: `/${p.split("/")[1]}/Login/Login?reason=session` } };
   }
   if (host === "ects.ieu.edu.tr") return HTML(bozuk.has("429") ? belge("<h1>DERS TANITIM BİLGİLERİ</h1><p>Hata: HTTP Error: 429</p>") : bozuk.has(p) ? belge("<p>Yeni tasarım</p>") : sayfa.izlence(o.katalog[u.searchParams.get("course_code")]?.[p.includes("_v2") ? "yeni" : "eski"], p.includes("_v2")));

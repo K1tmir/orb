@@ -35,7 +35,6 @@ const KAYNAKLAR = {
   kayitlar: ({ sayfa }) => [`${PANOPTO}/Services/Data.svc/GetSessions`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ queryParameters: { query: null, sortColumn: 1, sortAscending: false, maxResults: 250, page: +no(sayfa), startDate: null, endDate: null, folderID: null, bookmarked: false, getFolderData: false, isSharedWithMe: false, isSubscriptionsPage: false, includePlaylists: true } }) }],
   // Sınav sitesi. X-Requested-With ile giriş yokken 401 veriyor, yoksa giriş sayfasına yönlendiriyor
   sinav: () => ["https://analytics.ieu.edu.tr/sinav_programi/Ogrenci/GetSinav", PARCA],
-  acilan: () => ["https://analytics.ieu.edu.tr/students_course_program/Home/GetData", { ...PARCA, sure: 60000 }], // okulun açılan dersler listesi, girişi aynı biçimde. 2 MB
   // Herkese açık sayfalar, oturumsuz
   takvim: () => ["https://www.ieu.edu.tr/tr/akademik-takvim", { credentials: "omit" }],
   kulupEtkinlikleri: () => ["https://club.ieu.edu.tr/etkinlikler", { credentials: "omit", sure: 60000 }], // geçmişiyle birlikte 2,5 MB
@@ -81,9 +80,11 @@ async function obsSekmesi(l) {
   const taze = await Promise.all(l.filter((s) => !s.discarded && /\/std\/index\.aspx$/i.test(new URL(s.url).pathname)).map(async ({ id }) => ({ id, ...(await sekmede(id, bak).catch(() => null)) })));
   const [ilk] = taze.filter((s) => s.an).sort((a, b) => b.an - a.an); return ilk && { ...ilk, dolu: taze.some((s) => s.an && s.yol && !new RegExp(SALT_OKUNAN, "i").test(s.yol)) };
 }
-async function obsGetir({ sayfa, asil, hedef, sayfalar = [], yalnizBak, dugme, baslik, donem, sinif }) {
-  const tur = sayfa === "tur", ek = sayfa === "ek", is = tur ? { asil, hedef, yalnizBak, adlar: sayfalar.map((x) => [x, OBS_SAYFALARI[x]]) } : ek ? { ad: OBS_SAYFALARI.duyurular, dugme, baslik } : { ad: OBS_SAYFALARI[sayfa], beklenen: Object.values(OBS_SAYFALARI).filter(Boolean), ...(sayfa === "bolum" && { secim: { cmbDonemler: donem, cmbSinif: sinif } }) };
-  if (ek ? !baslik || !/^grdDuyurular\$ctl\d+\$lnkDuyuruDosya$/.test(dugme) : tur ? ![asil, hedef ?? asil].every((x) => /^\d{11}$/.test(x)) || is.adlar.some(([, x]) => !x) : is.ad == null || (is.secim && !(/^20\d\d[1-3]$/.test(donem) && /^[0-6]$/.test(sinif)))) return { hata: "istek" };
+// bolum: { donem, siniflar }, turda Bölüm Ders Programı da okunur; cevapları sayfalar'da sınıfın adıyla.
+async function obsGetir({ sayfa, asil, hedef, sayfalar = [], yalnizBak, bolum, dugme, baslik, donem, sinif }) {
+  const secimi = (donem, sinif) => ({ cmbDonemler: donem, cmbSinif: sinif }), secilir = (x) => /^20\d\d[1-3]$/.test(x.cmbDonemler) && /^[0-6]$/.test(x.cmbSinif);
+  const tur = sayfa === "tur", ek = sayfa === "ek", is = tur ? { asil, hedef, yalnizBak, adlar: [...sayfalar.map((x) => [x, OBS_SAYFALARI[x]]), ...(bolum?.siniflar ?? []).map((x) => [x, OBS_SAYFALARI.bolum, secimi(bolum.donem, x)])] } : ek ? { ad: OBS_SAYFALARI.duyurular, dugme, baslik } : { ad: OBS_SAYFALARI[sayfa], beklenen: Object.values(OBS_SAYFALARI).filter(Boolean), ...(sayfa === "bolum" && { secim: secimi(donem, sinif) }) };
+  if (ek ? !baslik || !/^grdDuyurular\$ctl\d+\$lnkDuyuruDosya$/.test(dugme) : tur ? ![asil, hedef ?? asil].every((x) => /^\d{11}$/.test(x)) || is.adlar.some(([, x, s]) => !x || (s && !secilir(s))) : is.ad == null || (is.secim && !secilir(is.secim))) return { hata: "istek" };
   const sekmeler = (await chrome.tabs.query({ url: `${OBS}*` })).filter((s) => !s.discarded);
   const olmaz = (hata) => ({ hata, ...(hedef && { dondu: true }) }); // hiç başlamadı, numara değişmedi
   if (!sekmeler.length) return olmaz((await izinVar(OBS)) ? "kapali" : "izin");
@@ -118,12 +119,12 @@ async function obsSekmesinde({ ad, beklenen = [], dugme, baslik, secim, asil, he
     const d = await iste(ayniSite(yol, location.href), {}, "arrayBuffer"), u = new Uint8Array(d.metin); d.metin = ""; for (let i = 0; i < u.length; i += 32768) d.metin += String.fromCharCode(...u.subarray(i, i + 32768)); return d;
   };
   // Bölüm Ders Programı'nın formu dönemi ve sınıfı tek gönderimde alıyor. Sekmede görünen sayfa değişmez. OBS'nin sunmadığı bir dönem seçilemez, istenmez.
-  const sec = async (r) => {
+  const sec = async (r, secim) => {
     const f = belge(r).forms[0]; let secili = true;
     for (const [k, deger] of Object.entries(secim)) { const s = f?.elements[k]; if (!s) throw "istek"; if (s.value === deger) continue; secili = false; s.value = deger; if (s.value !== deger) throw k === "cmbDonemler" ? "donem" : "istek"; }
     if (secili) return r; const body = new URLSearchParams(new FormData(f)); body.set("__EVENTTARGET", "cmbSinif"); return iste(ayniSite(f.getAttribute("action"), r.adres), { method: "POST", body });
   };
-  if (ad) try { const r = await sayfa(document, ad); return { ...(dugme ? await dosya(r) : secim ? await sec(r) : r), no }; } catch (h) { return { hata: sorun(h) }; }
+  if (ad) try { const r = await sayfa(document, ad); return { ...(dugme ? await dosya(r) : secim ? await sec(r, secim) : r), no }; } catch (h) { return { hata: sorun(h) }; }
 
   // Tur: numara değişir (OBS'nin "Geçiş Yap"ı), ötekinin sayfaları okunur, asıl numaraya dönülür. Hepsi burada tek seferde olur: Orb kapansa da dönüş tamamlanır. hedef yoksa yalnızca asıl numaranın açık olduğuna bakılır, değilse dönülür; yalnizBak varsa dönülmez de.
   // dondu: OBS'de asıl numaranın açık olduğu görüldü. Okunan numara da, dönüş de ana sayfaya sorularak anlaşılır.
@@ -151,7 +152,7 @@ async function obsSekmesinde({ ad, beklenen = [], dugme, baslik, secim, asil, he
     basladi = true; document.body.append(ortu); ortu.showModal();
     if (hedef) try {
       b = await gec(b, hedef); const son = Date.now() + 60000;
-      if (numarasi(b) === hedef) for (const [k, ad] of adlar) { if (Date.now() > son) break; sayfalar[k] = await sayfa(b, ad).catch((h) => { if (h !== "istek") throw h; return { hata: h }; }); } // menüsünde olmayan sayfa ötekileri durdurmaz
+      if (numarasi(b) === hedef) for (const [k, ad, secim] of adlar) { if (Date.now() > son) break; sayfalar[k] = await sayfa(b, ad).then((r) => (secim ? sec(r, secim) : r)).catch((h) => { if (!["istek", "donem"].includes(h)) throw h; return { hata: h }; }); } // menüsünde olmayan sayfa ötekileri durdurmaz
     } catch (h) { if (h === "giris") throw h; }
     let belli = !hedef; for (let i = 0; i < 3 && !dondu; i++) try {
       b = await ana(); if (!belli && numarasi(b) !== hedef) sayfalar = {}; belli = true; // geçilmemiş ya da arada değişmiş: okunanın kimin olduğu belli değil

@@ -198,7 +198,7 @@ async function panoptoOku(dersler) {
 const OBS_BOLUMLERI = { notlar: "notlar", sinavlar: "sınav takvimi", devamsizlik: "devamsızlık", haftalik: "ders programı", mufredat: "müfredat", transkript: "transkript", ortalama: "dönem ortalamaları" }, OBS_GUNLUK = ["mufredat", "transkript", "ortalama"]; // bunlar günde bir
 // İstek atmaz, sekmenin üstünde yazanı okur. Kapatılan bir Orb sekmesinin başlattığı tur sürüyorsa bitmesini bekler.
 async function obsNumarasi() { for (let i = 0; i < 60; i++) { const x = await iste("obs", { sayfa: "yokla" }); if (!x.mesgul) return x.no ?? "tek"; await new Promise((r) => setTimeout(r, 500)); } throw new Sorun("ulasilamadi"); }
-const obsTuru = async (asil, hedef, sayfalar, yalnizBak) => { const r = await sor({ kaynak: "obs", sayfa: "tur", asil, hedef, sayfalar, yalnizBak }).catch(() => null); izBirak("obs/tur", r); for (const [k, x] of Object.entries(r?.sayfalar ?? {})) izBirak(`obs/tur/${k}`, x); return r ?? {}; };
+const obsTuru = async (asil, hedef, sayfalar, yalnizBak, bolum) => { const r = await sor({ kaynak: "obs", sayfa: "tur", asil, hedef, sayfalar, yalnizBak, bolum }).catch(() => null); izBirak("obs/tur", r); for (const [k, x] of Object.entries(r?.sayfalar ?? {})) izBirak(`obs/tur/${k}`, x); return r ?? {}; };
 const obsTazesi = (once, zorla) => !!once && OBS_GUNLUK.every((x) => once[x]) && !zorla && !eskidi(once.gunluk, GUN);
 // getir: bir sayfanın cevabı. Açık numarada sekmeden tek tek gelir, ötekinde tur sırasında toplanmıştır.
 async function obsSayfalari(once, taze, t, yer, getir) {
@@ -258,14 +258,20 @@ async function obsOku(eski, numaralar = [], zorla) {
 }
 
 // Geçmiş bir dönemin bölüm programı, sınıf sınıf (Bölüm Ders Programı). OBS yalnızca açık numaranın bölümünü gösteriyor, okunan onunla saklanır. kaydet: okunan her sınıftan sonra çağrılır.
-// cokNumara: sekmede yazan numara eski kalmış olabilir (başka sekmede geçilmiş), her sınıftan sonra OBS'ye sorulur. Numara değiştirilmez.
-async function gecmisOku(donem, siniflar, kaydet, cokNumara) {
-  const t = toplayici();
+// cokNumara: sekmede yazan numara eski kalmış olabilir (başka sekmede geçilmiş), her sınıftan sonra OBS'ye sorulur.
+// hedef: açık olmayan numara. Verilirse sınıflar tek turda okunur, sonra asıl numaraya dönülür (arkaplan.js, "Tur"). Dönülemezse asıl numara donusObs'ta durur, sonraki OBS okuması ilk iş oraya döner.
+async function gecmisOku(donem, siniflar, kaydet, cokNumara, hedef) {
+  const t = toplayici(), donemKodu = `${donem.slice(0, 4)}${MEVSIMLER.indexOf(donem.slice(10)) + 1}`; let tur;
+  if (hedef) {
+    const kim = await obsNumarasi().catch((h) => h), { donusObs } = await chrome.storage.local.get("donusObs"); if (kim instanceof Error) return { hal: kim.hal ?? "ulasilamadi", eksik: "" };
+    tur = await obsTuru(donusObs ?? kim, hedef, [], false, { donem: donemKodu, siniflar }); if (tur.dolu) return { hal: "numara", eksik: "" }; // iki OBS sekmesi açık: numarayı öğrenci değiştirir
+    if (tur.hata || tur.eskimis) return { hal: ["giris", "dolu", "dil", "kapali", "izin"].includes(tur.hata) ? tur.hata : "ulasilamadi", eksik: "" };
+  }
   for (const sinif of siniflar) {
     const yer = sinif === "0" ? "hazırlık" : `${sinif}. sınıf`, x = await t.bolum("bölüm programı", yer, null, async () => {
-      const r = await iste("obs", { sayfa: "bolum", donem: `${donem.slice(0, 4)}${MEVSIMLER.indexOf(donem.slice(10)) + 1}`, sinif }), y = r.durum === 200 ? okuProgram.bolum(belge(r)) : null;
-      if (cokNumara && (!r.no || !(await obsTuru(r.no, undefined, [], true)).dondu)) throw new Sorun("ulasilamadi");
-      return y?.donem === donem && y.sinif === sinif ? { ...y, no: r.no ?? "tek" } : null; // OBS seçimi uygulamadıysa okunan başka bir dönemindir
+      const r = tur ? tur.sayfalar?.[sinif] ?? { hata: "ag" } : await iste("obs", { sayfa: "bolum", donem: donemKodu, sinif }); if (r.hata) throw new Sorun({ istek: "okunamadi", donem: "donem" }[r.hata] ?? "ulasilamadi"); const y = r.durum === 200 ? okuProgram.bolum(belge(r)) : null;
+      if (!tur && cokNumara && (!r.no || !(await obsTuru(r.no, undefined, [], true)).dondu)) throw new Sorun("ulasilamadi");
+      return y?.donem === donem && y.sinif === sinif ? { ...y, no: hedef ?? r.no ?? "tek" } : null; // OBS seçimi uygulamadıysa okunan başka bir dönemindir
     });
     if (x) { if (x.okunamayan) await t.bolum("bazı ders saatleri", `${yer}: ${x.okunamayan} satır`, null, () => null); await kaydet(x); }
     if (!["guncel", "okunamadi"].includes(t.hal)) break; // oturum bitti, sekme kapandı, başka bir sayfa açıldı ya da OBS'de bu dönem yok
@@ -273,20 +279,11 @@ async function gecmisOku(donem, siniflar, kaydet, cokNumara) {
   return { hal: t.hal, eksik: t.eksik() };
 }
 
-// ---------- Sınav sitesi ve açılan dersler listesi ----------
-// İkisi de analytics.ieu.edu.tr'de, giriş yokken aynı cevabı veriyorlar.
-async function analitikOku(kaynak, okuyucu) {
-  const r = await iste(kaynak); if (r.durum === 401 || /\/login\//i.test(new URL(r.adres).pathname)) throw new Sorun("giris");
-  const x = r.durum === 200 ? okuyucu(jsonOku(r)) : null; if (!x) throw new Sorun("okunamadi"); return x;
-}
-// Boş gelen liste okunmuş olanı silmez, tarihi de eski kalır: dönem arasında liste boşalabilir.
-async function acilanOku(eski) {
-  const { dersler, okunamayan } = await analitikOku("acilan", okuProgram.acilan), t = toplayici(); if (okunamayan) await t.bolum("bazı ders saatleri", `${okunamayan} satır`, null, () => null);
-  return { veri: eski && !Object.keys(dersler).length ? eski : { an: Date.now(), dersler, ...(okunamayan && { okunamayan }) }, hal: t.hal, eksik: t.eksik() };
-}
+// ---------- Sınav sitesi ----------
 // Site sınav haftalarından sonra kapanıyor ya da boşalıyor: boş gelen liste okunmuş olanı silmez, eski dönemin sınavlarını kur.js ayıklar.
 async function sinavOku(eski) {
-  const x = await analitikOku("sinav", okuSinav), t = toplayici(); for (const ders of x.okunamayan) await t.bolum("bazı sınavlar", ders, null, () => null);
+  const r = await iste("sinav"); if (r.durum === 401 || /\/login\//i.test(new URL(r.adres).pathname)) throw new Sorun("giris");
+  const x = r.durum === 200 ? okuSinav(jsonOku(r)) : null, t = toplayici(); if (!x) throw new Sorun("okunamadi"); for (const ders of x.okunamayan) await t.bolum("bazı sınavlar", ders, null, () => null);
   return { veri: { liste: x.liste.length ? x.liste : eski?.liste ?? [] }, hal: t.hal, eksik: t.eksik() };
 }
 

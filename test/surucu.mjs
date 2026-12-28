@@ -1,10 +1,11 @@
-// Ayrı ve geçici profille başsız Chromium. Eklenti verilirse onu yükler, okul adreslerini sahte okula (vekil) yollar ve js() eklentinin kendi dünyasında çalışır.
-import { spawn } from "node:child_process"; import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
+// Ayrı ve geçici profille başsız Chromium. Eklenti verilirse onu yükler (gömülü ders programlarının yerine uydurması konur: programlar, verilmezse boş, null gerçeği), okul adreslerini sahte okula (vekil) yollar ve js() eklentinin kendi dünyasında çalışır.
+import { spawn } from "node:child_process"; import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
 export const EKLENTI = process.env.EKLENTI ?? join(import.meta.dirname, "..", "eklenti"), FOTO = join(tmpdir(), "oasis-foto"); // ekran görüntüleri projeye değil geçici klasöre
 for (const s of ["SIGINT", "SIGTERM"]) process.once(s, () => process.exit(1)); // yarıda kesilen test de "exit" temizliğinden geçsin
 export const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
-export async function ac({ w = 1440, h = 900, sema = "light", okul, eklenti = EKLENTI } = {}) {
+export async function ac({ w = 1440, h = 900, sema = "light", okul, eklenti = EKLENTI, programlar = okul && { hocalar: [], donemler: [] } } = {}) {
   const profil = mkdtempSync(join(tmpdir(), "oasis-c-")); if (okul) okul.durum.sayfaKapali = true;
+  if (programlar) { cpSync(eklenti, join(profil, "orb"), { recursive: true }); eklenti = join(profil, "orb"); writeFileSync(join(eklenti, "programlar.js"), `const OKUL_PROGRAMLARI = ${JSON.stringify(programlar)};`); }
   const surec = spawn("/usr/bin/chromium", ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profil}`, "--no-first-run", "--disable-background-networking", "--disable-ipc-flooding-protection", "--hide-scrollbars=false",
     `--proxy-server=127.0.0.1:${okul?.vekil ?? 9}`, "--ignore-certificate-errors", ...(okul ? [`--load-extension=${eklenti}`] : []), "about:blank"], { stdio: ["ignore", "ignore", "pipe"], detached: true });
   // Tarayıcının bütün süreçleri birlikte kapanır, yoksa sona kalanı silinen profili yeniden yazıyor.

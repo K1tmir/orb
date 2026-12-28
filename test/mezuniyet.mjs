@@ -3,13 +3,13 @@ import { de, DENETIM, esit } from "./surucu.mjs"; import { ac, adres } from "./t
 const t = await ac({ w: 1280, h: 900 }), J = (e) => t.js(e), YER = "#takvim/plan/mezuniyet", metin = (s = "main") => J(`[...kok.querySelectorAll(${JSON.stringify(s)})].map((e) => e.innerText.replace(/\\u2060/g, "").replace(/\\s+/g, " ").trim()).join(" | ")`), var_ = (ad, re, yazi) => de(ad, re.test(yazi), yazi);
 const denetim = async (ad) => { const l = []; for (const w of [1280, 900, 375]) { await t.boyut(w, 900); await t.bekle(60); l.push(...JSON.parse(await J(DENETIM))[0].map((x) => `${w}: ${x}`)); } await t.boyut(1280, 900); esit(`${ad}: taşma, bölünen yazı, düşük kontrast yok`, l, []); };
 const kutular = () => metin(".mz-ufuk em"), sonuc = () => metin(".mz-sonuc h3"), sec = (id, deger) => J(`(() => { const e = document.getElementById("${id}"); e.focus(); if (e.type === "checkbox") e.click(); else { e.value = "${deger}"; e.dispatchEvent(new Event("change", { bubbles: true })); } return document.activeElement.id; })()`);
-// Küçük müfredat. ders: [kod, dönemi, ek]. Geçilmiş 240 AKTS'lik dolgu mezuniyet AKTS'sini tutturur. Şimdi 2026–2027 güz (2), planlanan bahar (3).
+// Küçük müfredat. ders: [kod, dönemi, ek]. Geçilmiş 240 AKTS'lik dolgu mezuniyet AKTS'sini tutturur. Şimdi Güz 2026 (2), planlanan bahar (3).
 const TUM = ["2025-2026 Güz", "2025-2026 Bahar"];
 const dunya = async ({ ders, alinan = [], once = {}, metni = {}, gecmis = {}, liste = [], ek = "" }) => {
   await t.git(adres(YER)); await J(`(() => {
     okuma.cap = false; MUFREDAT = [{ program: 0, sira: 7, plan: 7, kod: "QD 100", ad: "Dolgu", akts: 240, kredi: 3 }, ...${JSON.stringify(ders)}.map(([kod, sira, ek]) => ({ program: 0, sira, plan: sira, kod, ad: kod === "CEST 400" ? "Yaz Stajı" : "Uydurma " + kod, akts: 6, kredi: 3, ...ek }))];
     TRANSKRIPT = [["QD 100", 0, "BB"], ...${JSON.stringify(alinan)}].map(([kod, donem, harf, ek]) => ({ kod, donem, harf, ...ek }));
-    ONKOSUL = ${JSON.stringify(once)}; ONKOSUL_METNI = ${JSON.stringify(metni)}; ONKOSUL_SECENEK = {}; ACILAN = null; LISTELER = ${JSON.stringify(liste)};
+    ONKOSUL = ${JSON.stringify(once)}; ONKOSUL_METNI = ${JSON.stringify(metni)}; ONKOSUL_SECENEK = {}; LISTELER = ${JSON.stringify(liste)};
     GECMIS = Object.entries(${JSON.stringify(gecmis)}).map(([donem, kodlar]) => ({ donem, bolum: PROGRAMLAR[0], no: NUMARALAR[0], okunan: { 1: 1, 2: 1, 3: 1, 4: 1 }, dersler: Object.fromEntries(kodlar.map((kod) => [kod, { ad: kod, subeler: {} }])) }));
     ${ek}; acikKutular.set("mz-neye", true); ciz(); })(); 1`);
 };
@@ -34,7 +34,7 @@ try {
   await dunya({ ders: [["QA 101", 0], ["QA 102", 3], ["QA 201", 3]], alinan: dd, gecmis: ACIKLAR, ek: `ONKOSUL_SECENEK = { "QA 201": [[["QA 101", "CC"], ["QA 102", "geçer"]]] }` }); de("yerine kalan ders varken not yükseltme olasılığı Olmaz dedirtmez", !/Olmaz/.test(await kutular()), await kutular());
 
   // ---- Geçmiş programın hangi numaranın olduğu ----
-  { const OKUNDU = { "2026-2027 Güz": ["QA 301"], "2025-2026 Bahar": ["QB 101"] }, YOK = "Tahmin: 2026–2027 güz ve 2025–2026 bahar tam okunmadı, müfredata göre. Değişebilir.", VAR = "Tahmin: eski dönemlere göre, değişebilir.", kaynak = () => J(`[...kok.querySelectorAll(".dp-bilgi")].map((e) => e.firstChild.textContent.replace(/\\u2060/g, "").trim()).find((x) => x.startsWith("Tahmin"))`);
+  { const OKUNDU = { "2026-2027 Güz": ["QA 301"], "2025-2026 Bahar": ["QB 101"] }, YOK = "Tahmin: Güz 2026 ve Bahar 2026 tam okunmadı, müfredata göre. Değişebilir.", VAR = "Tahmin: eski dönemlere göre, değişebilir.", kaynak = () => J(`[...kok.querySelectorAll(".dp-bilgi")].map((e) => e.firstChild.textContent.replace(/\\u2060/g, "").trim()).find((x) => x.startsWith("Tahmin"))`);
     const iki = async (no) => { await dunya({ ders: [["QA 301", 5], ["QZ 101", 5, { program: 1 }]], gecmis: OKUNDU, ek: `okuma.cap = true; NUMARALAR = ["n1", "n2"]; for (const x of GECMIS) x.no = ${no}` }); const l = [await kaynak()]; await sec("mz-cap"); return [...l, await kaynak(), await yol()]; };
     esit("ikinci numaranınki ana dalın yerine geçmez", await iki(`"n2"`), [YOK, YOK, ["Bahar 2027 QA 301"]]);
     esit("ana dalınki sayılır, ikincisi okunmamış kalır", await iki(`"n1"`), [YOK, VAR, ["Güz 2027 QA 301"]]);

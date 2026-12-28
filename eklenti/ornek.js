@@ -658,7 +658,7 @@ const ornekKulupler = () => ({
   ],
 });
 const ORNEK_OKUMA = "2026-12-22T14:18";
-// Dönem planı: okulun açılan dersler listesi (gelecek bahar, gerçeği gibi 1.150 kadar ders), OBS'den getirilmiş geçen bahar 2. sınıf ve geçen yaz okulu, bu güzün saklanan listesi beş derslik plan ve Ortak saatler için iki arkadaş. Kodlar ve adlar dersler.js'ten; hangisinin açıldığı, şubeler, saatler, hocalar ve derslikler uydurma.
+// Dönem planı: gelecek baharın ve bu güzün gömülü listesinin yerine uydurmaları (gerçeği gibi 1.150 kadar ders), OBS'den getirilmiş geçen bahar 2. sınıf ve geçen yaz okulu, beş derslik plan ve Ortak saatler için iki arkadaş. Kodlar ve adlar dersler.js'ten; hangisinin açıldığı, şubeler, saatler, hocalar ve derslikler uydurma.
 function ornekProgrami(u) {
   const karma = (s) => { let n = 7; for (const c of s) n = (n * 31 + c.charCodeAt(0)) >>> 0; return n; }, dk = (s) => s.slice(0, 2) * 60 + +s.slice(3), saat = (n) => `${iki(Math.floor(n / 60))}:${iki(n % 60)}`;
   const hoca = (n) => `${["Nehir", "Kaan", "Bora", "İdil", "Gülce", "Çağla", "Deniz", "Umut", "Sevgi", "Ozan"][n % 10]} ${["Uydurmagil", "Örneksoy", "Taslakçı", "Denemeci", "Varsayan", "Kurmaca"][(n >>> 4) % 6]}`;
@@ -683,7 +683,7 @@ function ornekProgrami(u) {
   const gecen = Object.fromEntries(u.MUFREDAT.filter((d) => !d.program && d.sira === 3 && d.kredi && !SECMELI_KOD.test(d.kod)).map((d) => (d.kod === "SFL 202" ? { kod: "GER 202", ad: DILLER["GER 202"] } : d)).map(({ kod, ad }) => [kod, { ad, siniflar: ["2"], subeler: Object.fromEntries(Object.entries(subeler(GECEN_BAHAR[kod] ?? BAHAR[kod] ?? uydur(kod))).filter(([no]) => !KALABALIK[kod] || (no > 9 && no < 13)).map(([no, s]) => [no, { ...s, bloklar: s.bloklar.map((b, i) => ({ ...b, yer: YERLER[(karma(kod + no) + (i && no % 2 ? 0 : i)) % YERLER.length] })) }])) }]));
   const yazin = Object.fromEntries(["MATH 207", "MATH 236", "EEE 242", "ECON 101"].map((kod) => [kod, { ad: OKUL_DERSLERI[kod]?.[0] ?? dersi(kod).ad, siniflar: ["2"], subeler: subeler(uydur(`${kod} yaz`)) }]));
   const an = Date.parse(`${ORNEK_OKUMA}+03:00`), arkadas = ([ad, l], i) => [`00000000-0000-4000-8000-00000000000${i + 1}`, { ad, an: i + 1, kod: programKodu("2026-1", l.map((x) => { const [kod, yer, ...n] = x.split(","), [gun, bas, boy] = n.map(Number); return { kod, yer, gun, bas, boy }; })) }], plan = ["CE 216", "MATH 207", "GER 202", "TURK 100", "ECON 102"].map((kod, i) => [`2026–2027 Bahar|${kod}`, { sube: null, donem: null, saatler: [], hoca: "", renk: i, an: i + 1, ...(kod === "GER 202" && { yuva: "SFL 202" }) }]);
-  return { veri: { ACILAN: { an, dersler }, GECMIS: [{ donem: "2025-2026 Bahar", bolum: u.PROGRAMLAR[0], no: "ornek1", okunan: { 2: an }, dersler: gecen }, { donem: "2025-2026 Yaz", bolum: u.PROGRAMLAR[0], no: "ornek1", okunan: { 1: an, 2: an, 3: an, 4: an }, dersler: yazin }], LISTELER: [{ donem: "2026–2027 Güz", an, okunamayan: 0, dersler: guz }] }, donemPlani: Object.fromEntries(plan), arkadaslar: Object.fromEntries([
+  return { veri: { GECMIS: [{ donem: "2025-2026 Bahar", bolum: u.PROGRAMLAR[0], no: "ornek1", okunan: { 2: an }, dersler: gecen }, { donem: "2025-2026 Yaz", bolum: u.PROGRAMLAR[0], no: "ornek1", okunan: { 1: an, 2: an, 3: an, 4: an }, dersler: yazin }], LISTELER: [{ donem: "2026–2027 Bahar", tarih: ORNEK_OKUMA.slice(0, 10), dersler }, { donem: "2026–2027 Güz", tarih: ORNEK_OKUMA.slice(0, 10), dersler: guz }] }, donemPlani: Object.fromEntries(plan), arkadaslar: Object.fromEntries([
     ["Deniz", ["PSY 101,B 204,1,0,3", "PSY 215,B 110,1,5,2", "SOC 120,A 312,2,1,3", "MATH 101,C 201,3,5,3", "PSY 215,B 110,4,2,2", "ENG 201,A 210,4,6,2"]], ["Umut", ["ECON 101,E 105,1,2,3", "LAW 110,D 003,2,3,2", "MATH 101,C 201,2,8,2", "ECON 205,E 210,3,0,3", "LAW 110,D 003,4,0,2", "ENG 201,A 212,5,1,3"]]].map(arkadas)) };
 }
 // Okuyucuların verdiği biçime çevirir ve saati örneğin anına sabitler.
@@ -703,7 +703,7 @@ function ornekKur(u) {
     KAYITLAR: u.KAYITLAR.map((k) => ({ ...k, ilk: ilk(k.eklendi) })),
     NOTLAR_LEARN: u.NOTLAR_LEARN.map((n) => ({ ...n, id: n.oge, grup: `t:${n.tur}`, ilk: n.puan == null ? "" : ilk(n.tarih) })),
     NOTLAR_OBS: u.NOTLAR_OBS.map((n) => ({ ...n, sinavlar: (n.sinavlar ?? "").split(", ").filter(Boolean).map((s) => { const [, ad, puan] = s.match(/^(.+) (\d+)$/); return { ad, puan: +puan }; }) })),
-    AKTIF_DONEM: "2026-1", NUMARALAR: ["ornek1", "ornek2"], SON_HAFTA: { ornek: { donem: "2026–2027 Güz", liste: u.HAFTALIK.map((x) => ({ ...x, kod: u.DERSLER.find((d) => d.id === x.ders).kod })) } }, ...ornekKulupler(), ...program.veri,
+    AKTIF_DONEM: "2026-1", NUMARALAR: ["ornek1", "ornek2"], ...ornekKulupler(), ...program.veri,
   });
   afisler = ornekAfisler(); return { veri: v, kayit: { ...yeniDurum(), yoklama, sinir, agirlik, planlar, donemPlani: program.donemPlani, arkadaslar: program.arkadaslar } };
 }

@@ -7,7 +7,7 @@ try {
   await t.tik(".giris-obs"); await bekle(150); esit("OBS uygulamanın içinde açılır", acilan.splice(0), ["https://obs.izmirekonomi.edu.tr/oibs/std/login.aspx"]);
   await obsAc(); await bekle(400); await J("sonYoklama = 0; dispatchEvent(new Event('focus')); 1"); await bekle(50); await sakin();
   await t.tik("#ilk-okuma"); await t.olsun("kurulu", 30000); await sakin();
-  esit("bütün sistemler okunur", await J("okuma.sistem"), { ieulearn: "guncel", obs: "guncel", panopto: "guncel", webmail: "guncel", sinav: "giris", acilan: "hic" });
+  esit("bütün sistemler okunur", await J("okuma.sistem"), { ieulearn: "guncel", obs: "guncel", panopto: "guncel", webmail: "guncel", sinav: "giris" });
   de("dersler, notlar ve mailler dolu", await J("DERSLER.length > 2 && NOTLAR_OBS.length > 2 && MAILLER.length > 2 && TRANSKRIPT.length > 5 && Object.keys(KONULAR).length > 0"));
   de("Türkçe harfler bozulmaz", await J(`DERSLER.some((d) => d.ad === "Veri Yapıları ve Algoritmalar")`));
   esit("herkese açık sayfalara oturum gitmez", istekler.filter((i) => /ects|www/.test(i.adres) && i.basliklar.cookie).length, 0); esit("OBS'ye uygulamadan istek gitmez", istekler.filter((i) => i.adres.includes("obs.")).length, 0);

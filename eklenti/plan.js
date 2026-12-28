@@ -1,23 +1,9 @@
 // Ders programı planlayıcısının hesapları. Sayfaya ve depoya dokunmaz.
-// dersler: okulun listesindeki ya da geçmiş bir dönemdeki dersler, { "CE 221": { ad, subeler: { "1": { hoca, bloklar: [{ gun, bas, bit, yer }] } } } }. Okunmadıysa yok. plan: [{ kod, sube }], şubesi seçilmeyende sube null.
-
-// Okulun listesi dönemini yazmıyor, öğrencinin simdiki dönemdeki haftasıyla karşılaştırılır (SON_HAFTA). Bir ders, bütün saatleri tek bir şubede varsa tutar. Saatin bloğun içine düşmesi yeter: OBS derslik değişince dersi ikiye bölüyor. Orada pazar 0, listede 7.
-// Süren dönemde bir dersin saati değişmiş, biri de listede olmayabilir: iki dersin tutmaması yeni dönem demek değil. Tek ders rastgele de tutar. Listede olup saati tutmayan ders yoksa liste o bölümü yazmıyor olabilir.
-// 8'den çok şubesi olan ders hemen her saatte tutar (ENG 101'in 75 şubesi var): tutması kanıt sayılmaz, hiçbirine tutmaması sayılır.
-// okunamayan: listenin okunamayan satırları. Her biri, tutan bir dersi tutmuyor göstermiş olabilir: "yeni" denmeden o kadarı tutuyor sayılır.
-// SFL okulun listesinde hiç yok (yabancı dil yuvası), olmaması bir şey göstermez.
-function listeDonemi(dersler, haftalik, okunamayan = 0) {
-  const l = Object.entries(Object.groupBy(haftalik.filter((x) => !/^SFL /.test(x.kod)), (x) => x.kod)).map(([kod, saatler]) => {
-    const subeler = Object.values(dersler?.[kod]?.subeler ?? {}), tutar = subeler.some((s) => saatler.every((x) => s.bloklar.some((b) => b.gun % 7 === x.gun && b.bas <= x.bas && x.bas < b.bit)));
-    return !subeler.length ? "yok" : !tutar ? "baska" : subeler.length > 8 ? "" : "tutar";
-  }), say = (x) => l.filter((y) => y === x).length, tutan = say("tutar"), baska = say("baska"), tutmayan = baska + say("yok");
-  if (tutan > 1 && tutan > tutmayan && tutmayan < 3) return "simdiki";
-  return tutmayan - okunamayan > Math.max(2, tutan + okunamayan) && baska > okunamayan ? "yeni" : "belirsiz";
-}
+// dersler: bir dönemin dersleri (oku-program.js), { "CE 221": { ad, subeler: { "1": { hoca, bloklar: [{ gun, bas, bit, yer }] } } } }. plan: [{ kod, sube }], şubesi seçilmeyende sube null.
 
 // ---------- Plandaki saatlerin kaynağı ----------
-// k: { liste, eksik, hal, gecmis, simdiki, siradaki }. liste: okulun listesindeki dersler, okunmadıysa yok. eksik: listenin bazı satırları okunamadı. hal: listeDonemi. gecmis: GECMIS ve LISTELER. simdiki, siradaki: "2026–2027 Bahar".
-// Plandaki ders burada { kod, sube, donem, saatler, hoca }: donem ve saatler, şube seçilirken hangi dönemin hangi saatleriydi. Okulun yeni listesindense donem null.
+// k: { liste, gecmis, simdiki, siradaki }. liste: planlanan dönemin gömülü dersleri, o dönem daha gömülmediyse yok. gecmis: GECMIS ve LISTELER. simdiki, siradaki: "2026–2027 Bahar".
+// Plandaki ders burada { kod, sube, donem, saatler, hoca }: donem ve saatler, şube seçilirken hangi dönemin hangi saatleriydi. Planlanan dönemin listesindense donem null.
 
 // Planlanan dönem, dersleri başlamış son dönemden sonraki: kayıt haftasında da gelecek dönem odur. aktif: "2026-1". Elde yalnızca yeni yılın takvimi varsa onun dersleri daha başlamamıştır. Yaz okulu sayılmaz, baharın içindedir. Hangi güne göre sorulduğu kur.js'te (planinDonemleri).
 function planDonemleri(aktif, derslerinBasi, simdi) {
@@ -34,24 +20,17 @@ function birlesikSaatler(bloklar) {
 }
 const saatIzi = (bloklar) => birlesikSaatler(bloklar).map((b) => `${b.gun} ${b.bas} ${b.bit}`).join();
 
-// Bu dönemin listesi gelecek dönemin saati değildir: adlar oradan gelir, saat gelmez.
-const listedeki = (k, kod) => (k.liste?.[kod] && k.hal !== "simdiki" ? { ...k.liste[kod], donem: null } : undefined);
-const listeKesin = (k) => k.hal === "yeni" && !k.eksik; // ancak o zaman bir derse "yok", bir şubeye "kalktı" denir
+const listedeki = (k, kod) => (k.liste?.[kod] ? { ...k.liste[kod], donem: null } : undefined);
 const gecmisDonem = (x) => x.donem.replace("-", "–"); // OBS'nin yazdığı "2025-2026 Bahar"
 // Ders birden çok bölümün programında olabilir (çift ana dal), şubeleri birleşir.
 function donemdeki(k, donem, kod) { const l = k.gecmis.filter((x) => gecmisDonem(x) === donem).flatMap((x) => x.dersler[kod] ?? []); return l.length ? { ad: l[0].ad, donem, subeler: Object.assign({}, ...l.map((d) => d.subeler)) } : undefined; }
 const sonAyniMevsim = (k, kod) => [...new Set(k.gecmis.map(gecmisDonem))].filter((d) => d.slice(10) === k.siradaki.slice(10)).sort().reverse().map((d) => donemdeki(k, d, kod)).find(Boolean);
-// Şubesi seçilmemiş dersin kaynağı: okulun gelecek dönem listesi, yoksa aynı mevsimin eldeki en yenisi.
-const dersKaynagi = (k, kod) => listedeki(k, kod) ?? (listeKesin(k) ? undefined : sonAyniMevsim(k, kod));
-// Şubesi seçilmiş ders seçildiği kaynakta kalır. Gelecek dönemin kendisi gelince ona geçer: okulun yeni listesi, geçmiş saatle duranlar için OBS'nin gelecek dönemi de. Kaynağı bu cihazda yoksa planda duran saatiyle gösterilir (GECMIS ve LISTELER senkrona girmiyor).
+// Şubesi seçilmemiş dersin kaynağı: planlanan dönemin listesi, o yoksa aynı mevsimin eldeki en yenisi. Liste varsa onda olmayan ders açılmıyordur.
+const dersKaynagi = (k, kod) => (k.liste ? listedeki(k, kod) : sonAyniMevsim(k, kod));
+// Şubesi seçilmiş ders seçildiği kaynakta kalır. Planlanan dönemin listesi gelince ona geçer, geçmiş saatle duranlar OBS'nin gelecek dönemine de. Kaynağı bu cihazda yoksa planda duran saatiyle gösterilir: GECMIS senkrona girmiyor, 0.9.1'e kadar okulun canlı listesinden seçilen (donem null) o listeyle birlikte gömülü olmayabilir.
 function planKaynagi(k, p) {
-  const l = listedeki(k, p.kod), duran = { [p.sube]: { hoca: p.hoca, bloklar: p.saatler } }, saklanan = { donem: p.donem, subeler: duran, saklanan: true };
-  if (p.sube == null || listeKesin(k)) return dersKaynagi(k, p.kod);
-  if (p.donem && !(k.hal === "yeni" && l)) return donemdeki(k, k.siradaki, p.kod) ?? donemdeki(k, p.donem, p.kod) ?? saklanan;
-  if (!l) return !k.liste || k.eksik ? saklanan : dersKaynagi(k, p.kod);
-  // Bazı satırları okunamayan listede şube hiç görünmeyebilir ya da saati eksik kalabilir: "kalktı" ya da "başka saatte" denmez.
-  const eksigi = k.eksik && (l.subeler[p.sube]?.bloklar ?? []).every((b) => p.saatler.some((s) => s.gun === b.gun && s.bas <= b.bas && b.bit <= s.bit));
-  return eksigi ? { ...l, subeler: { ...l.subeler, ...duran } } : l;
+  if (p.sube == null || k.liste) return dersKaynagi(k, p.kod);
+  return (p.donem && (donemdeki(k, k.siradaki, p.kod) ?? donemdeki(k, p.donem, p.kod))) || { donem: p.donem, subeler: { [p.sube]: { hoca: p.hoca, bloklar: p.saatler } }, saklanan: true };
 }
 // Plandaki her ders kendi kaynağıyla, saatleri birleşik (dersler), ve öteki hesapların okuduğu plan (gecerli). Şube kalktıysa ya da saati değiştiyse gecerli'de sube null: yeniden seçilir, Orb yerine başkasını koymaz.
 function planiCoz(k, plan) {

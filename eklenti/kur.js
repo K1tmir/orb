@@ -66,9 +66,10 @@ function numaraHalleri({ ieulearn: learn, obs }) {
   };
   const suren = l.filter((no, i) => i === l.length - 1 || suruyor(no, l[i + 1])); return { suren, eski: l.filter((no) => !suren.includes(no) && alinan(no).length) };
 }
+let GOMULU = okuProgram.donemler(OKUL_PROGRAMLARI); // testler uydurmasını koyar
 function veriyiKur(okul, gorulme, simdi) {
   const kodlar = Object.values(okul.ieulearn?.okunan ?? {}).flatMap((x) => x.dersler.map((d) => d.donem).filter(Boolean));
-  const v = { ...donemBul(okul.takvim?.veri, simdi, kodlar), AKADEMIK_OKUL: okul.takvim?.veri ?? null, AKADEMIK_OKUMA: okul.takvim ? isoAn(okulSaati(okul.takvim.son)) : null, ACILAN: okul.acilan, GECMIS: okul.gecmis?.liste, LISTELER: okul.listeler?.liste, KULUPLER: okul.kulup?.kulupler, ETKINLIKLER: okul.kulup?.etkinlikler, KULUP_OKUMA: okul.kulup ? isoAn(okulSaati(okul.kulup.son)) : null, DERSLER: [], ODEVLER: [], TESTLER: [], DUYURULAR: [], ILETILER: [], MAILLER: [], MATERYALLER: [], KAYITLAR: [], NOTLAR_LEARN: [], AGIRLIK_LEARN: {} };
+  const v = { ...donemBul(okul.takvim?.veri, simdi, kodlar), AKADEMIK_OKUL: okul.takvim?.veri ?? null, AKADEMIK_OKUMA: okul.takvim ? isoAn(okulSaati(okul.takvim.son)) : null, GECMIS: okul.gecmis?.liste, LISTELER: GOMULU, KULUPLER: okul.kulup?.kulupler, ETKINLIKLER: okul.kulup?.etkinlikler, KULUP_OKUMA: okul.kulup ? isoAn(okulSaati(okul.kulup.son)) : null, DERSLER: [], ODEVLER: [], TESTLER: [], DUYURULAR: [], ILETILER: [], MAILLER: [], MATERYALLER: [], KAYITLAR: [], NOTLAR_LEARN: [], AGIRLIK_LEARN: {} };
   const ilkler = (sis, bolum) => gorulme[sis]?.[bolum] ?? {}, learn = okul.ieulearn;
   const haller = numaraHalleri(okul), { suren } = haller, nolar = Object.keys(learn?.okunan ?? {}).sort((a, b) => suren.includes(b) - suren.includes(a) || a.localeCompare(b)); // önce ana dal, eski kayıt en sonda
   const programi = (no) => learn?.numaralar.find((n) => n.no === no)?.program ?? ""; v.cap = suren.length > 1; v.PROGRAMLAR = suren.map(programi); v.NUMARALAR = suren; v.eskiKayit = haller.eski.map((no) => programi(no) || no).join(", ");
@@ -109,9 +110,6 @@ function veriyiKur(okul, gorulme, simdi) {
     v.KAYITLAR.push({ ...k, ders: ders.id, ad: k.ad || `${uzunGun(k.tarih)} ${saatYaz(k.tarih)}`, ilk: ilkler("panopto", `kayit:${k.ders}`)[k.id] });
   }
   kataloguKur(v, okul.ects ?? {});
-  // OBS yaz okuluna ya da yeni döneme geçmiş, programı boşaltmış olabilir: o zaman saklanan hafta (yenile.js, haftayiSakla). Numara numara, çünkü OBS iki numarayı ayrı ayrı geçiriyor.
-  const { simdiki } = planinDonemleri(okul.takvim?.veri, simdi);
-  v.SON_HAFTA = Object.fromEntries(Object.entries(okul.obs?.okunan ?? {}).map(([no, o]) => [no, [haftasi(o), okul.hafta?.[no]].find((x) => x?.donem === simdiki && x.liste.length)]).filter(([, x]) => x));
   return v;
 }
 // ---------- OBS ----------
@@ -257,7 +255,7 @@ function kataloguKur(v, ects) {
     v.KAYNAKLAR[d.id] = { kitap: x.kitap, onerilen: x.onerilen }; v.ASISTANLAR[d.id] = x.asistanlar;
   }
   const kendi = new Set([...(v.MUFREDAT ?? []), ...(v.TRANSKRIPT ?? [])].map((d) => d.kod));
-  for (const { kod } of v.MUFREDAT ?? []) {
+  for (const kod of new Set([...(v.MUFREDAT ?? []).map((d) => d.kod), ...Object.keys(ects)])) { // müfredat dışındakiler dönem planına eklenenler
     const x = ects[kod]; if (SECMELI_KOD.test(kod)) continue;
     // Koşulun ("CE 303 ya da CE 323") öğrencinin müfredatında ya da transkriptinde tek karşılığı varsa denetlenir. Yoksa yazısı ve seçenekleri kalır, Müfredat onlara tek tek bakar (kosulHali): kodu değişmiş ya da yerine başka ders sayılmış olabilir.
     const l = x?.onkosul?.map((g) => teke(g.filter(([k]) => kendi.has(k))));

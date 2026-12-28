@@ -3,7 +3,7 @@ import { join } from "node:path"; import { ac, adres, FOTO } from "./surucu.mjs"
 const t = await ac(), J = (e) => t.js(e), d = (ad, ok, ek = "") => console.log(ok ? "ok " : "HATA", ad, ok ? "" : ek), esit = (ad, a, b) => d(ad, JSON.stringify(a) === JSON.stringify(b), JSON.stringify(a));
 const satir = async () => JSON.parse(await J(`JSON.stringify([...kok.querySelectorAll(".durumlar li")].map(e=>e.textContent.replace(/\\s+/g," ").trim()))`));
 await t.boyut(1440, 900); await t.git(adres("#bugun")); await J("chrome.storage.local.clear().then(()=>1)"); await t.git(adres("#bugun"));
-esit("altı sistem, çevrimiçi olmayanın son okuması yazar", await satir(), ["IEULearn Güncel", "OBS Sekme kapalı Son okuma dün 21:40", "Panopto Güncel", "Webmail Güncel", "Sınav sitesi Şimdi gerekmiyor Hiç okunmadı", "Ders listesi Şimdi gerekmiyor Hiç okunmadı"]);
+esit("beş sistem, çevrimiçi olmayanın son okuması yazar", await satir(), ["IEULearn Güncel", "OBS Sekme kapalı Son okuma dün 21:40", "Panopto Güncel", "Webmail Güncel", "Sınav sitesi Şimdi gerekmiyor Hiç okunmadı"]);
 const YAZI = { guncel: "Güncel", kapali: "Sekme kapalı", dolu: "Başka sayfa açık", dil: "Başka dilde açık", giris: "Giriş gerekli", izin: "İzin gerekli", hic: "Giriş gerekli", ulasilamadi: "Ulaşılamadı", okunamadi: "Okunamadı" };
 for (const [hal, yazi] of Object.entries(YAZI)) {
   await J(`okuma.sistem.webmail="${hal}";okuma.son.webmail="2026-12-19T18:42";tazele();1`); esit(`${hal}`, (await satir())[3], `Webmail ${yazi}${hal === "guncel" ? "" : " Son okuma 19 Aralık 18:42"}`);

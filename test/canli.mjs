@@ -1,6 +1,6 @@
 // Okulun gerçek sitelerine giriş yapmadan bakar: herkese açık sayfalar hâlâ okunuyor mu, oturum yokken "giriş gerekli" deniyor mu. Site değişmiş mi diye arada bir çalıştırılır, on kadar istek gider. node test/canli.mjs
 import { ac, de, esit } from "./surucu.mjs"; import { sahteOkul } from "./sahte.mjs";
-const okul = await sahteOkul(null, true), t = await ac({ okul });
+const okul = await sahteOkul(null, true), t = await ac({ okul, programlar: null });
 try {
   await t.git(okul.adres); await t.olsun("sonYoklama && !yenileniyor && !okunuyor.size", 45000);
   esit("oturum yokken dördü de giriş ister", await t.js("[...kok.querySelectorAll('.kurulum strong')].map((e) => e.textContent)"), Array(4).fill("Giriş bekleniyor"));
