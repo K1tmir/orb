@@ -35,8 +35,6 @@ Adımlar [Orb'un sayfasında](https://k1tmir.github.io/orb/) da var.
 
 [Chrome Web Mağazası'ndan ekle](https://chromewebstore.google.com/detail/orb/boinfjdmdmemfpoiajolehebpkffidfi). Edge önce başka mağazalardan gelen eklentilere izin vermeni isteyebilir.
 
-Yeni sürüm (1.0.0) mağazaya gelene kadar dosyadan kurulur: [orb-chrome.zip](https://github.com/K1tmir/orb/releases/latest/download/orb-chrome.zip) dosyasını bir klasöre çıkar, `chrome://extensions` sayfasında geliştirici modunu açıp "Paketlenmemiş öğe yükle" ile o klasörü seç. Mağazadaki Orb kuruluysa onu kapat. Bu kurulumda Google ile senkron çalışmaz.
-
 **Android (11 ve üstü)**
 
 1. [orb.apk](https://github.com/K1tmir/orb/releases/latest/download/orb.apk) dosyasını telefonda indir ve aç.
